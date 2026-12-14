@@ -123,28 +123,34 @@ def main():
     board_ok("then")
 
     names = []
-    for step in range(6):
+    for step in range(21):
         lab.press(select=True)
         lab.frames(10)
         v = b[c]
-        v = v & 0xBC if v & colour.CUT else (v | colour.CUT if v & 3 == 3 else v + 1)
+        if v & colour.CUT:
+            v = (v & 0xB0) | ((v + 4) & 0x0C)       # the next kind, marked
+        elif v & 3 == 3:
+            v |= colour.CUT
+        else:
+            v += 1
         b[c] = v
-        names.append(colour.lot_text(v, land[c], c)[10:].strip())
-    r.append((ram_board() == b and len(set(names)) == 5, f"SELECT steps through five sizes: {', '.join(names[:5])}"))
+        names.append(colour.lot_text(v, land[c], c)[3:].strip())
+        if ram_board() != b:
+            break
+    r.append((ram_board() == b and len(set(names)) == 20 and names[20] == names[0],
+              "SELECT steps through 5 sizes of each of 4 kinds, 20 in all, and round again"))
     line_ok("after them")
     board_ok("after them")
 
-    names = []
-    for step in range(4):
-        for held in (True, True, True, False, False, False):
-            frame_a(select=held)
-        for _ in range(10):
-            frame_a()
-        b[c] = (b[c] & 0xF3) | ((b[c] + 4) & 0x0C)
-        names.append(colour.lot_text(b[c], land[c], c)[3:9].strip())
-    r.append((ram_board() == b and names == ["SHOP", "WORKS", "HALL", "HOUSE"],
-              f"SELECT at A steps through the kinds: {', '.join(names)}"))
-    board_ok("after them")
+    # right difficulty at A: letters. The board is drawn again.
+    for _ in range(200):
+        frame_a()
+    colour.PICTURES = False
+    r.append((lab.z("MODE") == 0x80, "right difficulty at A: letters"))
+    board_ok("as letters")
+    lab.frames(200)
+    colour.PICTURES = True
+    board_ok("as pictures again")
 
     # every picture a lot can have, in each of the ten columns, plain and crossroads
     wrong = 0

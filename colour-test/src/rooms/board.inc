@@ -102,6 +102,14 @@ BoardSwitches
 .set    stx colW
         sty colE
         sta colN
+        lda SWCHB               ; right difficulty: B is pictures, A is letters.
+        and #$80                ; When it changes the whole board is drawn again
+        cmp MODE
+        beq .same
+        sta MODE
+        lda #0
+        sta DP
+.same
         inc FR
         lda #RAM_DL
         bit SWCHB               ; left difficulty at A: filled letters. Every other frame
@@ -267,9 +275,8 @@ BoardSound
         sta AUDV0
         rts
 
-; BoardNextThing: on a town's lot only. With the right difficulty switch at
-; B: marked, size 1, 2, 3, size 3 cut off, and round again. At A: house,
-; shop, works, hall, and round again.
+; BoardNextThing: on a town's lot only: marked, size 1, 2, 3, size 3 cut
+; off, then the next kind, marked, and so on round the four kinds.
         SUBROUTINE
 BoardNextThing
         jsr BoardCur
@@ -277,12 +284,17 @@ BoardNextThing
         sta SV
         and #$30
         beq BoardNo
-        bit SWCHB
-        bmi .kind
         bit SV
         bvc .grow
-        lda SV                  ; cut off: marked again, and joined
+        lda SV                  ; cut off: the next kind, marked, and joined
         and #$BC
+        clc
+        adc #$04
+        and #$0C
+        sta TMP
+        lda SV
+        and #$B0
+        ora TMP
         jmp BoardChanged
 .grow   lda SV
         and #$03
@@ -294,15 +306,6 @@ BoardNextThing
 .cut    lda SV
         ora #$40
         bne BoardChanged
-.kind   lda SV
-        clc
-        adc #$04
-        and #$0C
-        sta TMP
-        lda SV
-        and #$F3
-        ora TMP
-        jmp BoardChanged
 
 ; BoardDraw: write lot A's share of the lines, with the cursor's bars if
 ; it is there and showing.
@@ -357,7 +360,12 @@ BoardDraw
         adc #5
         tax
         ldy #5
-.g      lda Glyph,x
+.g      bit MODE
+        bmi .abc
+        lda Picture,x
+        bcc .got                ; carry is clear from the sum above
+.abc    lda Glyph,x
+.got
         jsr BoardPlace
         sta PG,y
         dex

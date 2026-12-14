@@ -50,6 +50,16 @@ LETTERS = {
     WORKS: "#.# #.# #.# ### ###",
     HALL:  "#.# ### ### ### ###",      # battlements, not a letter: there is one hall, or two
 }
+# The same four as pictures, at sizes 1, 2 and 3: a house with a pointed
+# roof and a door, a shop with a flat roof, works with a chimney, a hall
+# with battlements.
+PICTURES = True         # what glyph() draws: pictures, or the letters
+SHAPES = {
+    HOUSE: ["... ... .#. ### ###", "... .#. ### ### #.#", ".#. ### ### #.# #.#"],
+    SHOP:  ["... ... ... ### #.#", "... ... ### ### #.#", "... ### #.# ### #.#"],
+    WORKS: ["... ... #.. ### ###", "... #.. #.. ### ###", "#.. #.. #.# ### ###"],
+    HALL:  ["... ... #.# ### ###", "... #.# ### ### ###", "#.# ### ### ### ###"],
+}
 MARKED = "... ... .#. ... ..."
 GROUND = {
     PLAIN: "... ... ... ... ...",
@@ -73,7 +83,8 @@ def glyph(tile):
     if tile >= 32:
         return [nib(r) for r in GROUND[tile - 32].split()] + [0]
     size, kind, cut = tile & 3, (tile >> 2) & 3, tile & 16
-    rows = [nib(r) for r in (MARKED if size == 0 else LETTERS[kind]).split()]
+    drawing = MARKED if size == 0 else SHAPES[kind][size - 1] if PICTURES else LETTERS[kind]
+    rows = [nib(r) for r in drawing.split()]
     if cut:
         rows = [r if i % 2 == 0 else 0 for i, r in enumerate(rows)]     # every other row of blocks
     return rows + [(1 << size) - 1 if SIZE_BAR else 0]
@@ -212,6 +223,12 @@ def write(gen):
     with open(os.path.join(gen, "glyphs.inc"), "w") as f:
         f.write("; Made by tools/colour.py. Six bytes a tile: five rows of letter and the size bar.\n")
         f.write("; Bit 0 is the left block.\nGlyph\n")
+        global PICTURES
+        PICTURES = False
+        for t in range(36):
+            f.write("        .byte %s\n" % dotbytes(glyph(t)))
+        PICTURES = True
+        f.write("; The same as pictures.\nPicture\n")
         for t in range(36):
             f.write("        .byte %s\n" % dotbytes(glyph(t)))
         f.write("Rev4    .byte %s\n" % dotbytes(REV4))

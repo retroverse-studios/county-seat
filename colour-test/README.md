@@ -21,8 +21,8 @@ Needs `dasm`, Python 3 and, to play, Stella. `make shot` also needs Node and Pyt
 | --- | --- |
 | Stick | Moves the cursor a lot at a time. Hold it to keep moving |
 | Fire | Gives the lot to the next owner: nobody, the western town, the eastern town |
-| SELECT, right difficulty at B | The next size: marked, 1, 2, 3, then 3 and cut off |
-| SELECT, right difficulty at A | The next kind: house, shop, works, hall |
+| SELECT | The next size: marked, 1, 2, 3, then 3 and cut off. After that the next kind, marked: house, shop, works, hall |
+| Right difficulty switch | B: pictures. A: letters. The board goes dark for a moment while it is drawn again |
 | RESET | Puts the sample position back |
 | TV type switch | Colour: yellow and blue. Black and white: light and dim |
 | Left difficulty switch | B: striped letters, steady. A: filled letters, which shimmer |
@@ -30,8 +30,9 @@ Needs `dasm`, Python 3 and, to play, Stella. `make shot` also needs Node and Pyt
 ## How to read a lot
 
 - **Whose it is.** The western town is yellow and the eastern town is blue.
-- **What kind.** H is a house, S is a shop, W is works. A hall is a block with battlements.
-- **How big.** Not shown on the board. A lot that is marked and not yet built is a single block; a built lot is its letter, whatever its size. The line of text under the board gives the size of the lot under the cursor. A first version had a bar under the letter, 1 to 3 blocks long; it read as the bottom edge of a box, and was taken out (`SIZE_BAR` in `tools/colour.py` puts it back).
+- **What kind, as pictures.** A house has a pointed roof and a door. A shop has a flat roof. Works have a chimney at the left. A hall has battlements. The building grows through three sizes.
+- **What kind, as letters.** H is a house, S is a shop, W is works. A hall is a block with battlements. A letter does not show the size.
+- **Marked.** A lot that is marked and not yet built is a single block. The line of text under the board gives the size of the lot under the cursor. A first version had a bar under the letter, 1 to 3 blocks long; it read as the bottom edge of a box, and was taken out (`SIZE_BAR` in `tools/colour.py` puts it back).
 - **Cut off from its hall.** Only every other row of the letter is drawn, and it looks broken.
 - **On a crossroads.** A white line under the letter.
 - **Land nobody owns.** Plain is empty. Wood, water and a bare crossroads are small shapes in both colours at once.
@@ -51,7 +52,7 @@ A coloured square with a letter inside it, for every lot, was the first idea. On
 
 1. **Yellow against blue.** Can you see at a glance where each town's land ends?
 2. **H, S and W.** The letters are 3 blocks by 5. H and W are close. Would another letter or a shape serve better for works?
-3. **Size.** The board no longer shows it. Does the game need it on the board, and if so how?
+3. **Pictures or letters.** Flip the right difficulty switch. A picture is 3 blocks by 5 and a block is wide and short, so the buildings are squat. Can you tell the four kinds apart, and the three sizes?
 4. **Striped or filled.** Flip the left difficulty switch. Which reads better, on a television and in Stella?
 5. **Cut off.** Does a broken letter say "something is wrong here"?
 6. **Land nobody owns.** The two-colour shapes are the weakest part. Do they read as land, or as a third town?
@@ -78,4 +79,4 @@ The model's land is 12 lots wide unless `COUNTY_SEAT_W` says otherwise; `tools/c
 
 ## What has been checked
 
-`make test` passes: 33 checks, 3,526 frames, every one 262 lines. The 768 bytes the display routine reads are the model's, and each of the 65 pictures a lot can have was put in each of the ten columns and on a crossroads. The filled choice is checked only as far as the two copies of the bytes and the two colours taking turns; no picture of it has been compared. The kit's 6507 draws no picture, so `make shot` plays the ROM in the atari-2600 checker's emulator and compares one frame with the model: all 128 lines of the board match, block for block. That emulator reports a single frame of the wrong length at start-up, which the kit's own does not. Nobody has looked at it in Stella, in the browser or on a console.
+`make test` passes: 34 checks, 4,102 frames, every one 262 lines. The 768 bytes the display routine reads are the model's, and each of the 65 pictures a lot can have was put in each of the ten columns and on a crossroads. The filled choice is checked only as far as the two copies of the bytes and the two colours taking turns; no picture of it has been compared. The kit's 6507 draws no picture, so `make shot` plays the ROM in the atari-2600 checker's emulator and compares one frame with the model: all 128 lines of the board match, block for block, as pictures now and as letters before the pictures were added. That emulator reports a single frame of the wrong length at start-up, which the kit's own does not. Nobody has looked at it in Stella, in the browser or on a console.

@@ -1,6 +1,7 @@
 ; The board's variables.
 Q_SIZE  = 6
 TMP     ds 1
+MODE    ds 1                    ; bit 7: letters. Clear: pictures
 FR      ds 1                    ; counts frames
 TMPX    ds 1
 SV      ds 1                    ; a lot's byte

@@ -169,7 +169,7 @@ New entries go here, newest last. Each says what changed and why.
 | 14 Dec 2026 | Shops too strong. Four at most pay, three houses each. The three plans level |
 | 14 Dec 2026 | This page started, and the folder put under git |
 | 14 Dec 2026 | A first look test: a ROM that draws the board in one colour, 96 lots of 8 dots by 8, checked dot for dot against the model. I have not yet looked at it |
-| 14 Dec 2026 | I asked for colour, the whole screen and a single letter in each box. A second look test: 10 lots by 8, yellow and blue, the lines taking turns between the towns. A coloured square behind each letter would have needed flicker, so the letters themselves carry the colour |
+| 14 Dec 2026 | I asked for colour, the whole screen and a single letter in each box. A second look test: 10 lots by 8, yellow and blue, the lines taking turns between the towns. A coloured square behind each letter would have needed flicker, so the letters themselves carry the colour. Then, the same day: the size bar out, filled letters on a switch, and chunky pictures beside the letters on another |
 | 14 Dec 2026 | A web page, with a painting. Three paintings were made and one kept. The page says there is no cartridge yet |
 
 The people who worked out how to make this console do these things are the experts here. I am a long-time watcher who makes things with AI. More of that work is at [2600.retroverse.studio](https://2600.retroverse.studio/), and the method is the subject of the book [*Design the Game, Direct the AI*](https://michael-borck.github.io/design-the-game-direct-ai/).
