@@ -32,7 +32,7 @@
 ; LINES, is the same list. Entered in the blank line before the picture.
         SUBROUTINE
 ColKernel
-        lda #RAM_DL
+        lda dlbank
         sta $3E
         ldy #0
 .row    DLINE 0, 7, colN        ; the cursor's bar
@@ -68,7 +68,7 @@ ColKernel
 
 ; PutLot: the lot in pbuf to the lines. preg, prow and pkeep say where.
         SUBROUTINE
-PutLot  lda #RAM_DL
+PutLot  lda pbank
         sta $3E
         ldx preg
         lda #0

@@ -25,6 +25,7 @@ Needs `dasm`, Python 3 and, to play, Stella. `make shot` also needs Node and Pyt
 | SELECT, right difficulty at A | The next kind: house, shop, works, hall |
 | RESET | Puts the sample position back |
 | TV type switch | Colour: yellow and blue. Black and white: light and dim |
+| Left difficulty switch | B: striped letters, steady. A: filled letters, which shimmer |
 
 ## How to read a lot
 
@@ -44,12 +45,14 @@ The 2600's playfield, the blocks the letters are made of, can have only one colo
 
 A coloured square with a letter inside it, for every lot, was the first idea. On this console it would need ten separate letters across one line, drawn with the two movable objects, and those would have to flicker. The striped letters need no flicker.
 
+**Filled letters** are the other choice, on the left difficulty switch. Every other frame the two towns change lines, so each letter is lit on every line, but only half the time. The dark lines between the stripes go, and the picture shimmers instead. How strongly depends on the screen: Stella's phosphor setting (Options, Game Properties, Emulation) blends the two frames.
+
 ## What to look at
 
 1. **Yellow against blue.** Can you see at a glance where each town's land ends?
 2. **H, S and W.** The letters are 3 blocks by 5. H and W are close. Would another letter or a shape serve better for works?
 3. **Size.** The board no longer shows it. Does the game need it on the board, and if so how?
-4. **The stripes.** Do the letters read as solid enough, on a television and in Stella?
+4. **Striped or filled.** Flip the left difficulty switch. Which reads better, on a television and in Stella?
 5. **Cut off.** Does a broken letter say "something is wrong here"?
 6. **Land nobody owns.** The two-colour shapes are the weakest part. Do they read as land, or as a third town?
 7. **The crossroads line.** Is one white line enough to find the three crossroads?
@@ -61,7 +64,7 @@ A coloured square with a letter inside it, for every lot, was the first idea. On
 
 It is built on the lab kit in [`../kit/`](../kit/), which gives the frame, the controls and the two lines of text. The board's 128 TV lines are drawn by a routine of this cartridge's own, `ColKernel` in `src/cart_fixed.inc`.
 
-The playfield is 40 blocks across, set by three bytes that the console shows twice on a line. The routine stores those three bytes for the left half, then stores three more for the right half after the beam has passed the left. All six come from a table in cartridge RAM: 768 bytes, for 2 towns, 6 bytes and 64 rows. When a lot changes, the room rewrites that lot's 4 bits in 16 of them.
+The playfield is 40 blocks across, set by three bytes that the console shows twice on a line. The routine stores those three bytes for the left half, then stores three more for the right half after the beam has passed the left. All six come from a table in cartridge RAM: 768 bytes, for 2 towns, 6 bytes and 64 rows. When a lot changes, the room rewrites that lot's 4 bits in 16 of them. A second copy, in another bank, has the two towns' lines changed over, for the filled letters.
 
 | File | What |
 | --- | --- |
@@ -75,4 +78,4 @@ The model's land is 12 lots wide unless `COUNTY_SEAT_W` says otherwise; `tools/c
 
 ## What has been checked
 
-`make test` passes: 31 checks, 3,514 frames, every one 262 lines. The 768 bytes the display routine reads are the model's, and each of the 65 pictures a lot can have was put in each of the ten columns and on a crossroads. The kit's 6507 draws no picture, so `make shot` plays the ROM in the atari-2600 checker's emulator and compares one frame with the model: all 128 lines of the board match, block for block. That emulator reports a single frame of the wrong length at start-up, which the kit's own does not. Nobody has looked at it in Stella, in the browser or on a console.
+`make test` passes: 33 checks, 3,526 frames, every one 262 lines. The 768 bytes the display routine reads are the model's, and each of the 65 pictures a lot can have was put in each of the ten columns and on a crossroads. The filled choice is checked only as far as the two copies of the bytes and the two colours taking turns; no picture of it has been compared. The kit's 6507 draws no picture, so `make shot` plays the ROM in the atari-2600 checker's emulator and compares one frame with the model: all 128 lines of the board match, block for block. That emulator reports a single frame of the wrong length at start-up, which the kit's own does not. Nobody has looked at it in Stella, in the browser or on a console.

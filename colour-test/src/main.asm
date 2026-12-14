@@ -20,6 +20,7 @@ KIT_KEEP_SELECT     = 1         ; SELECT changes what is on a lot
 
 ROOM_BOARD      = 0
 RAM_DL          = 1             ; the RAM bank the board's lines are read from
+RAM_DL2         = 2             ; the same with the two towns' lines changed over, for filled letters
 DL              = $F000         ; 768 bytes: 2 towns, 6 playfield bytes, 64 rows
 DLW             = $F400         ; the same, to write
 BRD             = $F300         ; and the board, a byte a lot
@@ -40,6 +41,8 @@ preg    ds 1                    ; which of the six playfield bytes it is in
 prow    ds 1                    ; its row of lots, times 8
 pkeep   ds 1                    ; the bits of that byte that are another lot's
 pcnt    ds 1
+pbank   ds 1                    ; the bank PutLot writes
+dlbank  ds 1                    ; the bank this frame's picture is read from
 rp      ds 2
 colW    ds 1                    ; this frame's colours. 0 while the board is being laid out
 colE    ds 1

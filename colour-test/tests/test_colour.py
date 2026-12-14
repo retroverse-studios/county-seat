@@ -39,7 +39,9 @@ def main():
     def board_ok(what):
         got = lines()
         ok = got in (colour.display_list(b, land, cur()), colour.display_list(b, land))
-        r.append((ok, f"{what}: the lines are the model's, all 768 bytes"))
+        over = [v & m for v, m in zip(lab.m.e3ram[2][:768], USED)]
+        ok = ok and over in (colour.display_list(b, land, cur(), over=True), colour.display_list(b, land, over=True))
+        r.append((ok, f"{what}: both copies of the lines are the model's, 768 bytes each"))
 
     def line_ok(what):
         want = colour.lot_text(b[cur()], land[cur()], cur())
@@ -159,6 +161,18 @@ def main():
                 wrong += 1
     r.append((wrong == 0, "all 65 pictures, in each of the ten columns and on a crossroads, are the model's"
               + (f"; {wrong} are not" if wrong else "")))
+
+    # left difficulty at A: the towns' lines change over every frame
+    seen = set()
+    for _ in range(8):
+        lines_ = lab.run.frame(left_a=True)
+        lab.n += 1
+        if lines_ != 262:
+            lab.bad_frames.append((lab.n, lines_))
+        seen.add((lab.z("dlbank"), lab.z("colW"), lab.z("colE")))
+    r.append((seen == {(1, 0x1C, 0x98), (2, 0x98, 0x1C)}, "left difficulty at A: the two copies and the two colours take turns"))
+    lab.frames(4)
+    r.append((lab.z("dlbank") == 1 and lab.z("colW") == 0x1C, "and at B the first copy is shown every frame"))
 
     lab.finish(r)
     report(r)

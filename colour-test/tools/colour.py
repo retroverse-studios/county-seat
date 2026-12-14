@@ -113,13 +113,18 @@ def place(n, col):
     return n << 4 if COL_HIGH[col] else n
 
 
-def display_list(board, land, cursor=None):
+def display_list(board, land, cursor=None, over=False):
     """The 768 bytes the display routine reads: 2 towns, 6 playfield bytes,
-    64 rows (8 a row of lots)."""
+    64 rows (8 a row of lots). over: the second copy, with the two towns'
+    lines changed over and the white lines where they were."""
     dl = [0] * 768
     for i, lot in enumerate(board):
         col, row = i % W, i // W
-        for s, rows in enumerate(lot_rows(lot, land[i], cursor == i)):
+        west, east = lot_rows(lot, land[i], cursor == i)
+        if over:
+            west, east = ([east[k] if k not in (5, 7) else west[k] for k in range(8)],
+                          [west[k] if k not in (5, 7) else 0 for k in range(8)])
+        for s, rows in enumerate((west, east)):
             for k, n in enumerate(rows):
                 dl[(s * 6 + COL_REG[col]) * 64 + row * 8 + k] |= place(n, col)
     return dl

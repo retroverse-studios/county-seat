@@ -1,6 +1,7 @@
 ; The board's variables.
 Q_SIZE  = 6
 TMP     ds 1
+FR      ds 1                    ; counts frames
 TMPX    ds 1
 SV      ds 1                    ; a lot's byte
 CX      ds 1                    ; the cursor's lot, 0-9 and 0-7

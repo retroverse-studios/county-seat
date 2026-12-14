@@ -6,7 +6,7 @@
 ; fixed slice, reads line by line. BoardDraw writes one lot's share of them.
 
 B_SEED_TICKS    = 12            ; laying out 10 lots
-B_DRAW_TICKS    = 28            ; drawing one lot
+B_DRAW_TICKS    = 46            ; drawing one lot
 
 ; Called once when the room is entered. The picture is already clear.
         SUBROUTINE
@@ -102,6 +102,18 @@ BoardSwitches
 .set    stx colW
         sty colE
         sta colN
+        inc FR
+        lda #RAM_DL
+        bit SWCHB               ; left difficulty at A: filled letters. Every other frame
+        bvc .bank               ; the towns' lines change over, so a letter is lit on
+        lda FR                  ; every line, half the time
+        lsr
+        lda #RAM_DL
+        bcc .bank
+        stx colE
+        sty colW
+        lda #RAM_DL2
+.bank   sta dlbank
         rts
 
 ; The cursor blinks, and a sound ends.
@@ -394,7 +406,21 @@ BoardDraw
         lda #%1111              ; the cursor's bars
         jsr BoardPlace
         sta pbuf+7
-.put    jmp PutLot
+.put    lda #RAM_DL
+        sta pbank
+        jsr PutLot
+        ldx #6                  ; and again with the towns' lines changed over: rows 0 to 4 and 6.
+.swap   cpx #5                  ; rows 5 and 7, the white lines, stay
+        beq .next
+        lda pbuf,x
+        ldy pbuf+8,x
+        sty pbuf,x
+        sta pbuf+8,x
+.next   dex
+        bpl .swap
+        lda #RAM_DL2
+        sta pbank
+        jmp PutLot
 
 ; BoardPlace: four blocks in A, bit 0 the left one, to where this lot's
 ; column keeps them in its playfield byte. Keeps X and Y.
