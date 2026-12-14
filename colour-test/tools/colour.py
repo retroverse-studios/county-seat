@@ -18,7 +18,7 @@ A lot's 16 lines, top to bottom:
     1   the cursor's bar, white
     10  the letter: 5 rows of blocks, each a western line and an eastern
     1   white under the letter, if the lot is a crossroads
-    2   the size: a bar 1, 2 or 3 blocks long, a western line and an eastern
+    2   the size bar, 1 to 3 blocks long, if SIZE_BAR is on. It is off: dark
     1   the cursor's bar again
     1   dark
 
@@ -57,6 +57,7 @@ GROUND = {
     WATER: "... #.# .#. ... ...",
     CROSS: ".#. .#. ### .#. .#.",
 }
+SIZE_BAR = False        # the bar under the letter read as the square's border, so it is off
 UNDER = 0b0111          # white under a crossroads: 3 blocks
 CAP = 0b1111            # the cursor's bar: all 4
 
@@ -75,7 +76,7 @@ def glyph(tile):
     rows = [nib(r) for r in (MARKED if size == 0 else LETTERS[kind]).split()]
     if cut:
         rows = [r if i % 2 == 0 else 0 for i, r in enumerate(rows)]     # every other row of blocks
-    return rows + [(1 << size) - 1]
+    return rows + [(1 << size) - 1 if SIZE_BAR else 0]
 
 
 def tile_of(lot, land):

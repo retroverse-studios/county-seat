@@ -30,7 +30,7 @@ Needs `dasm`, Python 3 and, to play, Stella. `make shot` also needs Node and Pyt
 
 - **Whose it is.** The western town is yellow and the eastern town is blue.
 - **What kind.** H is a house, S is a shop, W is works. A hall is a block with battlements.
-- **How big.** The bar under the letter is 1, 2 or 3 blocks long. A lot that is marked and not yet built is a single block with no bar.
+- **How big.** Not shown on the board. A lot that is marked and not yet built is a single block; a built lot is its letter, whatever its size. The line of text under the board gives the size of the lot under the cursor. A first version had a bar under the letter, 1 to 3 blocks long; it read as the bottom edge of a box, and was taken out (`SIZE_BAR` in `tools/colour.py` puts it back).
 - **Cut off from its hall.** Only every other row of the letter is drawn, and it looks broken.
 - **On a crossroads.** A white line under the letter.
 - **Land nobody owns.** Plain is empty. Wood, water and a bare crossroads are small shapes in both colours at once.
@@ -48,7 +48,7 @@ A coloured square with a letter inside it, for every lot, was the first idea. On
 
 1. **Yellow against blue.** Can you see at a glance where each town's land ends?
 2. **H, S and W.** The letters are 3 blocks by 5. H and W are close. Would another letter or a shape serve better for works?
-3. **The size bar.** Is 1, 2 or 3 blocks easy to count?
+3. **Size.** The board no longer shows it. Does the game need it on the board, and if so how?
 4. **The stripes.** Do the letters read as solid enough, on a television and in Stella?
 5. **Cut off.** Does a broken letter say "something is wrong here"?
 6. **Land nobody owns.** The two-colour shapes are the weakest part. Do they read as land, or as a third town?
