@@ -15,7 +15,7 @@ The plan for every game here has the same steps, and they go round more than onc
 5. I play it, on an emulator and then on a real console.
 6. Back to the Python version when playing shows something the numbers did not.
 
-County Seat is at step 3.
+County Seat is at step 3, with a first look test for step 4 made early: a ROM that only draws the board, to find out whether 96 lots can be read on this console.
 
 ## What this page was written from
 
@@ -150,7 +150,7 @@ Mistakes may remain. If you find one, please [open an issue](https://github.com/
 
 ## What is still open
 
-No cartridge code exists. The look is not chosen: three kinds of lot, three sizes, two owners, cut-off lots and crossroads must all be told apart. How the cartridge shows which shops are paying is not decided. Whether five minutes is the right length, and whether the easy, normal and hard rivals are right for a person, need playing. The open questions are listed in [`BRIEF.md`](BRIEF.md), and the rules and every number are in [`model/README.md`](model/README.md).
+No game cartridge exists. The look is not chosen, though a first look test in one colour is in [`look-test/`](look-test/): three kinds of lot, three sizes, two owners, cut-off lots and crossroads must all be told apart. How the cartridge shows which shops are paying is not decided. Whether five minutes is the right length, and whether the easy, normal and hard rivals are right for a person, need playing. The open questions are listed in [`BRIEF.md`](BRIEF.md), and the rules and every number are in [`model/README.md`](model/README.md).
 
 ## Log
 
@@ -168,6 +168,7 @@ New entries go here, newest last. Each says what changed and why.
 | 14 Dec 2026 | Ten rule changes tried for the town behind. A paid rally and faster growth for the smaller town kept |
 | 14 Dec 2026 | Shops too strong. Four at most pay, three houses each. The three plans level |
 | 14 Dec 2026 | This page started, and the folder put under git |
+| 14 Dec 2026 | A first look test: a ROM that draws the board in one colour, 96 lots of 8 dots by 8, checked dot for dot against the model. I have not yet looked at it |
 | 14 Dec 2026 | A web page, with a painting. Three paintings were made and one kept. The page says there is no cartridge yet |
 
 The people who worked out how to make this console do these things are the experts here. I am a long-time watcher who makes things with AI. More of that work is at [2600.retroverse.studio](https://2600.retroverse.studio/), and the method is the subject of the book [*Design the Game, Direct the AI*](https://michael-borck.github.io/design-the-game-direct-ai/).

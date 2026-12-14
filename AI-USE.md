@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 
 ## Where the project is
 
-*County Seat* is a brief, the rules written in Python with computer players that test them, a web page and one painting. There is no cartridge, no sound and no manual yet.
+*County Seat* is a brief, the rules written in Python with computer players that test them, a first look test (a ROM that only draws the board), a web page and one painting. There is no game cartridge, no sound and no manual yet.
 
 ## What generative AI models did
 
@@ -16,7 +16,9 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 - **Tests.** Wrote the 33 checks of the model.
 - **Pictures.** The painting at the top of the web page was made by a generative image model. [`art/README.md`](art/README.md) has the prompt. The board on the web page is drawn from a game in the Python model by [`tools/make_site_board.py`](tools/make_site_board.py).
 - **Site.** Built the web page in [`site/`](site/).
-- **Code for the cartridge, pictures in the game, sound, manual.** None yet.
+- **Code.** Wrote the 6507 assembly of the look test in [`look-test/`](look-test/), and the Python tool that turns a game from the model into the tables it shows.
+- **Pictures in the look test.** The pictures of a house, a shop, works and a hall at each size, and of wood, water and a crossroads, were drawn as text by a model.
+- **The game cartridge, sound, manual.** None yet.
 
 More than one model was used, and more may be as the work goes on.
 
@@ -28,7 +30,7 @@ I am a long-time watcher of the 2600 scene who makes things with AI. I am not an
 
 ## What AI did not make
 
-The Python language the model is written in, and the image model and the programs that run it, which other people made. The games this one learns from, and the writing on balance that was read, credited with their makers in [`PRIOR-ART.md`](PRIOR-ART.md). No code, text, names, maps or artwork is taken from any of them. *Lot & Block*, whose lots this game borrows, is this studio's own, made the same way as this game.
+The Python language the model is written in, the [dasm](https://dasm-assembler.github.io/) assembler and the [Stella](https://stella-emu.github.io/) emulator, and the image model and the programs that run it, which other people made. The games this one learns from, and the writing on balance that was read, credited with their makers in [`PRIOR-ART.md`](PRIOR-ART.md). No code, text, names, maps or artwork is taken from any of them. *Lot & Block*, whose lots this game borrows, and the lab kit under the look test are this studio's own, made the same way as this game; the kit's fine picture comes from B3/S23, and both stand on methods the 2600 scene's programmers worked out.
 
 ## How the work is checked
 
@@ -38,6 +40,7 @@ The Python language the model is written in, and the image model and the program
 - Tournaments play every pair of the three computer plans on 100 lands, each side once. Nothing is trusted on fewer, after a result seen on 20 lands turned out not to hold on 100.
 - 23 breeding runs, about 5,000 games each, bred stronger players under each set of rules tried and measured how often the town ahead a third of the way through went on to win.
 
+- The look test is run in a cycle-exact model of the 6507 with a script at the joystick, beside the same pictures in Python. Its 33 checks compare the whole board with the model dot for dot, show each of the 65 pictures a lot can have, and require every frame to be 262 TV lines. I have not yet looked at it in Stella or on a console.
 - The web page was opened in Chrome with no window by a script ([`tools/check_page.py`](tools/check_page.py)), which saved pictures of the top of the page and of two sections. A model looked at the pictures. I have not yet said whether I like the painting.
 
 What these cannot say is whether the game is fun, or what a person will find that the computer players do not. Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/county-seat/issues) or send a pull request.
