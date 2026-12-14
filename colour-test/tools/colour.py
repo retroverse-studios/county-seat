@@ -1,0 +1,259 @@
+"""The colour look test's pictures and its sample position, in one place.
+
+    python3 tools/colour.py build/gen     writes glyphs.inc and sample.inc
+    python3 tools/colour.py --show        prints every lot's picture
+    python3 tools/colour.py --board       prints the sample board
+
+Also the model the test compares the cartridge with.
+
+The land is 10 lots by 8. A lot is 16 colour clocks wide, so ten fill the
+screen, and 16 TV lines tall. It is drawn with the playfield, whose blocks
+are 4 colour clocks wide: a lot is 4 blocks, 3 for a letter and 1 left dark.
+
+The playfield has one colour on a TV line. So the lines take turns: one
+line shows the western town's lots in its colour, the next the eastern
+town's in its colour. Land nobody owns is drawn on both.
+
+A lot's 16 lines, top to bottom:
+    1   the cursor's bar, white
+    10  the letter: 5 rows of blocks, each a western line and an eastern
+    1   white under the letter, if the lot is a crossroads
+    2   the size: a bar 1, 2 or 3 blocks long, a western line and an eastern
+    1   the cursor's bar again
+    1   dark
+
+A lot's byte is the one-colour look test's: bits 0-1 the size, 2-3 the
+kind, 4-5 the owner, bit 6 cut off.
+"""
+import os
+import sys
+
+os.environ["COUNTY_SEAT_W"] = "10"
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "model"))
+import game as G        # noqa: E402
+import rivals           # noqa: E402
+
+W, H = 10, 8
+LOTS = W * H
+assert G.W == W
+PLAIN, WOOD, WATER, CROSS = 0, 1, 2, 3
+HOUSE, SHOP, WORKS, HALL = 0, 1, 2, 3
+CUT = 0x40
+
+SAMPLE_SEED = 2
+SAMPLE_MONTH = 70
+
+LETTERS = {
+    HOUSE: "#.# #.# ### #.# #.#",
+    SHOP:  "### #.. ### ..# ###",
+    WORKS: "#.# #.# #.# ### ###",
+    HALL:  "#.# ### ### ### ###",      # battlements, not a letter: there is one hall, or two
+}
+MARKED = "... ... .#. ... ..."
+GROUND = {
+    PLAIN: "... ... ... ... ...",
+    WOOD:  ".#. ### .#. ### .#.",
+    WATER: "... #.# .#. ... ...",
+    CROSS: ".#. .#. ### .#. .#.",
+}
+UNDER = 0b0111          # white under a crossroads: 3 blocks
+CAP = 0b1111            # the cursor's bar: all 4
+
+
+def nib(row):
+    """A row of blocks as a number: bit 0 is the left block."""
+    return sum(1 << i for i, ch in enumerate(row) if ch == "#")
+
+
+def glyph(tile):
+    """Six numbers: five rows of letter, then the size bar. Tiles 0-31 are
+    size, kind and cut off (16); 32-35 are the land nobody owns."""
+    if tile >= 32:
+        return [nib(r) for r in GROUND[tile - 32].split()] + [0]
+    size, kind, cut = tile & 3, (tile >> 2) & 3, tile & 16
+    rows = [nib(r) for r in (MARKED if size == 0 else LETTERS[kind]).split()]
+    if cut:
+        rows = [r if i % 2 == 0 else 0 for i, r in enumerate(rows)]     # every other row of blocks
+    return rows + [(1 << size) - 1]
+
+
+def tile_of(lot, land):
+    if not lot & 0x30:
+        return 32 + land
+    return (lot & 0x0F) | (16 if lot & CUT else 0)
+
+
+def lot_rows(lot, land, cursor=False):
+    """(western lines, eastern lines): 8 numbers each, in the order the
+    cartridge keeps them: letter rows 0-4, under 5, size 6, cursor 7."""
+    g = glyph(tile_of(lot, land))
+    owner = (lot >> 4) & 3
+    west = g[:5] + [UNDER if land == CROSS else 0, g[5], CAP if cursor else 0]
+    east = g[:5] + [0, g[5], 0]
+    if owner == 2:
+        west = [0] * 5 + [west[5], 0, west[7]]
+    if owner == 1:
+        east = [0] * 8
+    return west, east
+
+
+# Where a lot's 4 blocks are in the six playfield bytes of a line.
+# PF0 shows bits 4 to 7, left to right. PF1 shows 7 down to 0. PF2 shows 0 to 7.
+COL_REG = [0, 1, 1, 2, 2, 3, 4, 4, 5, 5]
+COL_REV = [0, 1, 1, 0, 0, 0, 1, 1, 0, 0]
+COL_HIGH = [1, 1, 0, 0, 1, 1, 1, 0, 0, 1]
+REV4 = [int("{:04b}".format(n)[::-1], 2) for n in range(16)]
+
+
+def place(n, col):
+    if COL_REV[col]:
+        n = REV4[n]
+    return n << 4 if COL_HIGH[col] else n
+
+
+def display_list(board, land, cursor=None):
+    """The 768 bytes the display routine reads: 2 towns, 6 playfield bytes,
+    64 rows (8 a row of lots)."""
+    dl = [0] * 768
+    for i, lot in enumerate(board):
+        col, row = i % W, i // W
+        for s, rows in enumerate(lot_rows(lot, land[i], cursor == i)):
+            for k, n in enumerate(rows):
+                dl[(s * 6 + COL_REG[col]) * 64 + row * 8 + k] |= place(n, col)
+    return dl
+
+
+# The lines of a row of lots: (town's lines, row of the eight, colour).
+LINES = ([(0, 7, "N")] + [(s, k, "WE"[s]) for k in range(5) for s in (0, 1)]
+         + [(0, 5, "N"), (0, 6, "W"), (1, 6, "E"), (0, 7, "N"), (None, 0, " ")])
+assert len(LINES) == 16
+
+
+def screen(board, land, cursor=None):
+    """128 lines of 40 blocks: ' ' or the colour's letter, W, E or N."""
+    out = []
+    for row in range(H):
+        for s, k, colour in LINES:
+            line = ""
+            for col in range(W):
+                i = row * W + col
+                n = 0 if s is None else lot_rows(board[i], land[i], cursor == i)[s][k]
+                line += "".join(colour if n & (1 << b) else " " for b in range(4))
+            out.append(line)
+    return out
+
+
+# ---- the sample position
+
+def sample_game():
+    g = G.Game(SAMPLE_SEED)
+    west, east = rivals.make("spread", SAMPLE_SEED), rivals.make("spread", SAMPLE_SEED + 5000)
+    while g.winner is None and g.month < SAMPLE_MONTH:
+        g.step(west.choose(g, G.WEST), east.choose(g, G.EAST))
+    return g
+
+
+def sample():
+    """(lots, land): 80 bytes each. Two lots are marked cut off, one of each
+    town's, so that the look of it can be seen."""
+    g = sample_game()
+    kind = {G.HOUSE: HOUSE, G.SHOP: SHOP, G.WORKS: WORKS, G.HALL: HALL}
+    ground = {G.PLAIN: PLAIN, G.WOOD: WOOD, G.WATER: WATER, G.PRIZE: CROSS}
+    lots, land = [], []
+    for i in range(LOTS):
+        land.append(ground[g.land[i]])
+        if g.owner[i] == G.NOBODY:
+            lots.append(0)
+        else:
+            owner = 1 if g.owner[i] == G.WEST else 2
+            lots.append((owner << 4) | (kind[g.kind[i]] << 2) | g.size[i] | (CUT if g.cut[i] else 0))
+    for owner in (1, 2):
+        edge = [i for i in range(LOTS) if (lots[i] >> 4) & 3 == owner and lots[i] & 3 and (lots[i] >> 2) & 3 != HALL
+                and i // W in (0, H - 1) and not lots[i] & CUT]
+        assert edge, "no lot of town %d to mark cut off" % owner
+        lots[edge[-1 if owner == 1 else 0]] |= CUT
+    return lots, land
+
+
+def status_text():
+    g = sample_game()
+    text = "W $%02d %03d M%03d %03d $%02d E" % (min(99, g.money[G.WEST]), g.people(G.WEST), g.month,
+                                           g.people(G.EAST), min(99, g.money[G.EAST]))
+    assert len(text) == 24, text
+    return text
+
+
+THING6 = ["HOUSE ", "SHOP  ", "WORKS ", "HALL  ", "PLAIN ", "WOOD  ", "WATER ", "CROSS "]
+OWNER12 = ["NOBODY'S    ", "WEST        ", "EAST        ", "WEST CUT OFF", "EAST CUT OFF"]
+
+
+def lot_text(lot, land, index):
+    name = "ABCDEFGHIJ"[index % W] + str(index // W + 1) + " "
+    owner = (lot >> 4) & 3
+    if owner == 0:
+        return name + THING6[4 + land] + "   " + OWNER12[0]
+    return (name + THING6[(lot >> 2) & 3] + " " + str(lot & 3) + " "
+            + OWNER12[owner + (2 if lot & CUT else 0)])
+
+
+def dotbytes(values):
+    return ", ".join("$%02X" % v for v in values)
+
+
+def write(gen):
+    os.makedirs(gen, exist_ok=True)
+    with open(os.path.join(gen, "glyphs.inc"), "w") as f:
+        f.write("; Made by tools/colour.py. Six bytes a tile: five rows of letter and the size bar.\n")
+        f.write("; Bit 0 is the left block.\nGlyph\n")
+        for t in range(36):
+            f.write("        .byte %s\n" % dotbytes(glyph(t)))
+        f.write("Rev4    .byte %s\n" % dotbytes(REV4))
+        f.write("ColReg  .byte %s\n" % ", ".join(str(v) for v in COL_REG))
+        f.write("ColRev  .byte %s\n" % dotbytes([0x80 * v for v in COL_REV]))
+        f.write("ColHigh .byte %s\n" % dotbytes([0x80 * v for v in COL_HIGH]))
+        f.write("ColKeep .byte %s\n" % dotbytes([0x0F if v else 0xF0 for v in COL_HIGH]))
+    lots, land = sample()
+    with open(os.path.join(gen, "sample.inc"), "w") as f:
+        f.write("; Made by tools/colour.py: land %d of the model, 10 lots wide, at month %d.\n" % (SAMPLE_SEED, SAMPLE_MONTH))
+        f.write("Sample\n")
+        for y in range(H):
+            f.write("        .byte %s\n" % dotbytes(lots[y * W:(y + 1) * W]))
+        f.write("Land\n")
+        for y in range(H):
+            f.write("        .byte %s\n" % dotbytes(land[y * W:(y + 1) * W]))
+        f.write('Status  .byte "%s"\n' % status_text())
+        for label, words in (("Thing6", THING6), ("Owner12", OWNER12)):
+            f.write("%s\n" % label)
+            for w in words:
+                f.write('        .byte "%s"\n' % w)
+
+
+def show_board():
+    lots, land = sample()
+    for line in screen(lots, land, cursor=0):
+        print(line.rstrip())
+    print(status_text())
+
+
+def show():
+    names = ["house", "shop", "works", "hall"]
+    for kind in range(4):
+        print("%s: marked, sizes 1 to 3, size 3 cut off" % names[kind])
+        tiles = [glyph(kind << 2 | s) for s in range(4)] + [glyph(kind << 2 | 3 | 16)]
+        for r in range(6):
+            print("   " + "   ".join("".join("#" if t[r] & (1 << b) else "." for b in range(4)) for t in tiles))
+            if r == 4:
+                print()
+    print("land nobody owns: plain, wood, water, crossroads")
+    for r in range(5):
+        print("   " + "   ".join("".join("#" if glyph(32 + t)[r] & (1 << b) else "." for b in range(4)) for t in range(4)))
+
+
+if __name__ == "__main__":
+    if "--show" in sys.argv:
+        show()
+    elif "--board" in sys.argv:
+        show_board()
+    else:
+        write(sys.argv[1])

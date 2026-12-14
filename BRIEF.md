@@ -253,7 +253,7 @@ From Michael's questions on 2026-12-14, with where each stands.
 
 1. Settled: County Seat.
 2. Is the land 12 by 8, or smaller?
-3. One colour on the lab kit, or a colour for each town? A first look test in one colour is in `look-test/`: the western town light with dark buildings, the eastern dark with light ones. The second rules ask more of the picture: three kinds, three sizes, two owners, cut-off lots and crossroads must all be told apart.
+3. One colour on the lab kit, or a colour for each town? A first look test in one colour is in `look-test/`: the western town light with dark buildings, the eastern dark with light ones. A second, in colour, is in `colour-test/`: 10 lots by 8 across the whole screen, a letter for each lot. If that one is chosen the land becomes 10 by 8 and the rules must be tuned again at that size. The second rules ask more of the picture: three kinds, three sizes, two owners, cut-off lots and crossroads must all be told apart.
 4. Is five minutes right? A person has to play it to know.
 5. Settled in the model: a taken lot keeps its kind and goes back to unbuilt.
 6. Two players first, or the computer rival first?

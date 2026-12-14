@@ -10,7 +10,10 @@ bits kept apart, so the same rules can be written for the 6507 and held to
 this file month by month.
 """
 
-W, H = 12, 8
+import os
+
+# The land is 12 lots wide. COUNTY_SEAT_W tries another width.
+W, H = int(os.environ.get("COUNTY_SEAT_W", 12)), 8
 LOTS = W * H
 
 NOBODY, WEST, EAST = 0, 1, 2
