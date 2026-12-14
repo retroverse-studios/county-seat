@@ -1,0 +1,43 @@
+# County Seat
+
+A real-time strategy game for the **Atari 2600**, in the making. Two rival towns grow towards each other on one screen. You command nobody: you mark lots for houses, shops and works, the town builds on them by itself, and where the towns meet the stronger takes lots from the weaker. The rival is the computer or a second player, and a game takes about five minutes. No ARM chip in the cartridge.
+
+**Status, 2026-12-14:** a brief, and the rules in Python, which can be played at the keyboard. There is no cartridge yet. The rules are on their third set, tuned with computer players over more than 100,000 simulated games. I have not yet played the rules as they stand, and every number in them is a guess until I have.
+
+## Read
+
+| File | What |
+| --- | --- |
+| [`MAKING-OF.md`](MAKING-OF.md) | How the game is being made, in order: what was tried, what was turned down and why |
+| [`BRIEF.md`](BRIEF.md) | The idea, what is settled and why, and the open questions |
+| [`model/README.md`](model/README.md) | The rules in Python, every number, and what the trials between computer players found |
+| [`PRIOR-ART.md`](PRIOR-ART.md) | The games this one learns from, their makers, and the writing on balance that was read |
+| [`AI-USE.md`](AI-USE.md) | Which parts generative AI models made, what Michael did, and how the work is checked |
+
+## Try it
+
+It needs Python 3 and a terminal window of at least 50 by 12 characters.
+
+```
+cd model
+python3 play.py                      you against the computer
+python3 play.py --watch spread bank  two computer players
+python3 test_model.py                the checks
+```
+
+Arrow keys move the cursor, space marks a lot, T changes the tool, Q leaves. [`model/README.md`](model/README.md) has the rest.
+
+## Related
+
+- [Lot & Block](https://github.com/retroverse-studios/lot-and-block): the city builder whose lots this game borrows.
+- [Stake & Claim](https://github.com/retroverse-studios/stake-and-claim): a turn-based strategy game for the same console, with a rival.
+
+## Who made this, and how
+
+I have followed the Atari 2600 scene for years, mostly from the edges, and I am not an expert on this machine or on game design. The people credited in [`PRIOR-ART.md`](PRIOR-ART.md) are.
+
+Working with generative AI models lets me make things I could not make on my own. The brief, the other documents, the Python code and its checks were made by generative AI models under my direction. I chose what the game is and which way to go at each turn, and I check the work by playing it. I do not review the code line by line; automated checks do that job. [`AI-USE.md`](AI-USE.md) says which parts the models made and how the work is checked. [`MAKING-OF.md`](MAKING-OF.md) tells the order it happened in.
+
+## Licence
+
+Code under the MIT licence ([`LICENSE`](LICENSE)). Documents under CC BY-NC-SA 4.0 ([`LICENSE-DOCS`](LICENSE-DOCS)).

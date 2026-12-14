@@ -1,0 +1,172 @@
+# How County Seat is being made
+
+*County Seat* is a real-time strategy game for the Atari 2600. Two rival towns grow towards each other on one screen, and where they meet the stronger takes lots from the weaker. It is not finished. There is no cartridge yet: so far there is a brief, and the rules in Python with computer players that test them. This page tells the story as far as 14 December 2026, and it gets a new entry each time the game changes.
+
+Generative AI models wrote the brief, the Python code and the checks under my direction. The game did not come from one request. So far it has been a conversation about whether the idea could work on this console at all, three sets of rules, a wrong turn that was built and then removed, a second opinion, and more than 100,000 games played between computer players to find rules that hold together.
+
+The models make this possible because I cannot write 6507 assembly, the language the Atari 2600 runs, and I am still learning how games are designed. I still have to decide what the game is, choose between the options, and say when something feels wrong.
+
+The plan for every game here has the same steps, and they go round more than once:
+
+1. A brief: what the game is, and what it is not.
+2. The rules in Python, which is quick to change, with computer players.
+3. Trials between those players, and changes to the rules, until the numbers hold.
+4. A cartridge build, checked against the Python version.
+5. I play it, on an emulator and then on a real console.
+6. Back to the Python version when playing shows something the numbers did not.
+
+County Seat is at step 3.
+
+## What this page was written from
+
+I did not put the folder under git until the end of the first day, so the first commit holds everything on this page and the history shows none of the steps. That was poor practice, and I have done the same with other games.
+
+What does exist is the record of the working session, which keeps every request I sent and every reply. This page was written from that. In the session I sent about 27 requests. The longest was some 2,300 characters and asked about a dozen things at once, and another carried the second model's advice, about 29,000 characters of it.
+
+The session was long enough that the model's working memory was cut down to a summary part way through, which the tools call compaction. The record on disk is whole. But the model wrote this page from that summary and from the later half of the session, and checked details of the first half against the record where it could, not all of them. The numbers on this page come from the model's own trial results. The earlier trials, before the mistake in the computer players was found, were not run again.
+
+So the order of events and the decisions are right as far as I can tell, and my own words are in the record. Small details of the first half may be off.
+
+[`AI-USE.md`](AI-USE.md) says who did which part.
+
+## Could this work at all?
+
+The first thing I asked was a question, not for a game. I have a city builder, *Lot & Block*. Could its land hold two rivals, first me against the computer and then two people, with strategies to choose between, and still be quick to play?
+
+A strategy game in real time usually has soldiers to pick and send. The 2600 has one stick and one button for each player, and can draw two detailed figures on a line. So the answer we reached was a game with no soldiers. The lots are the army. You choose what to build and where, the town builds by itself, and the border does the fighting.
+
+The name came from a list of six. In the American West, rival towns fought to be named the seat of their county, and the town with more people had the stronger claim. That gave the game its way of winning as well as its name.
+
+## Decisions, and what was turned down
+
+| Question | Turned down | Chosen | Why |
+| --- | --- | --- | --- |
+| Who do you command? | Soldiers you pick and send | Nobody. You mark lots and the border fights | One stick and one button |
+| How big is the land? | A scrolling map, or rooms | One screen, 12 lots by 8 | Two players share one television and must both see everything |
+| Who wins? | The town with more lots | The town with more people, or the one that takes the rival's last hall | With "most lots" every plan grew the same town |
+| Where do the towns start? | Opposite corners, every game | Places drawn by chance, apart, on land that is fair to both | I did not want the same opening each time. Across a river is far enough |
+| What breaks a line? | Works as the one strong kind | Kinds that beat each other: works beat houses, houses beat shops, shops beat works | My idea, after watching a line of houses that could not be broken |
+| One hall or two? | One hall, lose it and lose | A second hall you may found where you choose, weaker at first | A way back for a town that is losing |
+| A way to play, chosen before the game? | Town charters: farm, mill, market | None | See "A wrong turn" below |
+| What does money buy late on? | A bigger lot, for good | A rally: a lot is stronger for six seconds, then it fades | Buying size fed the town that was already ahead |
+| How many shops? | As many as you like, all paying | Any number, but four at most pay, and each needs three houses | See "Shops" below |
+| How even should a game be? | A lead that means nothing until the end | A lead at one third is worth having; a lead at two thirds usually holds | I did not want a game that flips all the time |
+| An ARM chip? | Yes | No | The console's own processor does all the work, as in every cartridge here |
+
+## The first rules, and watching them fail
+
+The first Python version had halls in opposite corners and three computer players, each with a plan: spread (houses first), hold (works where the towns meet) and bank (shops first, then spend). A tournament played every pair.
+
+I watched two of them play, and what I saw matched the numbers. The border stopped moving after about a minute and a half of five. Both towns ended with money they could not use. One plan beat another in 96 games in 100.
+
+I answered with a long list of questions, because I did not understand the rule that decides when a lot changes hands. Could kinds of lot beat each other in a ring? Could a town be cut off from its supplies? Were there things on the land worth fighting for? Why always the same corners? Most of the second set of rules came out of that list.
+
+## The second rules
+
+| What I asked or saw | The rule that was added |
+| --- | --- |
+| A line of houses cannot be broken | A lot's strength is its size. Each kind counts double against the kind it beats |
+| Is there a supply line to cut? | A lot with no chain of its town's lots back to a hall has no strength and earns nothing |
+| Is there anything to hold? | Three crossroads, on ground as far from one hall as the other |
+| Always the same corners | Halls put down by chance, on land checked to be fair |
+| Can I found a new town hall? | A second hall, weak for half a minute |
+| Money piles up | Counting showed a town earned four times what one cursor could spend. A shop now pays $1 whatever its size |
+| Can I watch the battle again? | A game can be replayed exactly from its number and the lots marked, so R after a game shows the turning point |
+
+The tournament then looked healthy: no plan beat another by more than 68 in 100, and half of all lot changes came in the second half of a game.
+
+## A wrong turn: town charters
+
+There was still no ring of strategies, where each way to play beats one and loses to one. To get one, each town was given a charter chosen before the game: farm, mill or market. The numbers looked good. Mill beat farm in 70 games in 100, farm beat market in 62, market beat mill in 56.
+
+I was not happy with it, and said so before any number went against it. A choice made before the game locks you in. If you pick wrong, is the game decided at the start? I asked what we would do differently starting again, and how well-known strategy games keep their balance. The models read what designers have written about this, and the notes are in [`PRIOR-ART.md`](PRIOR-ART.md).
+
+I then gave a summary of the game and its problems to a second AI model and asked what it thought. It said the same thing more bluntly: there were two rings stacked on each other, one on the board and one in a menu, and the one in the menu was the trouble.
+
+Then a mistake turned up in the computer players. They had been counting shop income wrongly since shops went to a flat $1. With that put right, the charter ring was gone: the three charters were nearly level. So the result I had doubted for design reasons was also not real. Charters were taken out.
+
+Another lesson from the same search: a set of numbers that looked like a ring on 20 lands was not one on 100. Nothing is trusted now on fewer than 100 lands.
+
+## Does the simulation play like a person?
+
+I said that my playing one or two games would not settle anything, and that the real question was how close the computer players are to a person, who reacts to what the rival does.
+
+The hand-written players were guesses at good play. So a second kind was made. Sixteen players start with numbers drawn by chance, play each other, the better half are kept and varied, and this repeats for 25 rounds. What comes out is the best play that kind of player can find under the rules. They were also given one step of foresight: before a move, they ask what the next border step would bring.
+
+These bred players were set against each other as equals, and asked the question I cared about: of games with a leader a third of the way through, how often does that leader win?
+
+The answer was nearly nine in ten. I had the impression that a town which gets ahead early runs away with the game, and that the late game is dull. The lively late game in the earlier tournament had been partly weak play.
+
+## Rules for the town behind
+
+A run of trials followed, each a change to one rule and a fresh set of bred players.
+
+| Tried | What happened |
+| --- | --- |
+| Simpler money: a town pays for its size, nothing buys size | Simpler, and the runaway stayed |
+| A lot falls when attack only equals defence | Nothing useful |
+| A taken lot is safe for two seconds, not six | Twice the lot changes, and the leader still won |
+| Steeper cost for a big town | Worse: both towns went poor and the border died |
+| One hall only | Much worse. The second hall is a comeback rule, and it stayed |
+| More defence for the smaller town | A little better |
+| A paid rally. I had asked whether money could buy strength on the border | Better, with more halls falling |
+| The town with fewer people grows twice as fast | The lead changed often, and the early leader still won |
+| Rally and faster growth together | The early leader wins about two games in three |
+| Those two and the defence bonus | Too far: the leader at two thirds won only 64 in 100 |
+
+Making the border busier did not help the town behind. A rule had to favour it. Two such rules together did what neither did alone, and a third was one too many.
+
+That last row mattered to me. I do not want a game that flips all the time. If you are ahead two thirds of the way through and you win, that is how it should be. The fault was a game settled a third of the way in.
+
+I also asked whether the rules of *Stake & Claim*, my turn-based strategy game, could help. All three of the rules its own trials had added were already here.
+
+## Shops
+
+Fixing the runaway showed the next fault. The shop-heavy plan now beat the other two, sat on the most money a town may hold for half the game, and every bred player built a shop for every two or three lots.
+
+I asked what the goal would be before changing anything. It was this: no one way to play should be the answer every time.
+
+Three fixes were tried. Two made shops stronger. The one that worked: only a town's first four shops pay. I asked whether that just meant "build four shops as fast as you can", and whether shops should need houses. With three houses needed for each paying shop, the three plans are level (every pairing between 47 and 52 in 100), the lead changes eight times a game, and the town ahead at two thirds wins about four in five.
+
+A tournament table also seemed to show the western town losing more than its share. I asked if one side moved first. It did not. Each plan against itself on 600 lands gave 890 wins to the west and 871 to the east. The table had been counting a drawn game as a western loss.
+
+## How the work is checked
+
+I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
+
+So far I have watched the computer players in the first rules, and that is what started the second. I have not yet played the rules as they now stand, and there is no cartridge to run on a console.
+
+<!-- TODO Michael: what you noticed when you first played the current rules at the keyboard. Could you follow the border? Did the last minute matter? -->
+
+What programs check:
+
+- 33 checks of the rules, run with one command. They cover each rule on its own, that a game replays exactly, and that the computer players beat a careless one.
+- Tournaments between the three hand-written players on 100 lands.
+- 23 breeding runs, each about 5,000 games.
+
+What the numbers cannot say is whether the game is fun, whether a person can follow a border where a lot changes hands every two seconds, or what a person will find that a player looking one step ahead does not.
+
+Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/county-seat/issues) or send a pull request.
+
+## What is still open
+
+No cartridge code exists. The look is not chosen: three kinds of lot, three sizes, two owners, cut-off lots and crossroads must all be told apart. How the cartridge shows which shops are paying is not decided. Whether five minutes is the right length, and whether the easy, normal and hard rivals are right for a person, need playing. The open questions are listed in [`BRIEF.md`](BRIEF.md), and the rules and every number are in [`model/README.md`](model/README.md).
+
+## Log
+
+New entries go here, newest last. Each says what changed and why.
+
+| Date | What happened |
+| --- | --- |
+| 14 Dec 2026 | Asked whether *Lot & Block* could become a game of rivals. Chose no soldiers, one screen. Brief written. Named County Seat |
+| 14 Dec 2026 | First Python version and tournament. I watched it: dull late game, money of no use |
+| 14 Dec 2026 | Second rules, from my questions: kinds that beat each other, supply, crossroads, chance starts. Then a second hall, three game lengths and a replay |
+| 14 Dec 2026 | Money: a town earned four times what it could spend. Flat pay for shops |
+| 14 Dec 2026 | Town charters tried. I worried they lock a player in. Read how other strategy games keep balance |
+| 14 Dec 2026 | A second AI model gave its opinion on a summary. Simpler rules suggested |
+| 14 Dec 2026 | Players bred by self-play. The early leader won nearly nine games in ten. A mistake found in the computer players; the charter ring was not real. Charters removed |
+| 14 Dec 2026 | Ten rule changes tried for the town behind. A paid rally and faster growth for the smaller town kept |
+| 14 Dec 2026 | Shops too strong. Four at most pay, three houses each. The three plans level |
+| 14 Dec 2026 | This page started, and the folder put under git |
+
+The people who worked out how to make this console do these things are the experts here. I am a long-time watcher who makes things with AI. More of that work is at [2600.retroverse.studio](https://2600.retroverse.studio/), and the method is the subject of the book [*Design the Game, Direct the AI*](https://michael-borck.github.io/design-the-game-direct-ai/).
