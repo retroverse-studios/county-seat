@@ -1,6 +1,6 @@
 # How County Seat is being made
 
-*County Seat* is a real-time strategy game for the Atari 2600. Two rival towns grow towards each other on one screen, and where they meet the stronger takes lots from the weaker. It is not finished. There is no cartridge yet: so far there is a brief, and the rules in Python with computer players that test them. This page tells the story as far as 14 December 2026, and it gets a new entry each time the game changes.
+*County Seat* is a real-time strategy game for the Atari 2600. Two rival towns grow towards each other on one screen, and where they meet the stronger takes lots from the weaker. It is not finished. There is no cartridge yet: so far there is a brief, the rules in Python with computer players that test them, and a web page. This page tells the story as far as 14 December 2026, and it gets a new entry each time the game changes.
 
 Generative AI models wrote the brief, the Python code and the checks under my direction. The game did not come from one request. So far it has been a conversation about whether the idea could work on this console at all, three sets of rules, a wrong turn that was built and then removed, a second opinion, and more than 100,000 games played between computer players to find rules that hold together.
 
@@ -168,5 +168,6 @@ New entries go here, newest last. Each says what changed and why.
 | 14 Dec 2026 | Ten rule changes tried for the town behind. A paid rally and faster growth for the smaller town kept |
 | 14 Dec 2026 | Shops too strong. Four at most pay, three houses each. The three plans level |
 | 14 Dec 2026 | This page started, and the folder put under git |
+| 14 Dec 2026 | A web page, with a painting. Three paintings were made and one kept. The page says there is no cartridge yet |
 
 The people who worked out how to make this console do these things are the experts here. I am a long-time watcher who makes things with AI. More of that work is at [2600.retroverse.studio](https://2600.retroverse.studio/), and the method is the subject of the book [*Design the Game, Direct the AI*](https://michael-borck.github.io/design-the-game-direct-ai/).

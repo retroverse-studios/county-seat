@@ -11,3 +11,6 @@ __pycache__/
 
 # players kept by a breeding run: made again by model/evolve.py
 model/evolved.json
+
+# paintings that were tried and not chosen
+art/hero-*.png

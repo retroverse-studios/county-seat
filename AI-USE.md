@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 
 ## Where the project is
 
-*County Seat* is a brief and the rules written in Python, with computer players that test them. There is no cartridge, no picture, no sound, no manual and no web page yet.
+*County Seat* is a brief, the rules written in Python with computer players that test them, a web page and one painting. There is no cartridge, no sound and no manual yet.
 
 ## What generative AI models did
 
@@ -14,7 +14,9 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 - **Reading.** Searched for and read what designers have written about balance and comebacks in strategy games, and searched for earlier games of this kind. [`PRIOR-ART.md`](PRIOR-ART.md) says which facts were checked on the web and which are from a model's memory.
 - **A second opinion.** A summary of the game and its problems was given to a second AI model, whose advice changed the rules.
 - **Tests.** Wrote the 33 checks of the model.
-- **Code for the cartridge, pictures, sound, site, manual.** None yet.
+- **Pictures.** The painting at the top of the web page was made by a generative image model. [`art/README.md`](art/README.md) has the prompt. The board on the web page is drawn from a game in the Python model by [`tools/make_site_board.py`](tools/make_site_board.py).
+- **Site.** Built the web page in [`site/`](site/).
+- **Code for the cartridge, pictures in the game, sound, manual.** None yet.
 
 More than one model was used, and more may be as the work goes on.
 
@@ -26,7 +28,7 @@ I am a long-time watcher of the 2600 scene who makes things with AI. I am not an
 
 ## What AI did not make
 
-The Python language the model is written in, which other people made. The games this one learns from, and the writing on balance that was read, credited with their makers in [`PRIOR-ART.md`](PRIOR-ART.md). No code, text, names, maps or artwork is taken from any of them. *Lot & Block*, whose lots this game borrows, is this studio's own, made the same way as this game.
+The Python language the model is written in, and the image model and the programs that run it, which other people made. The games this one learns from, and the writing on balance that was read, credited with their makers in [`PRIOR-ART.md`](PRIOR-ART.md). No code, text, names, maps or artwork is taken from any of them. *Lot & Block*, whose lots this game borrows, is this studio's own, made the same way as this game.
 
 ## How the work is checked
 
@@ -35,6 +37,8 @@ The Python language the model is written in, which other people made. The games 
 - The Python model has 33 checks: each rule on its own, that a game plays again exactly from its number and the lots marked, that the computer players beat a careless one, and that the harder rival beats the easier.
 - Tournaments play every pair of the three computer plans on 100 lands, each side once. Nothing is trusted on fewer, after a result seen on 20 lands turned out not to hold on 100.
 - 23 breeding runs, about 5,000 games each, bred stronger players under each set of rules tried and measured how often the town ahead a third of the way through went on to win.
+
+- The web page was opened in Chrome with no window by a script ([`tools/check_page.py`](tools/check_page.py)), which saved pictures of the top of the page and of two sections. A model looked at the pictures. I have not yet said whether I like the painting.
 
 What these cannot say is whether the game is fun, or what a person will find that the computer players do not. Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/county-seat/issues) or send a pull request.
 
