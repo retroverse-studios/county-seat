@@ -138,6 +138,15 @@ With the rules holding on paper, the next question was whether the land could be
 
 **Colour.** It was not too hard, but the console set the terms. Ten letters across fill the screen, not twelve, so the land became 10 lots by 8. The blocks the pictures are made of can have only one colour on a TV line, and two towns share a line, so the lines take turns: one draws the western town's lots in yellow, the next the eastern town's in blue. A coloured square behind each letter would have needed the letters to flicker, so the letters carry the colour themselves.
 
+**How the colour works, in short.**
+
+- The whole board is the playfield: 40 chunky blocks across, with no sprites. A lot is 4 blocks wide and 16 TV lines tall.
+- The playfield can show one colour on a TV line. So the lines take turns: a yellow line that draws only the first town's lots, then a blue line that draws only the second's. That is why every building is striped.
+- The console shows the same 20 blocks on the left half and the right half unless the program changes them while the line is being drawn. The display routine changes them on every line, at fixed moments, and that takes nearly all the time a line has.
+- The bars under the board use a console mode that colours the left half of a line one way and the right half another, which gives each town its own bars.
+
+Stake & Claim's own colour test did it another way: it changed the background colour eight times along a line, for 8 wide squares. County Seat has 10 narrower lots on a line and there is not the time for ten changes and the rest of the line's work, so it could not borrow that. The full account, with the timings, is in [`colour-test/TECHNIQUE.md`](colour-test/TECHNIQUE.md).
+
 I looked at both in an emulator, and compared them over a night. The one-colour pictures are less abstract, and people read pictures faster than letters. But in the colour test I could see whose land was whose without looking for it, and that is what a game about a moving border needs. With the television set to black and white the colour test still read; the one-colour test looked washed out. I chose colour.
 
 Then a run of small changes, each from looking at the screen:
