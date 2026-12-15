@@ -6,7 +6,7 @@ A real-time strategy game for the **Atari 2600**, in the making. Two rival towns
 
 ![Two prairie towns either side of a river](site/assets/hero.jpg)
 
-**Status, 2026-12-15:** a brief, the rules in Python, which can be played at the keyboard, two look tests (ROMs that only draw the board), and a first build of the cartridge in [`game/`](game/): two players can play a whole game, and there is no computer rival, menu or sound yet. The rules are on their third set, tuned with computer players over more than 100,000 simulated games. I have not yet played the rules as they stand, and every number in them is a guess until I have.
+**Status, 2026-12-15:** a brief, the rules in Python, which can be played at the keyboard, two look tests (ROMs that only draw the board), and a build of the cartridge in [`game/`](game/): a title with options, and a whole game for one player against a computer rival or for two players. There is almost no sound yet. The rules are on their third set, tuned with computer players over more than 100,000 simulated games. I played the first two-player build and asked for the changes listed in [`MAKING-OF.md`](MAKING-OF.md). Every number in the rules is still a guess until the game has been played a good deal more.
 
 ## Read
 
@@ -15,7 +15,9 @@ A real-time strategy game for the **Atari 2600**, in the making. Two rival towns
 | [`MAKING-OF.md`](MAKING-OF.md) | How the game is being made, in order: what was tried, what was turned down and why |
 | [`BRIEF.md`](BRIEF.md) | The idea, what is settled and why, and the open questions |
 | [`model/README.md`](model/README.md) | The rules in Python, every number, and what the trials between computer players found |
-| [`game/`](game/) | The cartridge, being built in stages. One player against a computer rival, or two players, can play a whole game |
+| [`MANUAL.md`](MANUAL.md) | The manual. [`COMIC.md`](COMIC.md) has the words of the pack-in comic |
+| [`tabletop/`](tabletop/) | The game as a board game for two, to print on card or on a 3D printer |
+| [`game/`](game/) | The cartridge, being built in stages. A title with options, then one player against a computer rival, or two players, for a whole game |
 | [`look-test/`](look-test/) | A ROM that only draws the board, made to see whether the picture can be read. `make run` plays it in Stella |
 | [`colour-test/`](colour-test/) | The same in colour: 10 lots by 8, the full width of the screen, a letter for each lot |
 | [`colour-test/TECHNIQUE.md`](colour-test/TECHNIQUE.md) | How the colour screen is drawn, its limits, and how to change it for another board |

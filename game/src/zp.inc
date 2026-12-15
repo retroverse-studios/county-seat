@@ -33,7 +33,10 @@ PEOPLE  ds 2                    ; what counts at the end
 DICE    ds 2                    ; the shift register chance comes from
 MONTH   ds 1
 TICK    ds 1                    ; frames into the month
-SHORT   ds 1                    ; bit 0, bit 1: that town could not pay this month
+SHORT   ds 1                    ; bit 0, bit 1: that town could not pay this month. And, kept
+                                ;   from game to game, the settings: bit 7 fog, bit 6 a filled
+                                ;   picture, bit 5 no sound
+SETS    = SHORT
 PEND    ds 2                    ; a lot each town marked while the month's sums were being done. $FF: none
 TBAR    ds 1                    ; blocks of time left, each way from the middle: 20 to 0
 

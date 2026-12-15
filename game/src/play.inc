@@ -41,17 +41,16 @@ PlayInit
 MenuEnter
         lda #6
         sta GS
-        lda #$FF
-        sta MDIRTY
         lda #0
-        sta MPIECE
-        sta MCLEAR
         sta QN
         sta AUDV0
+        sta MPAGE
         lda #4
         sta MROW
         rts
-.have   lda #0
+.have   lda #HUD_TOP            ; (the display routine's, before its first frame)
+        sta hudstop
+        lda #0
         sta GS
         sta LN
         sta QN
@@ -116,9 +115,8 @@ PlayWork
         lda GS
         cmp #6
         bne .game
-        FAR SL_TITLE, MenuInput
-.title  FAR SL_TITLE, MenuDraw
-        rts
+        FAR SL_OPTS, MenuInput
+.title  rts
 .game   cmp #2
         bne .units
         jsr PlayInputs
@@ -198,8 +196,17 @@ PlayWork
         bcs .done
         FAR SL_RIVAL, RivalStep
         rts
-.won
+.won    lda MI                  ; first, if there was fog, every lot again as it is
+        bpl .ban
+        TIME_LEFT SCAN_TICKS
+        bcc .done
         lda MI
+        sec
+        sbc #256-NLOTS
+        jsr Queue
+        inc MI
+        jmp .draw
+.ban    lda MI
         cmp #BANNER_STEPS
         bcs .done
         TIME_LEFT DRAW_TICKS
@@ -302,8 +309,10 @@ GameStart
         sta MS
         sta MI
         sta TICK
-        sta SHORT
         sta FR                  ; nothing shown yet
+        lda SETS                ; (the settings are kept)
+        and #$E0
+        sta SHORT
         lda LANDN               ; the dice: Dice(land + 77), which starts at twice that and one
         asl
         sta DICE
@@ -395,8 +404,11 @@ PlaySwitches
         inc FR                  ; never 0 again: 0 is "nothing shown yet"
 .frame0
         lda #RAM_DL
-        bit SWCHB               ; left difficulty at A: a filled picture. Every other frame
-        bvc .bank               ; the towns' lines change over, so a picture is lit on
+        bit SWCHB               ; the settings, or left difficulty at A: a filled picture.
+        bvs .fill
+        bit SETS
+        bvc .bank               ; Every other frame the towns' lines change over, so a picture is lit on
+.fill
         lda FR                  ; every line, half the time
         lsr
         lda #RAM_DL
@@ -784,9 +796,12 @@ No      lda #6                  ; a low note: not here, or not enough money
         sta AUDF0
         lda #10
 Sound   sta SND
+        lda SETS
+        and #$20
+        bne .quiet              ; the settings: no sound
         lda #6
         sta AUDV0
-        rts
+.quiet  rts
 
 ; Price: what marking lot ML for kind MK costs town PL. Carry set: it can be
 ; done, COST is the price, MF is 1 for a rally, and SV is the lot as it was.

@@ -36,12 +36,15 @@
 ; crossroads); a spare row, two lines; the cursor's bar again; a dark line.
         SUBROUTINE
 ColKernel
-        lda #RAM_DL             ; the bars are in the first bank
+        bit hudstop             ; bit 7: the title, set by its work each frame. (There is no time here for more)
+        bpl .game
+        lda #SL_TITLE           ; the title's own picture (menu.inc), read from its slice
+        sta $3F
+        jmp TitleKernel
+.game   lda #RAM_DL             ; the bars are in the first bank
         sta $3E
         lda colN                ; above the board: the time bar, white, and two dark lines.
         sta COLUPF              ; They are the first two bands of the bars (below)
-        lda #HUD_TOP
-        sta hudstop
         ldy #0
         jmp .band
 .board  sta WSYNC               ; the second dark line: the jump here leaves no time to start the board
@@ -108,7 +111,10 @@ ColKernel
         cpy #HUD_BANDS
         beq .done
         jmp .board              ; in the first dark line above the board
-.done   lda #$10                ; as the kit left them. The last band is dark
+ColDone
+.done   lda #HUD_TOP            ; for the next frame: the bars over the board end here
+        sta hudstop
+        lda #$10                ; as the kit left them. The last band is dark
         sta CTRLPF
         lda #CURSOR_COL
         sta COLUPF

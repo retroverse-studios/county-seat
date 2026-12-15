@@ -15,7 +15,8 @@ SL_LANDS        = 1             ; three slices of lands, 85 in each
 SL_DRAW         = 4             ; drawing a lot and the bars
 SL_MONTH        = 5             ; the month's sums
 SL_RIVAL        = 6             ; the computer rival's choosing
-SL_TITLE        = 7             ; the title and the options
+SL_TITLE        = 7             ; the title and the options: their picture
+SL_OPTS         = 8             ;   and their choices
 
 KIT_NO_MULTIPLY     = 1         ; parts of the kit this cartridge does not use
 KIT_NO_CELLS        = 1
@@ -25,6 +26,7 @@ KIT_SCANLINES       = 1
 KIT_KEEP_SELECT     = 1         ; SELECT is the next land
 
         include "kit_defs.inc"
+        include "menunum.inc"
 
 ; FAR slice, routine: call a routine in another slice. It is given nothing
 ; in the registers and gives nothing back in them.
@@ -135,8 +137,14 @@ ZPEND   = PLAYZP_END
         include "menutext.inc"
         ECHO "slice 7, the title:", [$F800 - *]d, "bytes free"
 
-        org [SL_TITLE + 1] * $800
+        org SL_OPTS * $800
         rorg $F000
-        ds (SLICES - SL_TITLE - 2) * $800, $FF
+        include "opts.inc"
+        include "named.inc"
+        ECHO "slice 8, the options:", [$F800 - *]d, "bytes free"
+
+        org [SL_OPTS + 1] * $800
+        rorg $F000
+        ds (SLICES - SL_OPTS - 2) * $800, $FF
 
         include "kit_fixed.inc"

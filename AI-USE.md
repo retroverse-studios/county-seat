@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 
 ## Where the project is
 
-*County Seat* is a brief, the rules written in Python with computer players that test them, two look tests (ROMs that only draw the board), a first build of the cartridge for two players, a web page and one painting. There is no computer rival in the cartridge, no sound and no manual yet.
+*County Seat* is a brief, the rules written in Python with computer players that test them, two look tests (ROMs that only draw the board), a build of the cartridge with a title, options, a computer rival and a two-player game, a manual, a web page where the build plays in the browser, a box and labels to print, a tabletop version, a comic and other things to print, and paintings by an image model. There is almost no sound in the cartridge yet.
 
 ## What generative AI models did
 
@@ -15,11 +15,15 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 - **A second opinion.** A summary of the game and its problems was given to a second AI model, whose advice changed the rules.
 - **Tests.** Wrote the 33 checks of the model.
 - **Pictures.** The painting at the top of the web page was made by a generative image model. [`art/README.md`](art/README.md) has the prompt. The board on the web page is drawn from a game in the Python model by [`tools/make_site_board.py`](tools/make_site_board.py).
-- **Site.** Built the web page in [`site/`](site/).
+- **Site.** Built the web page in [`site/`](site/). Its browser player is the studio's wrapper round 6502.ts, an emulator by Christian Speckner (MIT), which AI did not make.
 - **Code.** Wrote the 6507 assembly of the look tests in [`look-test/`](look-test/) and [`colour-test/`](colour-test/), the second with a display routine of its own, and the Python tool that turns a game from the model into the tables it shows.
 - **The cartridge.** Wrote the 6507 assembly of the game in [`game/`](game/), the tool that makes its tables from the Python model, and the test that plays the cartridge and the model side by side.
 - **Pictures in the look tests.** The colour test's letters and shapes were drawn as text by a model too. The pictures of a house, a shop, works and a hall at each size, and of wood, water and a crossroads, were drawn as text by a model.
-- **The game cartridge, sound, manual.** None yet.
+- **Sound.** A tap and a low note in the cartridge so far.
+- **The manual.** Wrote [`MANUAL.md`](MANUAL.md); `tools/make_manual_page.py` makes the web page's copy from it.
+- **The box and labels.** A generative image model painted the box picture, and `tools/compose_print.py` sets the type. See [`art/README.md`](art/README.md).
+- **The extras.** A quick-reference card, a poster of the ten named lands, two wallpapers and an eight-page comic, *The Count*. The models wrote the comic's words in [`COMIC.md`](COMIC.md), as a draft for Michael to change, and an image model painted its twelve pictures. `tools/make_extras.py` puts them together.
+- **The tabletop set.** Wrote the turn-based rules, the tool that draws the PDFs and the 3D pieces, and a trial of 200 games by computer players. See [`tabletop/README.md`](tabletop/README.md).
 
 More than one model was used, and more may be as the work goes on.
 
@@ -35,14 +39,14 @@ The Python language the model is written in, the [dasm](https://dasm-assembler.g
 
 ## How the work is checked
 
-- I play every game here: in the Stella emulator, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those. County Seat's cartridge is a first build for two players, made on 2026-12-15. So far I have watched the computer players play the first rules, on 2026-12-14, and what I saw led to the second rules. I have not yet played the rules as they now stand.
+- I play every game here: in the Stella emulator, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those. For County Seat so far: I watched the computer players play the first rules, on 2026-12-14, and what I saw led to the second rules. I played the first two-player build of the cartridge on 2026-12-15 and asked for changes to it.
 - I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
 - The Python model has 33 checks: each rule on its own, that a game plays again exactly from its number and the lots marked, that the computer players beat a careless one, and that the harder rival beats the easier.
 - Tournaments play every pair of the three computer plans on 100 lands, each side once. Nothing is trusted on fewer, after a result seen on 20 lands turned out not to hold on 100.
 - 23 breeding runs, about 5,000 games each, bred stronger players under each set of rules tried and measured how often the town ahead a third of the way through went on to win.
 
 - The look test is run in a cycle-exact model of the 6507 with a script at the joystick, beside the same pictures in Python. Its 33 checks compare the whole board with the model dot for dot, show each of the 65 pictures a lot can have, and require every frame to be 262 TV lines. The colour test has 29 checks of the same kind, and one frame from a second emulator is compared with the model block for block. I have not yet looked at either in Stella or on a console.
-- The cartridge in [`game/`](game/) is driven by scripts at both joysticks in the same model of the 6507, and the Python model is given the same moves. Over three whole games, 404 months, every lot and both towns' money, halls and people were the same after each month, and the same town won: two games to the clock and one by a hall falling.
+- The cartridge in [`game/`](game/) is driven by scripts at both joysticks in the same model of the 6507, and the Python model is given the same moves. Over three whole games for two players, every lot and both towns' money, halls and people were the same after each month, and the same town won: two games to the clock and one by a hall falling. The cartridge's computer rival is checked against its own Python version: given 36 positions it chose the same lot and kind, and three whole games against it agreed month by month. The title and options are checked by what the cartridge holds, not by their picture.
 - The web page was opened in Chrome with no window by a script ([`tools/check_page.py`](tools/check_page.py)), which saved pictures of the top of the page and of two sections. A model looked at the pictures. I have not yet said whether I like the painting.
 
 What these cannot say is whether the game is fun, or what a person will find that the computer players do not. Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/county-seat/issues) or send a pull request.

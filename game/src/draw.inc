@@ -56,6 +56,19 @@ LotDraw ldx PP
         stx ME                  ; the western town's: no eastern lines
         beq .kind
 .east   stx MW
+        bit SETS                ; fog, in a one-player game not yet over: a plain square,
+        bpl .kind               ; unless it is a hall
+        bit OPT
+        bmi .kind
+        lda GS
+        cmp #2
+        bne .kind
+        lda SV
+        and #$0C
+        cmp #$0C
+        beq .kind
+        lda #FOG_TILE
+        bne .tile
 .kind   lda SV
         and #$0F
         bit SV
@@ -97,6 +110,11 @@ LotDraw ldx PP
 .cur2   lda CUR+1
         cmp PP
         bne .bars
+        bit SETS                ; (in fog the rival's cursor is not shown)
+        bpl .mine
+        bit OPT
+        bpl .bars
+.mine
         tya
         ora #%0101
         tay

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>County Seat: rival towns on the Atari 2600, in the making</title>
-<meta name="description" content="County Seat: two rival towns grow towards each other on one screen, on the Atari 2600. In the making: the rules are being tuned in Python before any cartridge.">
+<title>County Seat: rival towns on the Atari 2600</title>
+<meta name="description" content="County Seat: two rival towns grow towards each other on one screen, on the Atari 2600. An early build plays in your browser, for one player against the computer or for two.">
 <meta property="og:title" content="County Seat: Atari 2600">
-<meta property="og:description" content="Two rival towns, one screen, five minutes. In the making: the rules are being tuned in Python before any cartridge.">
+<meta property="og:description" content="Two rival towns, one screen, five minutes. An early build plays in your browser, for one player against the computer or for two.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://county-seat.retroverse.studio/assets/hero.jpg">
 <meta property="og:url" content="https://county-seat.retroverse.studio/">
@@ -84,6 +84,29 @@ table.plain th { color:var(--soft); font-weight:700; }
 .prose p { max-width:46rem; }
 pre { background:#0f0d08; border:1px solid var(--line); padding:.9rem 1rem; overflow-x:auto; font:400 .92rem/1.5 ui-monospace, Menlo, monospace; max-width:46rem; }
 
+.player { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:1.5rem; align-items:start; }
+@media (max-width:820px) { .player, .shots { grid-template-columns:1fr !important; } }
+.screen { position:relative; background:#000; border:3px solid var(--line); overflow:hidden; aspect-ratio:4/3; outline:none; }
+.screen:focus { border-color:var(--gold); }
+.screen canvas { width:100%; height:100%; display:block; }
+.cover { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+         gap:.7rem; padding:1.2rem; text-align:center;
+         background:#000 url(assets/title.png) center/contain no-repeat; image-rendering:pixelated; }
+.cover[hidden] { display:none; }
+.small { font-size:.95rem; color:var(--soft); }
+.cover .small { background:rgba(0,0,0,.75); padding:.1rem .5rem; color:var(--ink); }
+table.controls { border-collapse:collapse; width:100%; font-size:.98rem; }
+table.controls td { padding:.3rem .5rem .3rem 0; border-bottom:1px solid var(--line); vertical-align:top; }
+table.controls td:first-child { white-space:nowrap; font-weight:700; }
+kbd { background:#120f09; border:1px solid var(--line); padding:0 .35rem; font:700 .85rem var(--body); }
+.switches { display:flex; gap:.5rem; flex-wrap:wrap; }
+.switches .btn { padding:.5rem .75rem; font-size:.92rem; }
+h3 { font:400 1.2rem/1.2 var(--disp); color:var(--gold); margin:1.2rem 0 .4rem; }
+h3:first-child { margin-top:0; }
+.shots { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1.4rem; }
+.shots figure { margin:0; }
+.shots img { width:100%; image-rendering:pixelated; border:3px solid var(--line); }
+.shots figcaption { font-size:.9rem; color:var(--soft); margin-top:.4rem; }
 footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2.5rem; color:var(--soft); font-size:.95rem; }
 </style>
 </head>
@@ -92,6 +115,10 @@ footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2
 <header class="bar"><div class="wrap">
   <a class="brand" href="./">County Seat</a>
   <nav>
+    <a href="#play">Play</a>
+    <a href="manual.html">Manual</a>
+    <a href="#print">To print</a>
+    <a href="#tabletop">On the table</a>
     <a href="#game">The game</a>
     <a href="#border">The border</a>
     <a href="#tuning">Tuning it</a>
@@ -102,17 +129,88 @@ footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2
 
 <section class="hero" style="padding:0">
   <div class="wrap">
-    <div class="stamp">In the making: a first two-player build</div>
+    <div class="stamp">In the making: one or two players, no sound yet</div>
     <h1>County Seat</h1>
     <p class="lede">A real-time strategy game for the Atari 2600. Two rival towns grow towards each other on one screen. You command nobody: you choose what is built and where, and the border does the fighting. A game takes five minutes.</p>
     <div class="buttons">
-      <a class="btn go" href="#tuning">Where it stands</a>
-      <a class="btn" href="https://github.com/retroverse-studios/county-seat/blob/main/MAKING-OF.md">How it is being made</a>
+      <a class="btn go" href="#play">Play in your browser</a>
+      <a class="btn" href="county-seat.bin" download>Download the ROM</a>
+      <a class="btn" href="manual.html">The manual</a>
     </div>
   </div>
 </section>
 
 <div class="wrap">
+
+<section id="play">
+  <h2>Play the early build</h2>
+  <p class="sub">An early build, running in a 2600 emulator in your browser. It has the rules, the title and settings, and a computer rival at three levels. There is almost no sound yet, and every price in it may change after more play.</p>
+  <div class="player">
+    <div class="screen" id="screen" tabindex="0" aria-label="The game screen. Click it, then use the arrow keys and Space.">
+      <canvas id="tv"></canvas>
+      <div class="cover" id="cover">
+        <button class="btn go" id="power" type="button">Switch on</button>
+        <span class="small" id="status">Click the screen to use the keys.</span>
+      </div>
+    </div>
+    <div>
+      <h3>Controls</h3>
+      <table class="controls">
+        <tr><td>Arrows</td><td>On the title, up and down choose a line, left and right change it. In the game, move your cursor a lot at a time</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>Fire. On the title, start the game. In the game, mark the lot for the tool your pointer is on</td></tr>
+        <tr><td><kbd>Space</kbd> held, left or right</td><td>Choose the tool: house, shop, works, hall</td></tr>
+        <tr><td>Second player</td><td><kbd>I</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> to move and <kbd>B</kbd> to fire</td></tr>
+        <tr><td>SELECT</td><td>Back to the title</td></tr>
+        <tr><td>RESET</td><td>The same game again</td></tr>
+      </table>
+      <h3>Console</h3>
+      <div class="switches" role="group" aria-label="Console switches">
+        <button class="btn" id="select" type="button" disabled>SELECT</button>
+        <button class="btn" id="reset" type="button" disabled>RESET</button>
+        <button class="btn" id="colour" type="button" disabled>Colour / greys</button>
+        <button class="btn" id="solid" type="button" disabled>Picture: striped</button>
+        <button class="btn" id="sound" type="button">Sound on</button>
+      </div>
+      <h3>The game</h3>
+      <p class="small">You are the yellow town. Mark empty lots beside your hall or your houses, and the town builds on them. The town with more people when the white bar at the top runs out wins. <a href="manual.html">The manual</a> has the prices, the border and a way to start.</p>
+      <p class="small">The ROM is 32K, cartridge type 3E, and plays in Stella. <a href="https://github.com/retroverse-studios/county-seat/blob/main/game/README.md">The build's own page</a> says what was checked.</p>
+    </div>
+  </div>
+  <div class="shots">
+    <figure><img src="assets/title.png" alt="The title: COUNTY in yellow and SEAT in blue, in big blocks shaded from light to dark, then five lines of options in small letters" loading="lazy"><figcaption>The title: players, the rival's level, lean or boom years, and one of ten named lands or a random one.</figcaption></figure>
+    <figure><img src="assets/settings.png" alt="The settings page: FOG ON, SOUND ON, STRIPED and BACK" loading="lazy"><figcaption>The settings: fog, sound, and a striped or filled picture.</figcaption></figure>
+    <figure><img src="assets/game.png" alt="The board in a game: yellow buildings on the left, blue on the right, a white time bar above and bars and four building pictures below" loading="lazy"><figcaption>A game under way, yellow against blue.</figcaption></figure>
+  </div>
+</section>
+
+<section id="print">
+  <h2>To print</h2>
+  <p class="sub">A box and cartridge labels, for anyone who puts the ROM on a cartridge of their own. The labels are 2 3/4 by 3 3/8 inches for the front and 2 3/4 by 9/16 for the end, with crop marks. Print at 100%.</p>
+  <div class="shots">
+    <figure><img src="print/box-front-small.jpg" alt="The box front: COUNTY SEAT in cream on dark brown, three rules in yellow, red and blue, and a painting of two frontier towns either side of a river" loading="lazy" style="image-rendering:auto"><figcaption><a href="print/county-seat-box.pdf">The box, front and back (PDF)</a></figcaption></figure>
+    <figure><img src="print/box-back-small.jpg" alt="The box back: what the game is, six points and four screens" loading="lazy" style="image-rendering:auto"><figcaption>The back of the box.</figcaption></figure>
+    <figure><img src="print/label-front-small.jpg" alt="The cartridge's front label, with the same title and painting" loading="lazy" style="image-rendering:auto"><figcaption>The labels: <a href="print/county-seat-labels-a4.pdf">A4</a> or <a href="print/county-seat-labels-letter.pdf">US Letter</a> (PDF).</figcaption></figure>
+  </div>
+  <h3 style="margin-top:2rem">Extras</h3>
+  <div class="shots" style="grid-template-columns:repeat(4,1fr)">
+    <figure><img src="print/card-small.jpg" alt="A one-page quick-reference card: how you win, the controls, the prices, the border" loading="lazy" style="image-rendering:auto"><figcaption>A quick-reference card: <a href="print/county-seat-card-a4.pdf">A4</a> or <a href="print/county-seat-card-letter.pdf">US Letter</a>.</figcaption></figure>
+    <figure><img src="print/lands-small.jpg" alt="A poster of the ten named lands, each a grid of plain, wood and water with the two halls and the crossroads" loading="lazy" style="image-rendering:auto"><figcaption><a href="print/county-seat-lands.pdf">A poster of the ten named lands</a>.</figcaption></figure>
+    <figure><img src="print/comic-small.jpg" alt="The cover of The Count, an eight-page comic" loading="lazy" style="image-rendering:auto"><figcaption><a href="print/county-seat-comic.pdf"><em>The Count</em></a>, an eight-page comic for the box: two made-up towns and one courthouse.</figcaption></figure>
+    <figure><img src="print/wallpaper-small.jpg" alt="A painting of wheat fields and farmhouses under a big sky" loading="lazy" style="image-rendering:auto"><figcaption>Wallpapers: <a href="print/wallpaper-2560x1440.jpg">desktop</a> and <a href="print/wallpaper-phone-1170x2532.jpg">phone</a>.</figcaption></figure>
+  </div>
+</section>
+
+<section id="tabletop">
+  <h2>On the table</h2>
+  <p class="sub">The same game as a board game for two: the cartridge's prices, its border and its ten named lands, with counters to print on card or pieces for a 3D printer. The cartridge runs in real time, so the table takes turns: 24 rounds, two marks each a round, and a die for building and growth. The rules sheet lists each change from the cartridge and why. The numbers are first guesses.</p>
+  <div class="buttons">
+    <a class="btn go" href="tabletop/county-seat-tabletop.zip" download>Everything (zip)</a>
+    <a class="btn" href="tabletop/rules.pdf">Rules</a>
+    <a class="btn" href="tabletop/lands.pdf">The ten lands</a>
+    <a class="btn" href="tabletop/pieces.pdf">Counters to cut out</a>
+  </div>
+  <p class="small" style="margin-top:1rem">For a 3D printer: <a href="tabletop/house.stl">house</a>, <a href="tabletop/shop.stl">shop</a>, <a href="tabletop/works.stl">works</a>, <a href="tabletop/hall.stl">hall</a>, <a href="tabletop/storey.stl">storey</a>, <a href="tabletop/marker.stl">marker</a>, <a href="tabletop/tile.stl">tile</a>, and the board <a href="tabletop/board.stl">whole</a> (262 mm wide), in <a href="tabletop/board-half.stl">halves</a> or in <a href="tabletop/board-quarter.stl">quarters</a>. <a href="https://github.com/retroverse-studios/county-seat/blob/main/tabletop/README.md">How it was made and checked</a>.</p>
+</section>
 
 <section id="game">
   <h2>The game</h2>
@@ -121,7 +219,7 @@ footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2
     <div>
       <img src="assets/board.png" alt="The land in the colour look test: the western town's buildings in yellow on the left, the eastern town's in blue on the right, a white bar for time above, and bars and four building pictures for each town below" style="display:block;width:100%;image-rendering:pixelated;border:3px solid var(--line)">
       <p class="key">Yellow is the western town and blue the eastern. A pointed roof is a house, a flat roof a shop, a chimney works, battlements a hall. The white bar above is time left. Below: who is ahead, then what each town can pay for.</p>
-      <p class="key">A frame from the colour look test, a ROM that only draws the board; it runs in an emulator. The position is from a game between two computer players in the Python version. The game itself is being built: a first build for two players is in the repository.</p>
+      <p class="key">A frame from the colour look test, a ROM that only draws the board. The position is from a game between two computer players in the Python version.</p>
     </div>
     <div>
       <div class="card" style="margin-bottom:1rem"><b>One stick, one button</b><p>Move a cursor a lot at a time and press fire to mark a lot. The town builds on it by itself and it grows from small to large. There are no soldiers to pick and send: the lots are the army.</p></div>
@@ -150,7 +248,7 @@ footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2
 
 <section id="tuning">
   <h2>Tuning it before building it</h2>
-  <p class="sub">The rules are written in Python first, where they are quick to change, and computer players test them. The rules are on their third set. Every number is a guess until a person has played them.</p>
+  <p class="sub">The rules are written in Python first, where they are quick to change, and computer players test them. The rules are on their third set. Every number is a guess until the game has been played a good deal more.</p>
   <div class="prose">
   <p>The first rules made a dull game: the border stopped moving after a minute and a half, and one plan beat another in 96 games in 100. The second rules looked lively until stronger computer players were bred by having them play each other. Between those, the town ahead a third of the way through won nearly nine games in ten. The late game was already decided.</p>
   <table class="plain">
@@ -160,7 +258,7 @@ footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2
     <tr><td>Times the lead changes in a game</td><td>3 or 4</td><td>8</td></tr>
   </table>
   <p>A lead late in the game should usually hold, and now it does. A lead early on is worth having and no longer settles things. The three plans the computer follows are level: on 100 lands, every pairing came out between 47 and 52 games in 100.</p>
-  <p>These figures come from more than 100,000 simulated games. They cannot say whether the game is fun, or whether a person can follow a border that moves every two seconds. That needs playing, which is next.</p>
+  <p>These figures come from more than 100,000 simulated games. They cannot say whether the game is fun, or whether a person can follow a border that moves every two seconds. That needs playing.</p>
   <p>The Python version runs in a terminal, if you want to try it:</p>
 <pre>git clone https://github.com/retroverse-studios/county-seat.git
 cd county-seat/model
@@ -172,18 +270,19 @@ python3 play.py --watch spread bank  two computer players</pre>
 
 <section id="made" class="prose">
   <h2>How it is made</h2>
-  <p>County Seat is made with the help of generative AI models, under the direction of Michael Borck. The models drafted the brief, wrote the rules in Python, the computer players, the checks and this page, and a generative image model painted the picture at the top. Michael chose what the game is and which way to go at each turn, and checks the work by playing it. He does not review the code line by line; automated checks do that job. <a href="https://github.com/retroverse-studios/county-seat/blob/main/AI-USE.md">AI-USE.md</a> says which parts the models made and how the work is checked.</p>
+  <p>County Seat is made with the help of generative AI models, under the direction of Michael Borck. The models drafted the brief, wrote the rules in Python, the computer players, the checks and this page, and a generative image model painted the picture at the top, the one on the box and the comic's. Michael chose what the game is and which way to go at each turn, and checks the work by playing it. He does not review the code line by line; automated checks do that job. <a href="https://github.com/retroverse-studios/county-seat/blob/main/AI-USE.md">AI-USE.md</a> says which parts the models made and how the work is checked.</p>
   <p>The game did not come from one request. So far:</p>
   <ol class="steps">
     <li><b>A question first.</b> Whether a strategy game in real time could work with one stick and one button. The answer was a game with no soldiers.</li>
     <li><b>The rules in Python, three times.</b> Michael watched the first set play and said the late game was dull. His questions became the second set.</li>
     <li><b>A wrong turn.</b> Each town was given a way to play, chosen before the game. Michael doubted it, a second AI model agreed, and then a mistake in the computer players showed the result behind it was not real. It was taken out.</li>
     <li><b>Stronger computer players.</b> Bred by playing each other, to ask whether an early lead decides the game. It did. Ten rule changes were tried, and two were kept.</li>
-    <li><b>Still to come.</b> Michael plays the Python version. Then a look for the cartridge, the cartridge itself, held to the Python rules move by move, and play on a real console.</li>
+    <li><b>The cartridge.</b> Built in stages, each held to the Python rules move by move. Michael played the first two-player build and asked for changes: the tools' pointer, the words at the end, a bigger title, names for the lands, and the settings.</li>
+    <li><b>Still to come.</b> Sounds and music, a warning in the last 30 seconds, a choice of game length, and more play.</li>
   </ol>
   <p><a href="https://github.com/retroverse-studios/county-seat/blob/main/MAKING-OF.md">MAKING-OF.md</a> tells it in order, with what was turned down and why, and says what that account was written from. It is added to as the game changes.</p>
   <p>The game learns from the strategy games that came before it, among them <em>Utopia</em> by Don Daglow, <em>Cytron Masters</em> by Dan Bunten and <em>The Ancient Art of War</em> by Dave and Barry Murry. No code, names, maps, rules tables or artwork come from them. <a href="https://github.com/retroverse-studios/county-seat/blob/main/PRIOR-ART.md">The prior-art list</a> has the details.</p>
-  <p>The code is under the MIT licence and the documents and pictures under CC BY-NC-SA 4.0. There will be no ARM chip in the cartridge.</p>
+  <p>The browser player is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner, MIT licence. The code is under the MIT licence and the documents and pictures under CC BY-NC-SA 4.0. There will be no ARM chip in the cartridge.</p>
 </section>
 
 </div>
@@ -193,5 +292,94 @@ python3 play.py --watch spread bank  two computer players</pre>
   See also <a href="https://worlds.retroverse.studio/">Cartridge Worlds</a> and the book <a href="https://michael-borck.github.io/design-the-game-direct-ai/"><em>Design the Game, Direct the AI</em></a>.
   Atari and Atari 2600 are trademarks of their owner, which has no part in this.
 </div></footer>
+<script src="player/player.js"></script>
+<script>
+(function () {
+  'use strict';
+  var screen = document.getElementById('screen');
+  var cover = document.getElementById('cover');
+  var power = document.getElementById('power');
+  var note = document.getElementById('status');
+  var select = document.getElementById('select');
+  var reset = document.getElementById('reset');
+  var colour = document.getElementById('colour');
+  var sound = document.getElementById('sound');
+  var solid = document.getElementById('solid');
+  if (!window.CountySeatPlayer) {         // the player's script did not arrive
+    power.disabled = true;
+    note.textContent = 'The player did not load. Reload the page to try again.';
+    return;
+  }
+  var player = window.CountySeatPlayer.mount({
+    canvas: document.getElementById('tv'),
+    rom: 'county-seat.bin',
+    worker: 'player/worker.js',
+    keys: screen
+  });
+  power.addEventListener('click', function () {
+    power.disabled = true;
+    note.textContent = 'Loading...';
+    player.start().then(function () {
+      cover.hidden = true;
+      select.disabled = reset.disabled = colour.disabled = solid.disabled = false;
+      player.solid(isSolid);
+      screen.focus();
+    }).catch(function (e) {
+      power.disabled = false;
+      note.textContent = 'The emulator could not start: ' + e.message;
+    });
+  });
+  // SELECT and RESET are held while the button is down, as on the console,
+  // and for a tenth of a second at least: the game reads them once a frame.
+  function hold(button, press) {
+    var since = 0, isDown = false;
+    function down(e) { e.preventDefault(); if (!isDown) { isDown = true; since = Date.now(); press(true); } }
+    function up() {
+      if (!isDown) return;
+      isDown = false;
+      setTimeout(function () { press(false); }, Math.max(0, 100 - (Date.now() - since)));
+      screen.focus();
+    }
+    button.addEventListener('pointerdown', down);
+    button.addEventListener('pointerup', up);
+    button.addEventListener('pointerleave', up);
+    button.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') down(e); });
+    button.addEventListener('keyup', up);
+  }
+  hold(select, function (on) { player.select(on); });
+  hold(reset, function (on) { player.reset(on); });
+  // The Colour/B&W switch stays where it is put: colour, or greys.
+  var flipped = false;
+  colour.addEventListener('click', function () {
+    flipped = !flipped;
+    player.colour(flipped);
+    screen.focus();
+  });
+  // The left difficulty switch, in the game: striped (B), which is how the
+  // cartridge starts on a console, or filled (A), which draws every other
+  // frame a line lower and which this player blends.
+  var isSolid = false;
+  solid.addEventListener('click', function () {
+    isSolid = !isSolid;
+    player.solid(isSolid);
+    solid.textContent = isSolid ? 'Picture: filled' : 'Picture: striped';
+    screen.focus();
+  });
+  var soundOn = true;
+  sound.addEventListener('click', function () {
+    soundOn = !soundOn;
+    player.sound(soundOn);
+    sound.textContent = soundOn ? 'Sound on' : 'Sound off';
+    screen.focus();
+  });
+  // The arrow keys and Space must not scroll the page while the game has them.
+  screen.addEventListener('keydown', function (e) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].indexOf(e.key) !== -1) e.preventDefault();
+  });
+  window.addEventListener('resize', function () { player.resize(); });
+  // ?on switches on without a click, for checking the page.
+  if (/[?&]on\b/.test(location.search)) power.click();
+})();
+</script>
 </body>
 </html>

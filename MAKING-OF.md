@@ -211,11 +211,38 @@ What went wrong:
 
 Until there is an options screen, the right difficulty switch chooses between the computer and a second player.
 
+### The title and options
+
+The first options screen reused the board: block letters on the board's own lines, and the land chosen by number. I played it and asked for three changes.
+
+- **The name bigger, with a gradient, as on Stake & Claim.** It is now big playfield blocks with a colour to each TV line, yellow for COUNTY and blue for SEAT.
+- **Names for lands.** Picking a number felt odd. I had all 255 lands measured and ten picked that differ most, named for what sets each apart, with RANDOM for any of the rest.
+- **The sprite trick for the options**, as Last Spur and Stake & Claim use: the two sprites shown three times each make a line of small letters, twelve to a line. The block letters went.
+- **Names for the two games.** GAME A and GAME B meant nothing. They are LEAN YEARS and BOOM YEARS.
+- **A settings page**, since seven lines would not fit under the name: fog, sound, and a striped or filled picture. Fog is my idea of 2026-12-15: you see that the rival holds a lot, and not what is on it.
+
+What went wrong:
+
+- The title's display routine made every frame one TV line too long, first on the title and then in the game. There is almost no spare time at the top of the picture, so the setting up moved to the work done before it.
+- That fix froze the picture at power on: the first frames are drawn before the game's own code has run. The display routine now resets its own flag.
+- SELECT in a game opened the options and, with the same press, stepped down a line.
+- At the start of a game the rival's level was written over part of its chance register, and its tests had not noticed because they set the level themselves.
+- A fault that had been there since the bars were made: the widest bar could take a little longer to draw than the time kept for it. The test for work running late caught it in a game against the hard rival.
+
+### The things round the cartridge
+
+On 2026-12-15 I asked for a manual, a box and label, a board-game version like Stake & Claim's, and four extras: a reference card, a poster of the lands, wallpapers and a pack-in comic.
+
+- The box picture took three tries. One had a motor car in it and one showed a single town.
+- The comic's pictures took sixteen paintings for twelve places. The first "surveyor's instrument" was a saxophone on a tripod, one prairie was a canyon, and the image model writes nonsense on any shop sign it paints. One sign still shows a little. No face is close, because the model cannot keep a face the same from picture to picture. The words are a draft.
+- The board game cannot run in real time, so it takes turns. Its numbers are first guesses from 200 games between computer players, in which no hall ever fell.
+- Making the board game showed that the model's own page gave a hall's defence wrongly: 2 for each size where the rules and the cartridge have 3.
+
 ## How the work is checked
 
 I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
 
-So far I have watched the computer players in the first rules, and that is what started the second. I have looked at both look tests in an emulator, and the changes to the screen above came from that. I have not yet played the rules as they now stand. A first build of the cartridge, for two players, is in [`game/`](game/).
+So far I have watched the computer players in the first rules, and that is what started the second. I have looked at both look tests in an emulator, and the changes to the screen above came from that. I played the first two-player build of the cartridge on 2026-12-15, and the changes to the tools' pointer, the end of the game and the title came from that. The build is in [`game/`](game/).
 
 <!-- TODO Michael: what you noticed when you first played the current rules at the keyboard. Could you follow the border? Did the last minute matter? -->
 
@@ -233,7 +260,7 @@ Mistakes may remain. If you find one, please [open an issue](https://github.com/
 
 ## What is still open
 
-The cartridge plays a whole game for two players or against a computer rival; the menu and the sounds are not built. The look is chosen: the colour screen in [`colour-test/`](colour-test/). On the land 10 lots wide the early leader still wins about 7 games in 10 between equal players, more than I wanted. Sound, music, a warning in the last 30 seconds and fog against the computer are ideas, not built. How the cartridge shows which shops are paying is not decided. Whether five minutes is the right length, and whether the easy, normal and hard rivals are right for a person, need playing. The open questions are listed in [`BRIEF.md`](BRIEF.md), and the rules and every number are in [`model/README.md`](model/README.md).
+The cartridge has a title and options and plays a whole game for two players or against a computer rival; the sounds, a choice of game length and fog are not built, and the rival's three levels are too alike. The look is chosen: the colour screen in [`colour-test/`](colour-test/). On the land 10 lots wide the early leader still wins about 7 games in 10 between equal players, more than I wanted. Sound, music, a warning in the last 30 seconds and fog against the computer are ideas, not built. How the cartridge shows which shops are paying is not decided. Whether five minutes is the right length, and whether the easy, normal and hard rivals are right for a person, need playing. The open questions are listed in [`BRIEF.md`](BRIEF.md), and the rules and every number are in [`model/README.md`](model/README.md).
 
 ## Log
 

@@ -43,6 +43,7 @@ class Cart(Lab):
         self.months = 0
         self.marked = 0
         self.opt = gen.OPT_TWO          # the options a game is started with: two players
+        self.sets = 0                   #   and the settings
         self.rival_marks = 0            # lots the cartridge's own rival marked
         self.rival_refused = 0          #   and marks of its that the model would not have
 
@@ -114,17 +115,18 @@ class Cart(Lab):
         self.m.e3ram[RAM_G][self.sym[name]] = value
 
     def settle_menu(self, most=200):
-        """Run until the title and options are drawn."""
+        """Run until the title and options show."""
         for _ in range(most):
             self.frame()
-            if self.z("GS") == 6 and self.z("DP") == 0 and self.z("HUDN") == 6:
+            if self.z("GS") == 6:
+                self.frame()
                 return True
         return False
 
-    def menu_bad(self, opt, land, row):
-        """Bytes of the two copies of the title and options that are not the model's."""
-        return sum(1 for bank, over in ((1, False), (2, True))
-                   for x, y in zip(self.m.e3ram[bank][:768], gen.menu_display(opt, land, row, over)) if x != y)
+    def menu_bad(self, opt, row, sets=0, page=0):
+        """Lines of the options whose words are not the model's, and the line chosen."""
+        want = [5 * n for n in gen.menu_lines(opt, sets, page)]
+        return sum(self.z("Q", k) != want[k] for k in range(5)) + (self.z("CUR") != row)
 
     def calm(self):
         """Run until no month's sums are being done."""
@@ -148,6 +150,7 @@ class Cart(Lab):
         self.model = None
         self.poke("LANDN", land)
         self.poke("OPT", self.opt)
+        self.poke("SHORT", self.sets)
         self.press(reset=True)
         ok = self.settle()
         self.follow(G.Game(land, rules=G.VARIATIONS["boom"]) if self.opt & gen.OPT_B else G.Game(land))
@@ -194,10 +197,13 @@ class Cart(Lab):
     def picture_bad(self, g):
         """Bytes of the two copies of the picture that differ from the model's."""
         a, b = gen.sides(g)
-        shown = [(g.cursor[a], gen.CAP1), (g.cursor[b], gen.CAP2)] if not self.z("BLINK") & 0x10 else []
+        fog = bool(self.sets & gen.SET_FOG) and not self.two
+        shown = [(g.cursor[a], gen.CAP1)] + ([] if fog else [(g.cursor[b], gen.CAP2)])
+        if self.z("BLINK") & 0x10:
+            shown = []
         bad = 0
         for bank, over in ((1, False), (2, True)):
-            want = gen.display_list(g, shown, over)
+            want = gen.display_list(g, shown, over, fog)
             if g.winner is not None:        # the words that say who won
                 want = gen.banner_over(want, {a: 0, b: 1, G.NOBODY: 2}[g.winner], over)
             bad += sum(1 for x, y in zip(self.m.e3ram[bank][:768], want) if x != y)
@@ -339,25 +345,38 @@ def menu_checks(lab):
     """The title and options, from power on."""
     r = []
     ok = lab.settle_menu()
-    r.append((ok and lab.z("OPT") == 1 and lab.z("LANDN") == 1,
-              "power on: the title and options after %d frames; one player, a normal rival, land 1" % lab.n))
-    r.append((lab.menu_bad(1, 1, 4) == 0 and not any(any(b) for b in lab.bars()),
-              "both copies of it are the model's, and there are no bars"))
-    # A model of it: the stick up and down, left and right, and SELECT.
-    opt, land, row = 1, 1, 4
+    r.append((ok and lab.z("OPT") == 1 and lab.z("LANDN") == 1 and lab.z("SHORT") & 0xE0 == 0,
+              "power on: the title and options after %d frames; one player, a normal rival, the first land; "
+              "no fog, sound on, a striped picture" % lab.n))
+    r.append((lab.menu_bad(1, 4) == 0, "each line of the options has the model's words"))
+    # A model of it: the stick up and down, left and right, SELECT, and fire on SETTINGS, BACK and the settings.
+    opt, sets, page, row = 1, 0, 0, 4
+    last = (8, 7)
+    bits = (gen.SET_FOG, gen.SET_QUIET, gen.SET_FILLED)
     rnd = random.Random(11)
-    bad, pic, seen = 0, 0, set()
-    for i in range(260):
-        way = rnd.choice("UDLRRS") if i >= 30 else "DRDRDRRRULLL" [i % 12]
+    bad, pic, seen, lands, seen_sets, turns = 0, 0, set(), set(), set(), 0
+    for i in range(520):
+        way = rnd.choice("UDLRRSF") if i >= 30 else "DRDRDRRRULLL"[i % 12]
+        if way == "F" and not (page or row == 8):
+            way = "D"                   # fire there would start the game
         if way == "S":
             lab.press(select=True)
+        elif way == "F":
+            lab.press(fire=True)
         else:
             lab.press(stick=way)
         if way in "UDS":
             step = -1 if way == "U" else 1
-            row = 4 + (row - 4 + step) % 4
-            if row == 5 and opt & gen.OPT_TWO:
-                row = 4 + (row - 4 + step) % 4
+            n = last[page] - 3
+            row = 4 + (row - 4 + step) % n
+            if row == 5 and not page and opt & gen.OPT_TWO:
+                row = 4 + (row - 4 + step) % n
+        elif way == "F" and row == last[page]:
+            page, row = 1 - page, 8 if page else 4
+            turns += 1
+        elif page:
+            if row < 7:
+                sets ^= bits[row - 4]
         elif row == 4:
             opt ^= gen.OPT_TWO
         elif row == 5:
@@ -365,43 +384,50 @@ def menu_checks(lab):
             opt = opt & 0xFC | level
         elif row == 6:
             opt ^= gen.OPT_B
-        else:
-            land = (land - 1 + (1 if way == "R" else -1)) % 255 + 1
-        seen.add((opt, row))
-        bad += (lab.z("OPT"), lab.z("LANDN"), lab.z("CUR")) != (opt, land, row)
-        if i % 7 == 0:
-            lab.settle_menu()
-            pic += lab.menu_bad(opt, land, row)
-    lab.settle_menu()
-    pic += lab.menu_bad(opt, land, row)
-    r.append((bad == 0 and len({o for o, _ in seen}) >= 10,
-              "260 pushes of the stick and SELECT: the row, the players, the level, the game and the land as the "
-              "model's (%d wrong; %d mixes of options seen)" % (bad, len({o for o, _ in seen}))))
-    r.append((pic == 0, "and the picture after every seventh and at the end (%d bytes wrong)" % pic))
-    # The land's number runs on while the stick is held, and goes round.
-    while lab.z("CUR") != 7:
-        lab.press(stick="D")
-    lab.poke("LANDN", 250)
-    for _ in range(60):
-        lab.frame(stick="R")
-    ran = lab.z("LANDN")
-    lab.poke("LANDN", 255)
-    lab.press(stick="R")
-    a = lab.z("LANDN")
-    lab.press(stick="L")
-    lab.settle_menu()
-    r.append((ran != 250 and a == 1 and lab.z("LANDN") == 255 and lab.menu_bad(lab.z("OPT"), 255, 7) == 0,
-              "held right on the land: it ran on from 250 to %d; after 255 comes 1 and before 1, 255" % ran))
+        elif row == 7:
+            land = (gen.opt_land(opt) + (1 if way == "R" else -1)) % (len(gen.NAMED) + 1)
+            opt = opt & 0xC3 | land << 2
+        seen.add(opt)
+        seen_sets.add(sets)
+        lands.add(gen.opt_land(opt))
+        named = gen.opt_land(opt) < len(gen.NAMED)
+        bad += (lab.z("OPT"), lab.z("SHORT") & 0xE0, lab.z("TICK"), lab.z("CUR")) != (opt, sets, page, row)
+        bad += named and lab.z("LANDN") != gen.NAMED[gen.opt_land(opt)][1]
+        bad += lab.z("LANDN") == 0
+        pic += lab.menu_bad(opt, row, sets, page)
+    r.append((bad == 0 and len(seen) >= 20 and len(lands) == len(gen.NAMED) + 1 and len(seen_sets) == 8 and turns >= 8,
+              "520 pushes of the stick, SELECT and fire: the page, the line, the players, the level, the game, the "
+              "land and the three settings as the model's (%d wrong; %d mixes of options, all %d lands and RANDOM, "
+              "all 8 mixes of settings, %d turns of the page)" % (bad, len(seen), len(gen.NAMED), turns)))
+    r.append((pic == 0, "and the words of each line after every one (%d wrong)" % pic))
+    while lab.z("TICK"):                # back to the title's page
+        lab.press(fire=True) if lab.z("CUR") == 7 else lab.press(stick="D")
+    lab.poke("SHORT", 0)
+    # RANDOM: the land is whichever fire lands on.
+    got = set()
+    for wait in (3, 20, 41, 77):
+        lab.poke("OPT", 1 | len(gen.NAMED) << 2)
+        lab.poke("CUR", 4)
+        lab.frames(wait)
+        lab.press(fire=True)
+        ok = lab.settle()
+        got.add(lab.z("LANDN"))
+        ok = ok and lab.g(160) == gen.land_ram(G.Game(lab.z("LANDN")).land)
+        lab.press(select=True)
+        lab.settle_menu()
+    r.append((ok and len(got) == 4 and 0 not in got,
+              "RANDOM, fire after four different waits: four different lands (%s), each loaded as the model's"
+              % sorted(got)))
     # Fire starts the game with the options chosen.
-    lab.poke("LANDN", 6)
-    lab.poke("OPT", 2 | gen.OPT_B)
+    lab.poke("OPT", 2 | gen.OPT_B | 5 << 2)
     lab.frames(3)
     lab.press(fire=True)
     ok = lab.settle()
     lab.calm()
-    r.append((ok and lab.z("GS") == 2 and lab.z("OPT") == 2 | gen.OPT_B and lab.g(160) == gen.land_ram(G.Game(6).land)
-              and lab.rv("R_LEVEL") == 2 and lab.z("MONEY") == G.Game(6).money[WEST],
-              "fire: the game, on the land chosen, a hard rival, and nothing marked by that press"))
+    land = gen.NAMED[5][1]
+    r.append((ok and lab.z("GS") == 2 and lab.z("LANDN") == land and lab.g(160) == gen.land_ram(G.Game(land).land)
+              and lab.rv("R_LEVEL") == 2 and lab.z("MONEY") == G.Game(land).money[WEST],
+              "fire: the game, on %s, a hard rival, and nothing marked by that press" % gen.NAMED[5][0]))
     return r
 
 
@@ -460,10 +486,11 @@ def main():
     lab.start(254)
     lab.model = None
     lab.press(select=True)
-    a = lab.settle_menu() and lab.menu_bad(gen.OPT_TWO, 254, 4) == 0 and not any(any(b) for b in lab.bars())
+    a = lab.settle_menu() and lab.menu_bad(gen.OPT_TWO, 4) == 0
     lab.press(reset=True)
-    b = lab.settle() and lab.z("LANDN") == 254 and lab.g(160) == gen.land_ram(G.Game(254).land)
-    r.append((a and b, "SELECT in a game: the title and options, the bars gone; RESET: the game again"))
+    b = lab.settle() and lab.z("LANDN") == 1 and lab.g(160) == gen.land_ram(G.Game(1).land)
+    r.append((a and b, "SELECT in a game: the title and options; RESET there: a game on the land "
+              "the options name"))
 
     # The sticks: a walk all over the land, against the model's cursors.
     g = lab.start(3)
@@ -611,6 +638,39 @@ def main():
     r.append((lab.rival_refused == 0, "every mark the rival made was one the model allows (%d were not)"
               % lab.rival_refused))
     r.append((lab.rv("R_LEVEL") == 0, "the rival's level is the one the options give"))
+
+    # Fog: the rival's lots are plain squares, all but its halls, and its cursor is not shown. At
+    # the end every lot is shown as it is. And no sound, and a filled picture, from the settings.
+    lab.opt, lab.sets = 2, gen.SET_FOG | gen.SET_QUIET | gen.SET_FILLED
+    g = lab.start(9)
+    g2 = midgame(9, 138)
+    lab.give(g2)
+    hidden = sum(1 for b in gen.lot_bytes(g2) if b & 0x30 == 0x20 and b & 0x0C != 0x0C)
+    lab.redraw()
+    g2.cursor[gen.sides(g2)[1]], g2.tool[gen.sides(g2)[1]] = lab.z("CUR", 1), lab.z("TOOL", 1)
+    fogged = lab.picture_bad(g2)
+    lab.sets = 0
+    plain = lab.picture_bad(g2)         # the same picture against the model with no fog: it must differ
+    lab.sets = gen.SET_FOG | gen.SET_QUIET | gen.SET_FILLED
+    banks = set()
+    wrong = 0
+    if g2.winner is None:
+        before = lab.bad
+        while g2.winner is None:            # the first stick is left alone; the rival plays on
+            g2.tick += 1
+            for f in range(15):
+                lab.frame()
+                banks.add(lab.z("dlbank"))
+        lab.settle()
+        g2.cursor[gen.sides(g2)[1]], g2.tool[gen.sides(g2)[1]] = lab.z("CUR", 1), lab.z("TOOL", 1)
+        wrong = lab.picture_bad(g2) + (lab.bad != before)
+    r.append((fogged == 0 and plain > 0 and hidden >= 10,
+              "fog, land 9 in month 138: the rival's %d lots that are not halls are plain squares, its cursor "
+              "is not shown, and the rest of the picture is the model's" % hidden))
+    r.append((wrong == 0 and g2.winner is not None,
+              "and when the game ends, every lot is shown as it is, under the words"))
+    r.append((banks == {1, 2}, "a filled picture from the settings: the two copies take turns"))
+    lab.opt, lab.sets = gen.OPT_TWO, 0
 
     # Game B: a town may be bigger before it pays for its size.
     lab.opt = gen.OPT_TWO | gen.OPT_B

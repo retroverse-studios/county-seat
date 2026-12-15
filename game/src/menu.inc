@@ -1,322 +1,138 @@
-; The title and the options, drawn on the board's own lines in the letters
-; the end of a game uses. Eight rows, as the board has eight rows of lots:
-;
-;   1  COUNTY           4  1 PLAYER, or 2 PLAYERS
-;   2  SEAT             5  EASY, NORMAL or HARD: the computer rival
-;                       6  GAME A, or GAME B (a town may be bigger before it pays for its size)
-;                       7  LAND and its number
-;
-; The stick up and down chooses a row of 4 to 7, which gets a white line
-; under it; left and right change it. SELECT is the next row. Fire or RESET
-; starts the game. While it shows, the game's variables are free:
-MROW    = CUR           ; the row chosen
-MDIRTY  = DP            ; a bit for each row to be drawn again
-MPIECE  = MI            ; the next of the six playfield bytes of the lowest of those
-MCLEAR  = HUDN          ; the bars are wiped first, a playfield byte at a time: 6 is done
-MR      = FREV          ; scratch: the row being drawn
-ML_     = FHIGH         ;   and its line of words. $FF: none
+; The title and the options, on a screen of their own (TitleKernel, below):
+; the name in big blocks with a colour to each line, and under it four
+; lines of small letters. What they say and what the stick does is in
+; opts.inc, in a slice of its own: this one is full of letters. While the
+; title shows, the game's variables are free:
+MROW    = CUR           ; the line chosen: 4 to 8
+MTEXT   = Q             ; and Q+1 to Q+4: where each line's words are in the tables
+MDIM    = Q+5           ; the colour of the lines not chosen
+MPAGE   = TICK          ; 0 the title's page, 1 the settings'
+MCOL    = hudW          ; and hudE: where the title's colours are
+krow    = TMP           ; the display routine's: the row of dots,
+ktmp    = TMPX
+kcnt    = SV            ;   rows left in a line of words,
+kslot   = LD            ;   and the line of words
+MENU_GAP = 8            ; dark lines between the title and the options
+MENU_PAD = 160-3-TITLE_LINES-MENU_GAP-5*14-1    ; and under them, to the 159 lines the board's routine draws
 
+; The small letters are the two players, each shown three times, 8 dots
+; apart, so the six make 48 dots. Each player's byte is changed while the
+; beam is between its copies. With VDELP set, a byte stored for one player
+; shows when the other's is stored, which is what lets four stores, three
+; cycles apart, change six copies in time. The stores end at cycles 45, 48,
+; 51 and 54, and no read crosses a page. (As Stake & Claim's title does it.)
+        MAC TLINE
+        ldy krow                ; 3
+        lda Txt0,y              ; 7
+        sta GRP0                ; 10
+        lda Txt1,y              ; 14
+        sta GRP1                ; 17
+        lda Txt2,y              ; 21
+        sta GRP0                ; 24
+        lda Txt5,y              ; 28
+        sta ktmp                ; 31
+        ldx Txt4,y              ; 35
+        lda Txt3,y              ; 39
+        ldy ktmp                ; 42
+        sta GRP1                ; 45
+        stx GRP0                ; 48
+        sty GRP1                ; 51
+        sta GRP0                ; 54
+        ENDM
+
+; TitleKernel: the whole picture, in place of the board's. Entered from
+; ColKernel with this slice in the window; it reads ROM only. Three dark
+; lines while the two players are put in place, the title's lines, and four
+; lines of words of 14 lines each: five of them.
         SUBROUTINE
-MenuInput
-        lda btnNew
-        bpl .nofire
-        lda #ROOM_PLAY          ; fire: the game
-        sta nextroom
-        rts
-.nofire and #$02
-        beq .stick
-        lda #$20                ; SELECT: down a row
-        bne .ud
-.stick  lda joyNew
-        and #$30
-        beq .lr
-.ud     sta TMP
-        ldx MROW
-        jsr Again
-.step   lda TMP
-        and #$20
-        beq .up
-        inx
-        cpx #8
-        bcc .set
-        ldx #4
-        bne .set
-.up     dex
-        cpx #4
-        bcs .set
-        ldx #7
-.set    cpx #5                  ; two players: no rival to set
-        bne .ok
-        bit OPT
-        bmi .step
-.ok     stx MROW
-        jmp Again
-.lr     lda joyNew
-        and #$C0
-        bne .new
-        lda joy                 ; held: the land's number runs on
-        and #$C0
-        beq .none
-        ldx MROW
-        cpx #7
-        bne .none
-        dec RPT
-        bne .none
-        ldy #4
-        bne .act
-.new    ldy #20
-.act    sty RPT
-        sta TMP                 ; bit 7: right
-        ldx MROW
-        jsr Again
-        cpx #4
-        bne .n4
-        lda OPT
-        eor #$80
-        sta OPT
-        ldx #5
-        jmp Again
-.n4     cpx #5
-        bne .n5
-        bit TMP
-        bmi .more
-        lda OPT
-        and #$03
-        beq .none
-        dec OPT
-.none   rts
-.more   lda OPT
-        and #$03
-        cmp #2
-        bcs .none
-        inc OPT
-        rts
-.n5     cpx #6
-        bne .n6
-        lda OPT
-        eor #$40
-        sta OPT
-        rts
-.n6     bit TMP
-        bmi .next
-        dec LANDN
-        bne .none
-        dec LANDN               ; before 1 comes 255
-        rts
-.next   inc LANDN
-        bne .none
-        inc LANDN
-        rts
-
-; Again: row X is to be drawn again. Keeps X.
-Again   lda MDIRTY
-        ora RowBit,x
-        sta MDIRTY
-        lda #0
-        sta MPIECE
-        rts
-RowBit  .byte 1, 2, 4, 8, 16, 32, 64, 128
-
-; MenuDraw: wipe the next part of the bars, or draw the next piece of the
-; lowest row that waits, while there is the time.
-        SUBROUTINE
-MenuDraw
-        lda MCLEAR
-        cmp #6
-        bcs .rows
-        TIME_LEFT 14
-        bcc .out
-        lda MCLEAR
-        asl
-        asl
-        asl
-        asl
-        tax
-        lda #16
-        sta TMP
-.c      lda #0
-        jsr WrH
-        inx
-        dec TMP
-        bne .c
-        inc MCLEAR
-.out    rts
-.rows   lda MDIRTY
-        beq .out
-        TIME_LEFT MENU_TICKS
-        bcc .out
+TitleKernel
+        lda #TEXT_X
         ldx #0
-        lda MDIRTY
-.f      lsr
-        bcs .got
-        inx
-        bne .f
-.got    stx MR
-        txa
-        asl
-        asl
-        asl
-        sta prow
-        lda MPIECE
-        sta preg
-        lda #0
-        sta pkeep
-        sta pbuf+5
-        sta pbuf+6
-        sta pbuf+7
-        sta pbuf+13
-        sta pbuf+14
-        sta pbuf+15
-        ldy #$FF                ; the colours: the title and the row chosen in both towns',
-        cpx #3                  ; the rest in the first's
-        bcc .both
-        cpx MROW
-        beq .both
+        jsr PosObject
+        lda #TEXT_X+8
+        ldx #1
+        jsr PosObject
+        sta WSYNC
+        sta HMOVE
+        lda #3                  ; three copies, close; and each player's byte waits for the other's
+        sta NUSIZ0
+        sta NUSIZ1
+        sta VDELP0
+        sta VDELP1
+        lda #$10
+        sta CTRLPF
+        ldy #0
+.line   sta WSYNC
+        lda (MCOL),y
+        sta COLUPF
+        lda Title0,y
+        sta PF0
+        lda Title1,y
+        sta PF1
+        lda Title2,y
+        sta PF2                 ; ends at cycle 29
+        lda Title3,y
+        sta PF0                 ; 36
+        lda Title4,y
+        sta PF1                 ; 43
+        nop
+        lda Title5,y
+        sta PF2                 ; 52
         iny
-.both   sty ME
-        lda RowLine,x           ; which words
-        bmi .have
-        cpx #4
-        bne .r5
-        bit OPT
-        bpl .have
-        lda #3
-        bne .have
-.r5     cpx #5
-        bne .r6
-        lda #$FF
-        bit OPT
-        bmi .have
-        lda OPT
-        and #$03
+        cpy #TITLE_LINES
+        bne .line
+        ldx #MENU_GAP
+.gap    sta WSYNC
+        lda #0
+        sta PF0
+        sta PF1
+        sta PF2
+        dex
+        bne .gap
+        stx kslot
+.slot   sta WSYNC               ; four dark lines before each line of words
+        lda #0
+        sta GRP0
+        sta GRP1
+        sta GRP0
+        ldx kslot
+        cpx #5
+        beq .end
+        inc kslot
+        lda MTEXT,x
+        sta krow
+        txa
         clc
         adc #4
-        bne .have
-.r6     cpx #6
-        bne .have
-        bit OPT
-        bvc .have
-        lda #8
-.have   sta ML_
-        tax
-        bmi .blank
-        lda LineLo,x
-        sta rp
-        lda LineHi,x
-        sta rp+1
-        ldy MPIECE
-        ldx #0
-.k      lda (rp),y
-        sta pbuf,x
-        and ME
-        sta pbuf+8,x
-        tya
-        clc
-        adc #6
-        tay
-        inx
-        cpx #5
-        bne .k
-        beq .digits
-.blank  ldx #4
-        lda #0
-.z      sta pbuf,x
-        sta pbuf+8,x
+        cmp MROW
+        beq .white
+        lda MDIM
+        bne .colour
+.white  lda #$0E
+.colour sta COLUP0
+        sta COLUP1
+        lda #5
+        sta kcnt
+        sta WSYNC
+        sta WSYNC
+        sta WSYNC
+.row    sta WSYNC               ; a row of dots is two lines
+        TLINE
+        sta WSYNC
+        TLINE
+        inc krow                ; 59
+        dec kcnt                ; 64
+        bne .row                ; 67
+        jmp .slot               ; 70
+      IF >.row != >*
+        ECHO "the options' letters' loop crosses a page"
+        ERR
+      ENDIF
+.end    sta VDELP0              ; A is 0
+        sta VDELP1
+        ldx #MENU_PAD
+.pad    sta WSYNC
         dex
-        bpl .z
-.digits lda ML_                 ; the land's number, in the last two playfield bytes
-        cmp #9
-        bne .line
-        lda MPIECE
-        cmp #4
-        bcc .line
-        lda #0                  ; hundreds, tens and units, each times 5
-        sta SV
-        sta LD
-        lda LANDN
-.h      cmp #100
-        bcc .t
-        sbc #100
-        inc SV
-        bne .h
-.t      cmp #10
-        bcc .u
-        sbc #10
-        inc LD
-        bne .t
-.u      sta PP
-        asl
-        asl
-        adc PP
-        sta PP
-        lda SV
-        asl
-        asl
-        adc SV
-        sta SV
-        lda LD
-        asl
-        asl
-        adc LD
-        sta LD
-        ldy #4
-.d      lda MPIECE
-        cmp #5
-        beq .last
-        tya
-        clc
-        adc SV
-        tax
-        lda DigA,x
-        sta TMP
-        tya
-        clc
-        adc LD
-        tax
-        lda DigB,x
-        ora TMP
-        bcc .or
-.last   tya
-        clc
-        adc PP
-        tax
-        lda DigC,x
-.or     ora pbuf,y
-        sta pbuf,y
-        and ME
-        sta pbuf+8,y
-        dey
-        bpl .d
-.line   ldx MR                  ; the white line under the row chosen
-        cpx MROW
-        bne .put
-        ldx MPIECE
-        lda MWhole,x
-        sta pbuf+7
-.put    lda #RAM_DL
-        sta pbank
-        jsr PutLot
-        ldx #4                  ; and again with the towns' lines changed over
-.swap   lda pbuf,x
-        ldy pbuf+8,x
-        sty pbuf,x
-        sta pbuf+8,x
-        dex
-        bpl .swap
-        lda #RAM_DL2
-        sta pbank
-        jsr PutLot
-        inc MPIECE
-        lda MPIECE
-        cmp #6
-        bcc .more
-        lda #0
-        sta MPIECE
-        ldx MR
-        lda MDIRTY
-        eor RowBit,x
-        sta MDIRTY
-.more   jmp .rows
-; a row's words: bit 7, none; rows 4 to 6 go by the options
-RowLine .byte $FF, 0, 1, $FF, 2, 4, 7, 9
-MWhole  .byte $F0, $FF, $FF, $F0, $FF, $FF
+        bne .pad
+        jmp ColDone
+

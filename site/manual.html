@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>County Seat: the manual</title>
+<meta name="description" content="The manual for County Seat, a real-time strategy game for the Atari 2600: how you win, the title and settings, the controls, what each building costs and how the border moves.">
+<link rel="canonical" href="https://county-seat.retroverse.studio/manual.html">
+<meta name="theme-color" content="#1d1a12">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Spectral:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root { --dusk:#1d1a12; --card:#2a2518; --line:#54482c; --ink:#f3e6c4; --soft:#c4b48c; --gold:#e8c35a;
+        --disp:'Rye', Georgia, serif; --body:'Spectral', Georgia, serif; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--dusk); color:var(--ink); font:400 1.1rem/1.65 var(--body); }
+a { color:var(--gold); }
+.wrap { max-width:46rem; margin:0 auto; padding:0 1.25rem; }
+.bar { position:sticky; top:0; background:rgba(29,26,18,.94); border-bottom:1px solid var(--line); }
+.bar .wrap { display:flex; justify-content:space-between; gap:1rem; padding-top:.55rem; padding-bottom:.55rem; flex-wrap:wrap; }
+.bar a { text-decoration:none; }
+.brand { font:400 1.3rem var(--disp); }
+h1 { font:400 2.3rem/1.15 var(--disp); color:var(--gold); margin:2.2rem 0 .6rem; }
+h2 { font:400 1.6rem/1.2 var(--disp); color:var(--gold); margin:2.4rem 0 .5rem; }
+table { border-collapse:collapse; width:100%; font-size:1rem; margin:1rem 0; }
+th, td { text-align:left; padding:.4rem .8rem .4rem 0; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--soft); }
+img { max-width:100%; image-rendering:pixelated; border:3px solid var(--line); }
+.shots { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0; }
+footer { margin-top:3rem; border-top:1px solid var(--line); padding:1.4rem 0 2.5rem; color:var(--soft); font-size:.95rem; }
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">County Seat</a>
+  <a href="./#play">Play it</a>
+</div></header>
+<div class="wrap">
+<h1>County Seat: the manual</h1>
+<p>A real-time strategy game for the Atari 2600, for one player against the computer or for two players. This manual is for the build that is on <a href="https://county-seat.retroverse.studio/">the game's page</a>. The game is still being made, and its prices and rules may change.</p>
+<h2>The story</h2>
+<p>In the American West, rival towns fought to be named the seat of their county. The town with more people had the stronger claim. Two towns start here with one hall each, on land drawn by chance. You have five minutes.</p>
+<h2>How you win</h2>
+<ul>
+<li>When the clock runs out, the town with more people wins.</li>
+<li>Take the rival's last hall and you win at once.</li>
+</ul>
+<p>Only houses hold people: one for each size, up to three. A crossroads with anything built on it counts as four more.</p>
+<h2>The title and the settings</h2>
+<p>Move the stick up and down to choose a line. Move it left and right to change the line. Press fire, or RESET, to start.</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Choices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Players</td>
+<td>1 PLAYER against the computer, or 2 PLAYERS</td>
+</tr>
+<tr>
+<td>The rival</td>
+<td>EASY, NORMAL or HARD</td>
+</tr>
+<tr>
+<td>The years</td>
+<td>LEAN YEARS or BOOM YEARS. In boom years a town can be bigger before it pays for its size, so there is more money about</td>
+</tr>
+<tr>
+<td>The land</td>
+<td>One of ten lands with names, or RANDOM for any of 255</td>
+</tr>
+<tr>
+<td>SETTINGS</td>
+<td>Press fire here for the second page</td>
+</tr>
+</tbody>
+</table>
+<p>The settings page:</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Choices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fog</td>
+<td>FOG OFF or FOG ON. With fog on, in a one-player game, each of the rival's lots is a plain square. You see where it is and not what is on it. Its halls still show</td>
+</tr>
+<tr>
+<td>Sound</td>
+<td>SOUND ON or SOUND OFF</td>
+</tr>
+<tr>
+<td>The picture</td>
+<td>STRIPED or FILLED. Filled lights every line of the picture by drawing the two towns on alternate frames. Some televisions show that as a flicker; use striped on those</td>
+</tr>
+<tr>
+<td>BACK</td>
+<td>Press fire here for the first page</td>
+</tr>
+</tbody>
+</table>
+<p>The ten lands: OLD COUNTY, OPEN PLAIN, DEEP WOODS, WETLANDS, GREAT LAKE, LONG WATER, THE PONDS, FAR TOWNS, NEIGHBOURS and CROSSROADS.</p>
+<div class="shots">
+<img src="assets/title.png" alt="The title: COUNTY in yellow and SEAT in blue, and five lines of options in small letters">
+<img src="assets/settings.png" alt="The settings page: FOG ON, SOUND ON, STRIPED and BACK">
+</div>
+<h2>The controls</h2>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stick</td>
+<td>Moves your cursor one lot at a time</td>
+</tr>
+<tr>
+<td>Fire, pressed and let go</td>
+<td>Marks the lot for the tool your pointer is on</td>
+</tr>
+<tr>
+<td>Fire held, with left or right</td>
+<td>Moves your pointer along the tools: house, shop, works, hall</td>
+</tr>
+<tr>
+<td>RESET</td>
+<td>The same game again, on the same land</td>
+</tr>
+<tr>
+<td>SELECT</td>
+<td>Back to the title</td>
+</tr>
+<tr>
+<td>TV type switch</td>
+<td>Colour, or black and white</td>
+</tr>
+<tr>
+<td>Left difficulty switch</td>
+<td>A: a filled picture, as the setting does</td>
+</tr>
+</tbody>
+</table>
+<p>In a two-player game the second player uses the second joystick.</p>
+<h2>The screen</h2>
+<ul>
+<li><strong>The board</strong> is 10 lots by 8. The first player's town is yellow and the second town is blue. Your cursor is a white line above and below a lot: whole for the first player, broken for the second.</li>
+<li><strong>The buildings.</strong> A pointed roof is a house, a flat roof is a shop, a chimney is a works, and battlements are a hall. A building grows through three sizes.</li>
+<li><strong>The white bar at the top</strong> is the time left.</li>
+<li><strong>Under the board</strong> are bars for who is ahead and for each town's money, and the four tools. The white lines above and below a tool are your pointer.</li>
+</ul>
+<h2>What you can build</h2>
+<p>You can mark an empty lot that touches your hall or one of your built houses. The town then builds on it by itself. Water cannot be marked. Wood costs $2 more.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Price</th>
+<th>What it is for</th>
+<th>Beats</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>House</td>
+<td>$3</td>
+<td>People. Only a house lets you mark the lots beside it</td>
+<td>Shops</td>
+</tr>
+<tr>
+<td>Shop</td>
+<td>$5</td>
+<td>$1 a month. Four shops at most pay, and a town needs three houses for each one</td>
+<td>Works</td>
+</tr>
+<tr>
+<td>Works</td>
+<td>$8</td>
+<td>Strength in attack. It holds nobody and earns nothing</td>
+<td>Houses</td>
+</tr>
+<tr>
+<td>Hall</td>
+<td>$30</td>
+<td>A second hall, on a full-size house of yours. Two halls at most</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Each town starts with $12. A hall pays $2 a month, and so does a crossroads you have built on.</p>
+<p><strong>A rally.</strong> Mark a built lot of yours for the kind it already is. You pay its price again, and for six seconds it is stronger.</p>
+<p><strong>The price of size.</strong> A town pays $1 a month for every four built lots over 12 (over 16 in boom years). A town that cannot pay is left with nothing, and nothing in it grows that month.</p>
+<h2>The border</h2>
+<p>There are no soldiers. Every two seconds the game looks at each lot. It adds up the strength of the lot and of its own town's lots round it, and the strength of the rival's lots round it. If the rival's side is greater, the lot changes hands.</p>
+<ul>
+<li>A lot's strength is its size.</li>
+<li>A lot counts double against the kind it beats: houses beat shops, shops beat works, works beat houses.</li>
+<li>A lot with no chain of its town's lots back to a hall has no strength. Take one lot and you can cut off many.</li>
+<li>A taken lot cannot change hands again for six seconds.</li>
+<li>A taken hall is pulled down. Lose your only hall and you lose the game.</li>
+</ul>
+<p>Two rules help the town that is behind: the price of size, and that buildings in the town with fewer people grow twice as fast.</p>
+<h2>A way to start</h2>
+<ol>
+<li>Build houses out from your hall, towards the nearest crossroads.</li>
+<li>After three houses, build a shop. Money comes from shops.</li>
+<li>Where your town meets the rival's houses, build works.</li>
+<li>Keep a chain of lots back to your hall, and look for a gap in the rival's chain.</li>
+</ol>
+<h2>About this cartridge</h2>
+<p>County Seat is a RetroVerse Studios game, made with the help of generative AI models under the direction of Michael Borck. The models wrote the rules, the code, the tests and this manual. Michael chose what the game is, plays each build, and asks for the changes. <a href="https://github.com/retroverse-studios/county-seat/blob/main/AI-USE.md"><code>AI-USE.md</code></a> has the full account, and <a href="https://github.com/retroverse-studios/county-seat/blob/main/MAKING-OF.md"><code>MAKING-OF.md</code></a> tells how the game came about and what went wrong on the way.</p>
+<p>The game learns from the strategy games that came before it; <a href="https://github.com/retroverse-studios/county-seat/blob/main/PRIOR-ART.md"><code>PRIOR-ART.md</code></a> names them. The people of the Atari 2600 scene worked out the methods this cartridge uses.</p>
+<p>More games are at <a href="https://2600.retroverse.studio/">https://2600.retroverse.studio/</a>, with <a href="https://worlds.retroverse.studio/">https://worlds.retroverse.studio/</a> and the book <a href="https://michael-borck.github.io/design-the-game-direct-ai/"><em>Design the Game, Direct the AI</em></a>.</p>
+<p>Mistakes may remain. If you find one, please <a href="https://github.com/retroverse-studios/county-seat/issues">open an issue</a> or send a pull request.</p>
+</div>
+<footer><div class="wrap">
+  County Seat is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> game for the Atari 2600, made with the help of generative AI models: <a href="https://github.com/retroverse-studios/county-seat/blob/main/AI-USE.md">how</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+</body>
+</html>

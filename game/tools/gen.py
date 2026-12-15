@@ -105,14 +105,22 @@ def land_ram(land):
     return [k | (0x80 if i % W == W - 1 else 0x40 if i % W == 0 else 0) for i, k in enumerate(land)]
 
 
-def display_list(g, cursors=(), over=False):
+FOG_TILE = 36           # a plain square: a lot of the second town's, in fog
+FOG_ROWS = [0b0111] * 5 + [0]
+
+
+def display_list(g, cursors=(), over=False, fog=False):
     """The 768 bytes the display routine reads. cursors: (lot, bar) to show.
-    over: the second copy, the two towns' pictures changed over."""
+    over: the second copy, the two towns' pictures changed over. fog: the
+    second town's lots are plain squares, all but its halls, until the game
+    is over."""
     lots = lot_bytes(g)
     dl = [0] * 768
     for i in range(LOTS):
         col, row = i % W, i // W
         west, east = colour.lot_rows(lots[i], g.land[i])
+        if fog and g.winner is None and lots[i] & 0x30 == 0x20 and lots[i] & 0x0C != 0x0C:
+            east = FOG_ROWS[:5] + [0, 0, 0]
         for lot, bar in cursors:
             if lot == i:
                 west[7] |= bar
@@ -149,63 +157,89 @@ def banner_bytes(outcome, line, k):
     return colour.pf_bytes(blocks)
 
 
-MENU_LINES = ("COUNTY", "SEAT", "1 PLAYER", "2 PLAYERS", "EASY", "NORMAL", "HARD", "GAME A", "GAME B", "LAND")
-MENU_LAND = 9           # the line with the land's number
-LAND_AT = 5             # the block LAND starts at, and its three digits'
-DIGIT_AT = (24, 28, 32)
-OPT_TWO, OPT_B = 0x80, 0x40     # the options byte: two players, game B; its low two bits the level
+# The lands with names: ten of the 255 that differ most, and what sets each apart.
+NAMED = (("OLD COUNTY", 1),     # the first land
+         ("OPEN PLAIN", 100),   # the least wood and water
+         ("DEEP WOODS", 192),   # the most wood
+         ("WETLANDS", 41),      # the most water
+         ("GREAT LAKE", 33),    # one lake of 13 lots between the towns
+         ("LONG WATER", 75),    # a water seven lots wide
+         ("THE PONDS", 48),     # many small waters
+         ("FAR TOWNS", 176),    # the halls as far apart as they get
+         ("NEIGHBOURS", 52),    # and as near
+         ("CROSSROADS", 8))     # the three crossroads midway between the towns
+MENU_LINES = ("1 PLAYER", "2 PLAYERS", "EASY", "NORMAL", "HARD", "LEAN YEARS", "BOOM YEARS") \
+    + tuple(name for name, _ in NAMED) + ("RANDOM",) \
+    + ("SETTINGS", "FOG OFF", "FOG ON", "SOUND ON", "SOUND OFF", "STRIPED", "FILLED", "BACK")
+LINE_SETTINGS = 7 + len(NAMED) + 1      # and after it the settings page's lines, in pairs
+SET_FOG, SET_FILLED, SET_QUIET = 0x80, 0x40, 0x20   # the settings: bits of the byte the cartridge calls SHORT
+LINE_LAND = 7           # the first of the lands' lines
+OPT_TWO, OPT_B = 0x80, 0x40     # the options byte: two players, game B; bits 2 to 5 the land
+                                # chosen, 0 to 9 a named one and 10 any; its low two bits the level
 
 
-def text_blocks(text, left=None):
-    """Five rows of 40 blocks: the words in the kit's small letters, 3 blocks
-    wide, a block between; in the middle of the line unless left is given."""
+def opt_land(opt):
+    return opt >> 2 & 15
+
+
+LINE_NONE = len(MENU_LINES)     # a line with nothing on it
+TEXT_X = 56                     # where the 48 dots of small letters start, in colour clocks
+MENU_ROWS = 4                   # the options: the rows the stick chooses from are 4 to 7, as they were
+                                # when the options were drawn in the board's blocks
+
+
+def text_dots(text):
+    """Five rows of 48 dots: the words in the kit's small letters, 3 dots
+    wide, a dot between, in the middle of the line."""
     sys.path.insert(0, os.path.join(ROOT, "kit", "tools"))
     import make_font
     out = []
     for k in range(5):
         row = ".".join(make_font.G[c][k] if c != " " else "..." for c in text)
-        at = (40 - len(row)) // 2 if left is None else left
-        out.append("." * at + row + "." * (40 - at - len(row)))
+        assert len(row) <= 48, text
+        left = (48 - len(row)) // 2
+        out.append(("." * left + row).ljust(48, "."))
     return out
 
 
-def menu_line(line, land=0):
-    """A line of the menu: five rows of six playfield bytes."""
-    if line is None:
-        return [[0] * 6] * 5
-    if line != MENU_LAND:
-        return [colour.pf_bytes(b) for b in text_blocks(MENU_LINES[line])]
-    rows = [list(b) for b in text_blocks("LAND", LAND_AT)]
-    for at, digit in zip(DIGIT_AT, "%03d" % land):
-        for k, b in enumerate(text_blocks(digit, at)):
-            rows[k] = [x if x == "#" else y for x, y in zip(rows[k], b)]
-    return [colour.pf_bytes("".join(b)) for b in rows]
+def text_bytes(line):
+    """A line of the options as the six players' bytes: [player][row]."""
+    rows = text_dots(MENU_LINES[line] if line < LINE_NONE else "")
+    return [[sum(0x80 >> b for b in range(8) if rows[r][k * 8 + b] == "#") for r in range(5)] for k in range(6)]
 
 
-def menu_rows(opt):
-    """The line of words on each of the eight rows."""
+def menu_lines(opt, settings=0, page=0):
+    """The line of words in each of the five rows: the title's page, or the settings'."""
     two, level = opt & OPT_TWO, opt & 3
-    return [None, 0, 1, None, 3 if two else 2, None if two else 4 + level, 8 if opt & OPT_B else 7, MENU_LAND]
+    if page:
+        s = LINE_SETTINGS + 1
+        return [s + bool(settings & SET_FOG), s + 2 + bool(settings & SET_QUIET), s + 4 + bool(settings & SET_FILLED),
+                s + 6, LINE_NONE]
+    return [1 if two else 0, LINE_NONE if two else 2 + level, 6 if opt & OPT_B else 5, LINE_LAND + opt_land(opt),
+            LINE_SETTINGS]
 
 
-def menu_display(opt, land, chosen, over=False):
-    """The 768 bytes of the title and options. The title and the row chosen
-    are in both towns' colours, the rest in the first town's; the row chosen
-    has a white line under it. over: the second copy."""
-    dl = [0] * 768
-    for r, line in enumerate(menu_rows(opt)):
-        both = r < 3 or r == chosen
-        for k, six in enumerate(menu_line(line, land)):
-            for j in range(6):
-                first, second = six[j], six[j] if both else 0
-                if over:
-                    first, second = second, first
-                dl[j * 64 + r * 8 + k] = first
-                dl[384 + j * 64 + r * 8 + k] = second
-        if r == chosen:
-            for j in range(6):
-                dl[j * 64 + r * 8 + 7] = WHOLE[j]
-    return dl
+# The title: the name in big blocks, 5 wide and 5 tall, each block 4 TV lines.
+BIG = {"C": (".####", "#....", "#....", "#....", ".####"), "O": (".###.", "#...#", "#...#", "#...#", ".###."),
+       "U": ("#...#", "#...#", "#...#", "#...#", ".###."), "N": ("#...#", "##..#", "#.#.#", "#..##", "#...#"),
+       "T": ("#####", "..#..", "..#..", "..#..", "..#.."), "Y": ("#...#", ".#.#.", "..#..", "..#..", "..#.."),
+       "S": (".####", "#....", ".###.", "....#", "####."), "E": ("#####", "#....", "####.", "#....", "#####"),
+       "A": (".###.", "#...#", "#####", "#...#", "#...#")}
+TITLE_LINES = 68        # the lines the title takes: a block is 6 of them
+TITLE_SHADES = (0xE, 0xC, 0xA, 0x8, 0x6)        # a word's five rows of blocks, light to dim
+
+
+def title_lines():
+    """The title's 52 TV lines: (40 blocks, colour, colour on a black and white set)."""
+    out = [("." * 40, 0, 0)] * 2
+    for word, hue in (("COUNTY", 0x10), ("SEAT", 0x90)):
+        for k in range(5):
+            row = ".".join(BIG[c][k] for c in word)
+            at = (40 - len(row)) // 2
+            out += [("." * at + row + "." * (40 - at - len(row)), hue | TITLE_SHADES[k], TITLE_SHADES[k])] * 6
+        out += [("." * 40, 0, 0)] * (4 if word == "COUNTY" else 2)
+    assert len(out) == TITLE_LINES
+    return out
 
 
 def banner_over(dl, outcome, over=False):
@@ -264,7 +298,7 @@ def write(gen):
     with open(os.path.join(gen, "glyphs.inc"), "w") as f:
         f.write("; Made by tools/gen.py. Six bytes a tile: five rows of picture, and one spare.\n")
         f.write("; Bit 0 is the left block. Tiles 0-31: size, kind, cut off (16). 32-35: land.\n")
-        rows(f, "Picture", [v for t in range(36) for v in colour.glyph(t)], 6)
+        rows(f, "Picture", [v for t in range(36) for v in colour.glyph(t)] + FOG_ROWS, 6)
         rows(f, "Rev4", colour.REV4)
         f.write("ColReg  .byte %s\n" % ", ".join(str(v) for v in colour.COL_REG))
         f.write("ColRev  .byte %s\n" % dotbytes([0x80 * v for v in colour.COL_REV]))
@@ -296,17 +330,27 @@ def write(gen):
             f.write("R_%s = %d\n" % (name.upper(), r[name]))
         rows(f, "TimeBlocks", [time_blocks(m, r["months"]) for m in range(r["months"] + 1)])
     with open(os.path.join(gen, "menutext.inc"), "w") as f:
-        f.write("; Made by tools/gen.py: the title and options. A line of words is five rows\n")
-        f.write("; of six playfield bytes. The digits are for the land's number: DigA and DigB\n")
-        f.write("; in the fifth playfield byte, DigC in the sixth; five rows a digit.\n")
-        for n in range(len(MENU_LINES)):
-            f.write("Line%d\n" % n)
-            for six in menu_line(n) if n != MENU_LAND else [colour.pf_bytes(b) for b in text_blocks("LAND", LAND_AT)]:
-                f.write("        .byte %s\n" % dotbytes(six))
-        f.write("LineLo  .byte %s\n" % ", ".join("<Line%d" % n for n in range(len(MENU_LINES))))
-        f.write("LineHi  .byte %s\n" % ", ".join(">Line%d" % n for n in range(len(MENU_LINES))))
-        for name, at, reg in zip(("DigA", "DigB", "DigC"), DIGIT_AT, (4, 4, 5)):
-            rows(f, name, [colour.pf_bytes(b)[reg] for d in "0123456789" for b in text_blocks(d, at)], 5)
+        f.write("; Made by tools/gen.py: the options' small letters. Txt0 to Txt5 are the six\n")
+        f.write("; players' bytes; in each, five rows for every line of words, and a line of\n")
+        f.write("; nothing last. No table crosses a page: the display routine counts on it.\n")
+        every = [text_bytes(n) for n in range(LINE_NONE + 1)]
+        lines = title_lines()
+        title = [[colour.pf_bytes(b)[j] for b, _, _ in lines] for j in range(6)]
+        for k in range(6):          # a page each: a table of letters, and one of the title's
+            f.write("        align 256\n")
+            rows(f, "Txt%d" % k, [v for line in every for v in line[k]], 5)
+            rows(f, "Title%d" % k, title[k])
+        rows(f, "TitleCol", [c for _, c, _ in lines])
+        rows(f, "TitleBW", [c for _, _, c in lines])
+        f.write("TEXT_X = %d\n" % TEXT_X)
+    with open(os.path.join(gen, "menunum.inc"), "w") as f:
+        f.write("; Made by tools/gen.py: numbers the title and options go by.\n")
+        f.write("LINE_LAND = %d\nLINE_NONE = %d\nLINE_SETTINGS = %d\nLANDS_NAMED = %d\nTITLE_LINES = %d\n"
+                % (LINE_LAND, LINE_NONE, LINE_SETTINGS, len(NAMED), TITLE_LINES))
+        f.write("FOG_TILE = %d\n" % FOG_TILE)
+    with open(os.path.join(gen, "named.inc"), "w") as f:
+        f.write("; Made by tools/gen.py: the lands with names.\n")
+        f.write("NamedLand .byte %s\n" % ", ".join(str(n) for _, n in NAMED))
     with open(os.path.join(gen, "banner.inc"), "w") as f:
         f.write("; Made by tools/gen.py: the words at the end of the game. For each of three\n")
         f.write("; endings, two lines; for each line five rows; for each row six playfield bytes.\n")

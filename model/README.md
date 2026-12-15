@@ -71,7 +71,7 @@ Wood costs $2 more, for clearing it.
 
 **A second hall.** The fourth tool is HALL, at $30. It goes on a house of yours that has grown to full size and is in supply, so you choose the place: somewhere better than where chance put your first. A town has two halls at most.
 
-- It starts as a marked lot with no strength, and grows as buildings do. A hall's strength is its size and one more (2, 3, then 4), and it has 2 more in its own defence for each size. So a new hall is weak for about half a minute, and the first hall is at full strength from the start.
+- It starts as a marked lot with no strength, and grows as buildings do. A hall's strength is its size and one more (2, 3, then 4), and it has 3 more in its own defence for each size. So a new hall is weak for about half a minute, and the first hall is at full strength from the start.
 - A hall, once built, pays $2 a month, lets you mark the lots beside it, and is a place supply can be traced from. An arm of town with its own hall cannot be cut off.
 - A taken hall is pulled down: the lot goes to the taker, bare. Lose one of two and you play on, and may found another. Lose your last and you lose the game.
 
@@ -89,7 +89,7 @@ For each lot, the game adds up two numbers:
 
 A rallied lot has 2 more.
 
-- **Defence:** the lot's own strength, and the strength of its own town's lots on the eight lots round it. A full hall has 6 more.
+- **Defence:** the lot's own strength, and the strength of its own town's lots on the eight lots round it. A full hall has 9 more.
 - **Attack:** the strength of the other town's lots on those eight lots. Works count 2 more than their size when they attack. A lot counts double if it is the kind that beats the lot under attack.
 
 If the attack is greater, the lot changes hands. Every lot is judged before any changes, so the order they are looked at in does not matter.
