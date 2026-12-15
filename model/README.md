@@ -188,6 +188,12 @@ The first sweep, 600 games a change, with the rules as they are at 74 (ahead at 
 | No ring (`ring=0`) | 82 | 94 | |
 | No newcomers (`newcomers=0`) | 87 | 95 | |
 
+Upkeep from 16 lots, bred three times in all: 65, 62, 65, 64, 72, 76 at a third (67 on average, against about 69 as the rules are), 78 on average at two thirds (against 85), and a hall taken in 8 to 25 games in 100 (against about 4). A little less decided, and far more games ended by a hall falling.
+
+`--league` gave, for the same changes: as it is 74, no upkeep 70, upkeep from 16 lots 71, upkeep doubled 79. That is close to what breeding said, where the six fixed players had no upkeep at 62.
+
+**Players that choose by chance** (`python3 random_play.py`, 200 games a pairing). One mashes the stick. One makes any move the rules allow, on any lot. Against the three plans and a bred player, the first won at most 1 game in 100 and the second at most 2. So a plan matters, which is the least a strategy game must show.
+
 A figure here is good to about 5 either way. The sweep is right about what is plainly bad, and it was wrong about its best find: players that are not bred for a rule do not show what the rule does once someone plays to it.
 
 ## What the tournament says

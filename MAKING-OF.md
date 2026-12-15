@@ -167,7 +167,9 @@ One run said a stronger hall cured it. Two more runs of the same rule did not ag
 
 I asked for a way to try a great many rule changes, a hundred games or so each, and wondered whether capping paying shops at three would suit the smaller land. The sweep tries about 40 changes with the same six players. It said three shops was no better than four, that the ring and the newcomers rule were both earning their place, and that removing the town's upkeep was the best change of all. Bred for, that last one was no better than before: players who had not been bred for the rule had not shown what happens when someone plays to it.
 
-So I asked how to mimic a player adapting, without the quarter of an hour a breeding run takes. The answer being tried is a league: the 53 players bred in earlier runs, under about 30 different sets of rules, all play under a new rule, and the three who do best are taken as the players who suit it.
+So I asked how to mimic a player adapting, without the quarter of an hour a breeding run takes. The answer being tried is a league: the 53 players bred in earlier runs, under about 30 different sets of rules, all play under a new rule, and the three who do best are taken as the players who suit it. On the upkeep changes it agreed with breeding, where the six fixed players had not.
+
+I also asked for players that choose by chance, in case chance turned out to be the best plan. My gut said it would not. One mashes the stick and one makes any move the rules allow. Against the planned players they won at most 2 games in 100.
 
 ## How the work is checked
 
