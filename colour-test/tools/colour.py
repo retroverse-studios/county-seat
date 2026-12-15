@@ -255,7 +255,9 @@ def hud_bands(n=None):
         elif r == "money":
             out = "#" * filled(n["money"][s]) + "." * (16 - filled(n["money"][s]))
         else:
-            out = "".join(SHAPES[kind][2].split()[r] + "." for kind in SHOWN)
+            # a picture the town cannot pay for is broken: every other row only
+            out = "".join((SHAPES[kind][2].split()[r] if n["money"][s] >= price or r % 2 == 0 else "...") + "."
+                          for kind, price in zip(SHOWN, PRICES))
         return out + "...."
 
     rows = [(2, halves(side(0, "mark"), side(1, "mark")))]

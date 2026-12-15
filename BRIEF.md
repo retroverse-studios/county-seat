@@ -242,6 +242,7 @@ From Michael's questions on 2026-12-14, with where each stands.
 | A slow tick that speeds up as time runs out | Not built. His idea, the same day |
 | Theme music | Not built. His idea, the same day. The 2600 has two sound channels, so music during play would share them with the game's sounds; a tune on the title screen and at the end is the cheaper choice |
 | A sound when a lot is placed | Not built. His idea, the same day. The look tests have a tap on fire already |
+| Fog: the rival hidden in a one-player game | Not built in a cartridge. Michael's idea, 2026-12-15. The Python version can already hide the rival's kinds of lot. Choices, easiest first: hide the rival's money and pictures under the board; show the rival's lots as plain blocks with no kind; show the rival's lots only where they touch yours. It cannot work with two players at one screen |
 | A warning before a lot falls | Not tried. Proposed: a lot about to fall blinks for a month, with a sound, so the player can answer it |
 | A last throw, once a game | Not tried. The risk Michael named: it becomes the whole plan |
 | Disasters: flood, fire, famine | Not tried. Lot & Block has fire and flood. One that strikes both towns is fair, and should not be something to wait and hope for |
