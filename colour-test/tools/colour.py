@@ -231,10 +231,12 @@ def hud_bands(n=None):
         k = max(0, min(most, k))
         return "#" * k + "." * (20 - k)
 
-    # people, which decide the game when time runs out: each town's bar grows
-    # from the middle outwards, a block for 5 people
-    k = [min(20, (p + 2) // 5) for p in n["people"]]
-    lead = bar(k[0])[::-1] + bar(k[1])
+    # who is ahead: a bar from the middle towards the side of the town with
+    # more people, a block for 2 people of lead. People decide the game when
+    # time runs out.
+    d = n["people"][0] - n["people"][1]
+    k = min(20, (abs(d) + 1) // 2)
+    lead = bar(k)[::-1] + "." * 20 if d > 0 else "." * 20 + bar(k)
     # money, with what fire builds beside the middle
     pics = [SHAPES[t][2].split() for t in n["tool"]]
     notch = "".join("#" if i + 1 in PRICES else "." for i in range(20))

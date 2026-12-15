@@ -238,6 +238,10 @@ From Michael's questions on 2026-12-14, with where each stands.
 | A replay of the turning point after the game, in the game's own picture | In the model: R when a game ends. Michael's idea. It needs no new picture and no scene to draw |
 | A choice of "epic" moments to watch after the game | Not tried. The model can find the month the lead last changed. It could as easily find the fall of a hall, the biggest month for lots taken, or the cutting-off of the most lots |
 | A scene for the last fight | Not tried. Proposed: when a last hall is about to fall, the game slows for its final month and the picture closes in on the hall, then the result. A scene for every lot would stop a game that runs in real time |
+| The time bar flashes red for the last 30 seconds | Not built. Michael's idea, 2026-12-15 |
+| A slow tick that speeds up as time runs out | Not built. His idea, the same day |
+| Theme music | Not built. His idea, the same day. The 2600 has two sound channels, so music during play would share them with the game's sounds; a tune on the title screen and at the end is the cheaper choice |
+| A sound when a lot is placed | Not built. His idea, the same day. The look tests have a tap on fire already |
 | A warning before a lot falls | Not tried. Proposed: a lot about to fall blinks for a month, with a sound, so the player can answer it |
 | A last throw, once a game | Not tried. The risk Michael named: it becomes the whole plan |
 | Disasters: flood, fire, famine | Not tried. Lot & Block has fire and flood. One that strikes both towns is fair, and should not be something to wait and hope for |
@@ -253,7 +257,7 @@ From Michael's questions on 2026-12-14, with where each stands.
 
 1. Settled: County Seat.
 2. Is the land 12 by 8, or smaller?
-3. One colour on the lab kit, or a colour for each town? A first look test in one colour is in `look-test/`: the western town light with dark buildings, the eastern dark with light ones. A second, in colour, is in `colour-test/`: 10 lots by 8 across the whole screen, a letter for each lot. If that one is chosen the land becomes 10 by 8 and the rules must be tuned again at that size. The second rules ask more of the picture: three kinds, three sizes, two owners, cut-off lots and crossroads must all be told apart.
+3. One colour on the lab kit, or a colour for each town? A first look test in one colour is in `look-test/`: the western town light with dark buildings, the eastern dark with light ones. A second, in colour, is in `colour-test/`: 10 lots by 8 across the whole screen, a letter for each lot. Michael chose the colour look on 2026-12-15, with bars in place of text: time above the board, who is ahead, money and what fire builds below. So the land is 10 by 8, and the rules, tuned at 12 by 8, are being tried again at that size. The second rules ask more of the picture: three kinds, three sizes, two owners, cut-off lots and crossroads must all be told apart.
 4. Is five minutes right? A person has to play it to know.
 5. Settled in the model: a taken lot keeps its kind and goes back to unbuilt.
 6. Two players first, or the computer rival first?

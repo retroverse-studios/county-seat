@@ -45,7 +45,7 @@ Needs `dasm`, Python 3 and, to play, Stella. `make shot` also needs Node and Pyt
 There is no text. The towns' bars are in their colours: the western town's on the left half of the screen and the eastern town's on the right.
 
 - **Time left.** The thin white bar above the board. It is the full width at the start and shrinks from both ends to the middle.
-- **People.** The thick bar under the board. Each town's half grows from the middle outwards, a block for 5 people. When time runs out the town with more people wins, so the longer half is ahead.
+- **Who is ahead.** The thick bar under the board. It starts in the middle and grows towards the side of the town with more people, a block for every 2 people of lead. When time runs out the town with more people wins. (A version with a bar for each town's people, a block for 5, could not show a close game.)
 - **Money.** A bar for each town, growing from the screen's edge towards the middle, a block for $1, up to $14. The three bumps above and below it are at $3, $5 and $8: the prices of a house, a shop and works. A bar that reaches a bump can pay for that building.
 - **What fire builds.** The picture beside the middle, one for each town.
 
