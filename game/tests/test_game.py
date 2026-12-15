@@ -99,7 +99,7 @@ class Cart(Lab):
         for _ in range(most):
             self.frame()
             if (self.z("GS") >= 2 and not self.z("MS") and self.z("DP") == 80 and self.z("HUDN") == 14
-                    and not self.z("QN")):
+                    and not self.z("QN") and (self.z("GS") == 2 or self.z("MI") == 18)):
                 return True
         return False
 
@@ -130,6 +130,8 @@ class Cart(Lab):
             self.m.e3ram[RAM_G][80 + i] |= 0x80
         self.poke("DP", 0)
         self.poke("HUDN", 0)
+        if self.z("GS") > 2:
+            self.poke("MI", 0)          # and the words over a finished game
         return self.settle()
 
     def give(self, g):
@@ -158,6 +160,8 @@ class Cart(Lab):
         bad = 0
         for bank, over in ((1, False), (2, True)):
             want = gen.display_list(g, shown, over)
+            if g.winner is not None:        # the words that say who won
+                want = gen.banner_over(want, {a: 0, b: 1, G.NOBODY: 2}[g.winner], over)
             bad += sum(1 for x, y in zip(self.m.e3ram[bank][:768], want) if x != y)
         return bad
 
@@ -165,7 +169,8 @@ class Cart(Lab):
         return [[self.m.e3ram[1][0x300 + 16 * j + k] for j in range(6)] for k in range(14)]
 
     def bars_bad(self, g):
-        return self.bars() != gen.hud(g, gen.time_blocks(g.month, g.rules["months"]) if g.winner is None else 20)
+        return self.bars() != gen.hud(g, gen.time_blocks(g.month, g.rules["months"]) if g.winner is None else 20,
+                                      not self.z("BLINK") & 0x10)
 
     def tool_step(self, way):
         """Fire held, the stick left or right, fire let go."""
@@ -413,7 +418,8 @@ def main():
         lab.poke("TBAR", money % 21)
         lab.poke("HUDN", 0)
         lab.settle()
-        want = gen.hud_of((money, 99 - money), (money % 4, (money // 4) % 4), people, money % 21)
+        want = gen.hud_of((money, 99 - money), (money % 4, (money // 4) % 4), people, money % 21,
+                          not lab.z("BLINK") & 0x10)
         bad += lab.bars() != want
     r.append((bad == 0, "the bars for 100 mixes of money, tool, people and time are the model's"))
 

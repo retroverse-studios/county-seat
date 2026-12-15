@@ -78,8 +78,6 @@ ColKernel
         sta COLUP0
         lda hudE
         sta COLUP1
-        lda #$12
-        sta CTRLPF
         lda #HUD_BANDS
         sta hudstop
         lda #RAM_DL
@@ -87,23 +85,21 @@ ColKernel
         ldy #HUD_TOP
 .band   ldx HudLines,y
 .line   sta WSYNC
+        lda HudMode,y           ; the towns' two colours, or for the pointer the
+        sta CTRLPF              ; playfield's one, which is white
         lda HUD,y
         sta PF0
         lda HUD+16,y
         sta PF1
         lda HUD+32,y
-        sta PF2
-        nop
+        sta PF2                 ; ends at cycle 28
         lda HUD+48,y
-        sta PF0                 ; ends at cycle 30
-        nop
-        nop
+        sta PF0                 ; 35
         lda HUD+64,y
-        sta PF1                 ; 41
-        nop
+        sta PF1                 ; 42
         nop
         lda HUD+80,y
-        sta PF2                 ; 52
+        sta PF2                 ; 51
         dex
         bne .line
         iny

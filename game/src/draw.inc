@@ -118,6 +118,101 @@ LotDraw ldx PP
         sta pbank
         jmp PutLot
 
+; Banner: piece MI of the words at the end of the game. Pieces 0 to 11
+; are the two lines of words, one of the six playfield bytes at a time, in
+; the winner's colour, over two rows of lots. Pieces 12 to 17 are the white
+; line above them, put into the row of lots over those and nothing else of
+; it changed. The white line below is part of the second line of words.
+        SUBROUTINE
+Banner  ldx #15
+        lda #0
+.z      sta pbuf,x
+        dex
+        bpl .z
+        lda MI
+        cmp #12
+        bcs .line
+        ldx #0                  ; which line of words, and which playfield byte
+        cmp #6
+        bcc .top
+        sbc #6
+        inx
+.top    sta preg
+        stx TMP
+        txa
+        asl
+        asl
+        asl
+        adc #BANNER_ROW*8
+        sta prow
+        lda #0
+        sta pkeep
+        ldx #$FF
+        stx MW
+        stx ME
+        inx
+        lda GS
+        cmp #3
+        bne .not1
+        stx ME                  ; the first town won: no lines of the second's colour
+.not1   cmp #4
+        bne .not2
+        stx MW
+.not2   sec
+        sbc #3
+        asl
+        adc TMP                 ; ending times 2, and the line
+        tax
+        lda Thirty,x
+        clc
+        adc preg
+        tax
+        ldy #0
+.k      lda BannerText,x
+        and MW
+        sta pbuf,y
+        lda BannerText,x
+        and ME
+        sta pbuf+8,y
+        txa
+        clc
+        adc #6
+        tax
+        iny
+        cpy #5
+        bne .k
+        lda TMP
+        beq .put
+        ldx preg                ; under the second line of words
+        lda Whole,x
+        sta pbuf+5
+        bne .put
+.line   sbc #12
+        sta preg
+        tax
+        lda #[BANNER_ROW-1]*8
+        sta prow
+        lda #$FF
+        sta pkeep
+        lda Whole,x
+        sta pbuf+5
+.put    lda #RAM_DL
+        sta pbank
+        jsr PutLot
+        ldx #4
+.swap   lda pbuf,x
+        ldy pbuf+8,x
+        sty pbuf,x
+        sta pbuf+8,x
+        dex
+        bpl .swap
+        lda #RAM_DL2
+        sta pbank
+        jmp PutLot
+Thirty  .byte 0, 30, 60, 90, 120, 150
+Whole   .byte $F0, $FF, $FF, $F0, $FF, $FF      ; every block lit: PF0 shows only its high four bits
+BANNER_ROW = 3
+
 ; Place: four blocks in A, bit 0 the left one, to where this lot's column
 ; keeps them in its playfield byte. Keeps X and Y.
         SUBROUTINE
@@ -142,7 +237,9 @@ Place   bit FREV
 ;   time       a white bar that shrinks to the middle
 ;   ahead      a bar from the middle towards the town with more people,
 ;              a block for 2 people of lead
-;   pointer    a block over the picture of what fire builds
+;   pointer    a white line over the picture of what fire builds and one
+;              under it, the picture's width, that come and go with the
+;              cursors. The second town's is broken, as its cursor is
 ;   pictures   house, shop, works, hall, from the screen's edge inwards.
 ;              One the town cannot pay for is drawn broken
 ;   money      fills the four blocks under a picture as the town's money
@@ -189,10 +286,13 @@ HudBand lda #0
 .nib    lda TMP
         cmp #3
         bne .pic
-        tya                     ; the pointer
+        lda BLINK               ; the pointer: it comes and goes with the cursors
+        and #$10
+        bne .blank
+        tya
         cmp TOOL,x
         bne .blank
-        lda #%0010
+        lda PtrBar,x
         bne .got
 .blank  lda #0
         beq .got
@@ -310,6 +410,7 @@ HudBand lda #0
         lda MidEC,x
         sta pbuf+5
         rts
+PtrBar  .byte %0111, %0101      ; the pointers: the first town's whole, the second's broken, as their cursors
 PicAt   .byte 18, 42, 66, 90    ; where in Picture a kind's full-size picture is
 Times4  .byte 0, 4, 8, 12
 Fill4   .byte %0000, %0001, %0011, %0111, %1111

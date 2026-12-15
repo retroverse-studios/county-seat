@@ -584,6 +584,8 @@ End     TIME_LEFT 24            ; time for the marks that waited, too
         bne .over
 .draw   lda #5
 .over   sta GS
+        lda #0
+        sta MI                  ; the words that say so are still to draw
         lda #20                 ; the bar across the top, whole: PlaySwitches gives it the winner's colour
         sta TBAR
         lda #0

@@ -151,7 +151,7 @@ PlayWork
         jmp .draw
 .scan   ldx DP                  ; then any lot marked to be drawn again
         cpx #NLOTS
-        bcs .out
+        bcs .words
         TIME_LEFT SCAN_TICKS
         bcc .out
         jsr Dirty
@@ -164,6 +164,17 @@ PlayWork
 .none   lda #NLOTS
         sta DP
         rts
+.words  lda GS                  ; and last, when the game is over, who won
+        cmp #3
+        bcc .done
+        lda MI
+        cmp #BANNER_STEPS
+        bcs .done
+        TIME_LEFT DRAW_TICKS
+        bcc .done
+        FAR SL_DRAW, Banner
+        inc MI
+.done   rts
 
 ; LandLoad: four bytes of the land, 16 lots, from ROM to the game's RAM.
 ; Each lot starts as nobody's.
@@ -368,6 +379,11 @@ PlayTick
         jsr Queue
         lda CUR+1
         jsr Queue
+        lda HUDN                ; and the pointers over the tools
+        cmp #POINTER_BAND
+        bcc .snd
+        lda #POINTER_BAND
+        sta HUDN
 .snd    lda SND
         beq .time
         dec SND
@@ -462,6 +478,7 @@ PlayInput
         lda PB,x
         ora #$40
         sta PB,x
+        jsr Wake                ; show the pointer at once where it lands
         lda #0
         sta HUDN
         jmp Tap
@@ -483,10 +500,29 @@ PlayInput
         ldx PL
         lda IJ
         jsr MoveCur
-        lda #1                  ; show the cursors at once
-        sta BLINK
+        jsr Wake                ; show the cursors at once
+        ldx PL
         lda CUR,x
         jmp Queue
+
+; Wake: the cursors and the pointers show from now, for a full turn of the
+; blink. If they were hidden they are drawn again. Loses X.
+        SUBROUTINE
+Wake    lda BLINK
+        ldx #1
+        stx BLINK
+        and #$10
+        beq .shown
+        lda CUR
+        jsr Queue
+        lda CUR+1
+        jsr Queue
+        lda HUDN
+        cmp #POINTER_BAND
+        bcc .shown
+        lda #POINTER_BAND
+        sta HUDN
+.shown  rts
 
 ; Waiting: the month's sums are done. Each town's mark that waited for
 ; them is made now, the first town's first.

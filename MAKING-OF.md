@@ -186,6 +186,8 @@ Two shortcuts were taken. The Python version draws about 27 lands for each one t
 
 When the test first played a whole game on the cartridge beside the Python version, all 150 months agreed.
 
+Then I played it, and asked for three things. The pointer on the tools was a block in the player's colour; I wanted it white, the width of the picture and flashing, like the cursor on the board, and then a line over and under as the cursor has, broken for the second player as their cursor is. And I asked whether the end of a game could declare a winner over the middle of the board. It now says PLAYER 1 WINS, PLAYER 2 WINS or DRAW in the winner's colour. That change left four bits set that no television shows, and the test caught them: the picture's bytes no longer matched in the next game.
+
 ## How the work is checked
 
 I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
@@ -199,7 +201,7 @@ What programs check:
 - 33 checks of the rules, run with one command. They cover each rule on its own, that a game replays exactly, and that the computer players beat a careless one.
 - Tournaments between the three hand-written players on 100 lands.
 - More than 30 breeding runs, each about 5,000 games, and a sweep of about 40 rule changes at 600 games each.
-- The cartridge: scripts at both joysticks play it in a cycle-exact model of the console's processor while the Python version is given the same moves. Three whole games, 496 months, agreed lot for lot. None of them ended with a hall falling, so that ending is not yet compared.
+- The cartridge: scripts at both joysticks play it in a cycle-exact model of the console's processor while the Python version is given the same moves. Three whole games, 404 months, agreed lot for lot: two to the clock and one that ended when a hall fell.
 - The colour look test: 29 checks in a cycle-exact model of the console's processor, every frame counted, and one frame from a second emulator compared with the Python model block for block.
 
 What the numbers cannot say is whether the game is fun, whether a person can follow a border where a lot changes hands every two seconds, or what a person will find that a player looking one step ahead does not.

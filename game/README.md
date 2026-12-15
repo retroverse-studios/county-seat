@@ -18,18 +18,22 @@ Two players, a stick each. There is no computer rival yet, no menu and almost no
 | Control | What it does |
 | --- | --- |
 | Stick | Moves your cursor a lot at a time |
-| Fire, pressed and let go | Marks the lot for the tool the pointer is over |
+| Fire, pressed and let go | Marks the lot for the tool the pointer is on |
 | Fire held, with left or right | Chooses the tool: house, shop, works, hall |
 | RESET | The same land again |
 | SELECT | The next land, 1 to 255 |
 | TV type switch | Colour, or black and white |
 | Left difficulty | B striped pictures, A filled (see the colour look test) |
 
-The first player is yellow, with bars at the bottom left and a whole white cursor. The second is blue, with bars at the bottom right and a broken white cursor. Yellow's hall is always the one further left.
+The first player is yellow, with bars at the bottom left and a whole white cursor. The second is blue, with bars at the bottom right and a broken white cursor. Each player's pointer on the tools is drawn as their cursor is: a white line over the picture and one under it, whole or broken, flashing with the cursor. Yellow's hall is always the one further left.
 
-A month is two seconds. Each month the towns are paid, marked lots are built on and buildings grow, and lots change hands along the border. The game ends after 150 months, or when a town loses its last hall. The bar across the top then fills in the winner's colour.
+A month is two seconds. Each month the towns are paid, marked lots are built on and buildings grow, and lots change hands along the border. The game ends after 150 months, or when a town loses its last hall. Words then come up over the middle of the board, PLAYER 1 WINS, PLAYER 2 WINS or DRAW, in the winner's colour, and what was white turns that colour too.
 
 ![A frame of the game](shots/game.png)
+
+![The end of a game](shots/end.png)
+
+The second picture is from a build that ends after four months, made to look at the words.
 
 ## How it is built
 
@@ -46,11 +50,11 @@ A month is two seconds. Each month the towns are paid, marked lots are built on 
 `make test` drives the cartridge with the sticks and buttons in a cycle-exact model of the console's processor, gives the Python version the same moves, and compares the cartridge's memory with it.
 
 - The 255 lands in the ROM are the Python version's.
-- Three whole games of 150 months, a computer player from the Python version on each stick: after every month, every lot, both towns' money, halls and people were the same, and the same town won. 496 months and 826 marked lots in all.
+- Three whole games, a computer player from the Python version on each stick: after every month, every lot, both towns' money, halls and people were the same, and the same town won. Two ran the 150 months to the clock and one ended in month 58 when a hall fell. 404 months and 666 marked lots in all.
 - 665 moves in four part-played games covered each kind of mark and each kind of refusal.
-- The picture's bytes and the bars' bytes were compared with the Python version at the start, every ten months, and at the end.
-- All 61,151 frames were 262 lines, and no work ran past its time.
+- The picture's bytes and the bars' bytes were compared with the Python version at the start, every ten months, and at the end, with the words that say who won.
+- All 50,348 frames were 262 lines, and no work ran past its time.
 
-Not checked: all three whole games ran to the clock, so a game ending because a hall fell has not been compared. The picture was compared as bytes in memory; one frame from a second emulator was looked at. The second emulator reports one frame of 260 lines at frame 51 of every ROM built on the kit, whatever the ROM is doing; the first reports none.
+Not checked: a drawn game. The picture was compared as bytes in memory; two frames from a second emulator were looked at. The second emulator reports one frame of 260 lines at frame 51 of every ROM built on the kit, whatever the ROM is doing; the first reports none.
 
 Still to build: the computer rival, the menu (one or two players, the two game variations, fog), the sounds, and the warning in the last 30 seconds.

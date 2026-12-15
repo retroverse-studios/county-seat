@@ -51,6 +51,8 @@ G_LAND          = 160           ;   the land under each
 MS_MONEY        = 3             ; the passes of the month's sums that hold pbuf (month.inc)
 MS_PAY          = 4
 NLOTS           = 80
+BANNER_STEPS    = 18            ; pieces the words at the end of the game are drawn in
+POINTER_BAND    = 5             ; the band of the bars with the pointers over the tools
 
 COL_WEST        = $1C           ; yellow
 COL_EAST        = $98           ; blue
@@ -109,6 +111,7 @@ ZPEND   = PLAYZP_END
         include "draw.inc"
         include "glyphs.inc"
         include "bars.inc"
+        include "banner.inc"
         ECHO "slice 4, drawing:", [$F800 - *]d, "bytes free"
 
         org SL_MONTH * $800

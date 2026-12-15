@@ -125,18 +125,68 @@ def display_list(g, cursors=(), over=False):
     return dl
 
 
-def hud_of(money, tool, people, blocks_of_time):
+POINTER_BAND = 5        # the pointer: a white line over the picture of what fire builds
+POINTER_UNDER = 11      # and one under it, as the cursor on the board has
+POINTER = ("###.", "#.#.")      # the first player's whole, the second's broken, as their cursors are
+
+# The end of the game: two lines of words over the middle of the board, in
+# the winner's colour, between two white lines. The letters are the kit's.
+BANNERS = (("PLAYER 1", "WINS"), ("PLAYER 2", "WINS"), ("DRAW", ""))
+WHOLE = (0xF0, 0xFF, 0xFF, 0xF0, 0xFF, 0xFF)    # every block of a line lit: PF0 shows four bits only
+BANNER_ROW = 3          # the rows of lots the two lines take: this and the next
+
+
+def banner_bytes(outcome, line, k):
+    """Row k, 0 to 4, of a line of the words: the six playfield bytes."""
+    sys.path.insert(0, os.path.join(ROOT, "kit", "tools"))
+    import make_font
+    text = BANNERS[outcome][line]
+    blocks = "." * 40
+    if text:
+        row = ".".join(make_font.G[c][k] if c != " " else "..." for c in text)
+        left = (40 - len(row)) // 2
+        blocks = "." * left + row + "." * (40 - left - len(row))
+    return colour.pf_bytes(blocks)
+
+
+def banner_over(dl, outcome, over=False):
+    """The picture's 768 bytes with the words put over them. outcome: 0 the
+    first town won, 1 the second, 2 a draw."""
+    dl = list(dl)
+    for line in (0, 1):
+        for j in range(6):
+            for k in range(8):
+                text = banner_bytes(outcome, line, k)[j] if k < 5 else 0
+                towns = [text if outcome != 1 else 0, text if outcome != 0 else 0]
+                if over:
+                    towns.reverse()
+                if k == 5 and line == 1:
+                    towns[0] = WHOLE[j]         # the white line under the words
+                y = (BANNER_ROW + line) * 8 + k
+                dl[j * 64 + y] = towns[0]
+                dl[(6 + j) * 64 + y] = towns[1]
+    for j in range(6):                          # and the white line over them
+        dl[j * 64 + (BANNER_ROW - 1) * 8 + 5] = WHOLE[j]
+    return dl
+
+
+def hud_of(money, tool, people, blocks_of_time, pointer=True):
     """The bars: 14 bands of six playfield bytes. money, tool and people
-    are (west, east); the tools are the model's kinds."""
+    are (west, east); the tools are the model's kinds. The pointer is two
+    white lines the width of a picture, over and under what fire builds,
+    and it comes and goes with the cursors."""
     n = {"money": money, "tool": (KINDS[tool[0]], KINDS[tool[1]]), "people": people,
          "time": blocks_of_time / 20}
-    return [colour.pf_bytes(blocks) for _, blocks in colour.hud_bands(n)]
+    bands = [colour.pf_bytes(blocks) for _, blocks in colour.hud_bands(n)]
+    half = ["".join((POINTER[s] if pointer and k == tool[s] else "....") for k in range(4)) + "...." for s in (0, 1)]
+    bands[POINTER_BAND] = bands[POINTER_UNDER] = colour.pf_bytes(half[0] + half[1][::-1])
+    return bands
 
 
-def hud(g, blocks_of_time=20):
+def hud(g, blocks_of_time=20, pointer=True):
     a, b = sides(g)
     return hud_of((g.money[a], g.money[b]), (g.tool[a], g.tool[b]),
-                  (g.people(a), g.people(b)), blocks_of_time)
+                  (g.people(a), g.people(b)), blocks_of_time, pointer)
 
 
 def dotbytes(values):
@@ -181,6 +231,14 @@ def write(gen):
                      "grow_chance", "rally", "works_bonus", "hall_guard", "cool", "prize_people", "max_money"):
             f.write("R_%s = %d\n" % (name.upper(), r[name]))
         rows(f, "TimeBlocks", [time_blocks(m, r["months"]) for m in range(r["months"] + 1)])
+    with open(os.path.join(gen, "banner.inc"), "w") as f:
+        f.write("; Made by tools/gen.py: the words at the end of the game. For each of three\n")
+        f.write("; endings, two lines; for each line five rows; for each row six playfield bytes.\n")
+        f.write("BannerText\n")
+        for outcome in range(3):
+            for line in (0, 1):
+                for k in range(5):
+                    f.write("        .byte %s\n" % dotbytes(banner_bytes(outcome, line, k)))
     with open(os.path.join(gen, "bars.inc"), "w") as f:
         f.write("; Made by tools/gen.py: the bars under and over the board.\n")
         rows(f, "MoneyBlocks", [money_blocks(m) for m in range(31)])
@@ -193,11 +251,16 @@ def write(gen):
         bands = colour.hud_bands()
         f.write("; Made by tools/gen.py: the lines in each band of the bars.\n")
         f.write("HUD_BANDS = %d\nHUD_TOP = %d\n" % (len(bands), colour.HUD_TOP))
-        f.write("HudLines .byte %s\n" % ", ".join(
-            str(n - (i == colour.HUD_TOP - 1)) for i, (n, _) in enumerate(bands)))
+        lines = [n - (i == colour.HUD_TOP - 1) for i, (n, _) in enumerate(bands)]
+        lines[POINTER_BAND - 1] += 1        # the pointer's line over the pictures is one line, as the
+        lines[POINTER_BAND] -= 1            # cursor's bars on the board are, and so is the one under
+        assert lines[POINTER_BAND] == 1 and lines[POINTER_UNDER] == 1
+        f.write("HudLines .byte %s\n" % ", ".join(str(n) for n in lines))
         # what each band shows: 0 dark, 1 time, 2 who is ahead, 3 the pointer,
         # 4 to 8 the rows of the pictures, 9 money
-        f.write("HudKind .byte 1, 0, 0, 2, 0, 3, 4, 5, 6, 7, 8, 0, 9, 0\n")
+        f.write("HudKind .byte 1, 0, 0, 2, 0, 3, 4, 5, 6, 7, 8, 3, 9, 0\n")
+        # how the playfield is coloured in each: $12 the towns' two colours, $10 its own, white
+        f.write("HudMode .byte $10, $10, $12, $12, $12, $10, $12, $12, $12, $12, $12, $10, $12, $12\n")
 
 
 if __name__ == "__main__":
