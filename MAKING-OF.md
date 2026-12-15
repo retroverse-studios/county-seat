@@ -171,6 +171,8 @@ So I asked how to mimic a player adapting, without the quarter of an hour a bree
 
 I also asked for players that choose by chance, in case chance turned out to be the best plan. My gut said it would not. One mashes the stick and one makes any move the rules allow. Against the planned players they won at most 2 games in 100.
 
+One rule change gave more late swings. I was torn: too many and the game feels random, but then there is always hope. I asked whether we could tell if the swings came from play. Two tests said they mostly do. A position at two thirds, finished 8 times with different dice, ended the same way every time in seven cases in ten. And a better player who was behind came back about three times as often as a weaker one.
+
 ## How the work is checked
 
 I check the work by playing it. I do not review the code line by line; the automated checks below do that job.

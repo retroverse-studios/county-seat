@@ -192,6 +192,17 @@ Upkeep from 16 lots, bred three times in all: 65, 62, 65, 64, 72, 76 at a third 
 
 `--league` gave, for the same changes: as it is 74, no upkeep 70, upkeep from 16 lots 71, upkeep doubled 79. That is close to what breeding said, where the six fixed players had no upkeep at 62.
 
+**Is a late comeback play or chance?** (`python3 late_swings.py`)
+
+| | Rules as they are | Upkeep from 16 lots |
+| --- | --- | --- |
+| Positions at two thirds where 8 endings with other dice all had the same winner | 71 in 100 | 69 |
+| Endings that went against the position's usual one | 6 in 100 | 7 |
+| A bred player behind at two thirds came back, against spread, hold, bank | 32, 10, 28 in 100 | 29, 24, 35 |
+| The plan behind against the bred player came back | 8, 5, 10 in 100 | 10, 7, 8 |
+
+About seven positions in ten are settled whatever the dice do, and the dice turn about one ending in fifteen. The better player comes back from behind about three times as often as the weaker one. So a late comeback is mostly play. The two sets of rules do not differ in this.
+
 **Players that choose by chance** (`python3 random_play.py`, 200 games a pairing). One mashes the stick. One makes any move the rules allow, on any lot. Against the three plans and a bred player, the first won at most 1 game in 100 and the second at most 2. So a plan matters, which is the least a strategy game must show.
 
 A figure here is good to about 5 either way. The sweep is right about what is plainly bad, and it was wrong about its best find: players that are not bred for a rule do not show what the rule does once someone plays to it.
