@@ -1,0 +1,50 @@
+[
+ {
+  "house": 15,
+  "drive": 1,
+  "shop": 50,
+  "lots_a_shop": 6,
+  "works": 27,
+  "nerve": 2,
+  "rich": 80,
+  "counter": 8,
+  "rebuild": 3,
+  "purse": 90,
+  "improve": 21,
+  "keep": 2,
+  "hall_spare": 53,
+  "foresight": 11
+ },
+ {
+  "house": 1,
+  "drive": 1,
+  "shop": 35,
+  "lots_a_shop": 4,
+  "works": 5,
+  "nerve": 5,
+  "rich": 10,
+  "counter": 8,
+  "rebuild": 4,
+  "purse": 30,
+  "improve": 21,
+  "keep": 1,
+  "hall_spare": 16,
+  "foresight": 12
+ },
+ {
+  "house": 2,
+  "drive": 0,
+  "shop": 12,
+  "lots_a_shop": 7,
+  "works": 19,
+  "nerve": 4,
+  "rich": 57,
+  "counter": 6,
+  "rebuild": 1,
+  "purse": 62,
+  "improve": 27,
+  "keep": 1,
+  "hall_spare": 16,
+  "foresight": 12
+ }
+]

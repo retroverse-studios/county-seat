@@ -12,8 +12,9 @@ this file month by month.
 
 import os
 
-# The land is 12 lots wide. COUNTY_SEAT_W tries another width.
-W, H = int(os.environ.get("COUNTY_SEAT_W", 12)), 8
+# The land is 10 lots wide, which is what fills the screen (colour-test/).
+# It was 12 until 2026-12-15. COUNTY_SEAT_W tries another width.
+W, H = int(os.environ.get("COUNTY_SEAT_W", 10)), 8
 LOTS = W * H
 
 NOBODY, WEST, EAST = 0, 1, 2
@@ -44,7 +45,8 @@ RULES = {
     "wood_extra": 2,         # clearing wood
     "build_chance": 128,     # out of 256, each month: a marked lot is built on
     "grow_chance": 40,       # out of 256, each month: a building grows a size
-    "hall_guard": 2,         # added to a hall's defence, for each size it has
+    "hall_guard": 3,         # added to a hall's defence, for each size it has.
+                             #    It was 2 on the land 12 lots wide
     "shop_flat": 1,          # 1: a shop pays $1 a month whatever its size
     "town_upkeep": 1,        # 1: a town pays for its size each month: a quarter
                              #    of its built lots over town_free, rounded down

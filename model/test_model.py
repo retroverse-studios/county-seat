@@ -15,7 +15,7 @@ HOME = CORNERS
 # 2 to 4, no ring, no supply. The older checks are written against these.
 OLD = dict(starts=0, prizes=0, ring=0, supply=0, flat=0, works_defend=1,
            shop_flat=0, improve=0, works_upkeep=1, town_upkeep=0, rally=0, newcomers=0,
-           shop_most=0, shop_houses=0)
+           shop_most=0, shop_houses=0, hall_guard=2)
 
 
 def flat(rules=None):
@@ -308,21 +308,22 @@ def test_money_buys_a_lot_a_size_when_that_rule_is_on():
 def test_a_town_pays_for_its_size_when_that_rule_is_on():
     g = new(dict(town_upkeep=1, works_upkeep=0))
     assert g.town_upkeep(WEST) == 0                 # the hall alone
-    for i in range(1, 12):
-        put(g, WEST, i, H - 1, HOUSE)
+    spots = [(x, y) for y in range(H - 1, 2, -1) for x in range(W) if (x, y) != CORNERS[WEST]]
+    for x, y in spots[:11]:
+        put(g, WEST, x, y, HOUSE)
     assert g.count(WEST) == 12 and g.town_upkeep(WEST) == 0
-    for i in range(0, 8):
-        put(g, WEST, i, H - 2, HOUSE)
+    for x, y in spots[11:19]:
+        put(g, WEST, x, y, HOUSE)
     assert g.count(WEST) == 20 and g.town_upkeep(WEST) == 2
     g.pass_month()
     assert g.money[WEST] == 50 + 2 - 2
     g.money[WEST] = 0
-    for i in range(0, 12):
-        put(g, WEST, i, H - 3, HOUSE, size=1)
+    for x, y in spots[19:31]:
+        put(g, WEST, x, y, HOUSE, size=1)
     g.rules["grow_chance"] = 256
     g.pass_month()                                  # hall 2, size costs 5: cannot pay
     assert g.money[WEST] == 0 and g.unpaid[WEST] == 1
-    assert g.size[at(0, H - 3)] == 1, "a town that could not pay still grew"
+    assert g.size[at(*spots[19])] == 1, "a town that could not pay still grew"
 
 
 def test_with_convert_keep_a_rebuilt_lot_keeps_its_size_at_double_the_price():
@@ -422,7 +423,7 @@ def test_a_second_hall_goes_on_a_full_house_and_starts_weak():
     assert mark(g, WEST, 2, H - 1, HALL)
     assert g.size[full] == 0 and g.weight(full) == 0     # marked: no strength yet
     g.size[full] = 1
-    assert g.weight(full) == 2 and g.strengths(full)[0] == 2 + 2 + 2 + 3
+    assert g.weight(full) == 2 and g.strengths(full)[0] == 2 + 2 + 2 + 3 + (g.rules["hall_guard"] - 2)
     first = at(*CORNERS[WEST])
     assert g.weight(first) == 4
     other_house = put(g, WEST, 0, H - 2, HOUSE, size=3)

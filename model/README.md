@@ -50,7 +50,7 @@ A lot just taken shows bold.
 
 ## The rules as they stand
 
-**The land.** 12 lots by 8: plain, wood, water and three crossroads, drawn from a number. The two halls are put down by chance. They are at least eight lots apart on foot, going round water, so two towns can face each other across a river. A land is thrown away and drawn again unless each town is nearer to about the same amount of ground (within four lots). The crossroads go on ground that is as far from one hall as from the other. Each town starts with its hall and $12.
+**The land.** 10 lots by 8 (12 by 8 until 2026-12-15; `COUNTY_SEAT_W=12` plays the old width): plain, wood, water and three crossroads, drawn from a number. The two halls are put down by chance. They are at least eight lots apart on foot, going round water, so two towns can face each other across a river. A land is thrown away and drawn again unless each town is nearer to about the same amount of ground (within four lots). The crossroads go on ground that is as far from one hall as from the other. Each town starts with its hall and $12.
 
 **Time.** A tick is a quarter of a second, the time a cursor takes to move one lot. Moving, changing tool and pressing fire each take a tick. Eight ticks are a month, two seconds. The standard game lasts 150 months: five minutes. Quick is 90 months and long is 300.
 
@@ -157,6 +157,25 @@ Rally and newcomers was bred three times from different crowds. The early leader
 7. **Looking one step ahead is worth a little.** A bred player beat a copy of itself with no foresight in 46 to 61 games in 100, mostly 51 to 57.
 
 What this cannot say. Bred players are a small search: sixteen players, 25 rounds. They beat the hand-written players in 69 to 88 games in 100 under the standing rules, so they are better, and they are still one kind of player with one step of foresight. A person will find things they do not. And no number here says whether the game is fun.
+
+## The land 10 lots wide
+
+On 2026-12-15 the land went from 12 lots wide to 10, to fit the screen. The numbers above were all measured at 12. Bred again at 10, between equals:
+
+| Rules | Ahead at 1/3 wins | Ahead at 2/3 wins | Hall taken, in 100 |
+| --- | --- | --- | --- |
+| Unchanged, two runs | 76, 76, 79, 69 | 90, 91, 90, 83 | 20 to 22, then 5 to 8 |
+| Halls at least 11 apart | 74, 67 | 94, 80 | 0 to 2 |
+| `hall_guard=3`, three runs | 64, 58, 75, 66, 73, 77 | 77, 74, 93, 86, 87, 91 | 2 to 7 |
+| Both | 69, 81 | 90, 95 | 2 to 4 |
+
+A narrower land leaves less room to come back, and the early leader wins more often: about 75 in 100, against 62 to 66 at 12 wide. The first run with a stronger hall looked like a cure (58 to 64). Two more runs did not agree (66 to 77). Its average is about 69, a small gain, and it is now the rule. Runs of the same rules differ by about 10 in 100, so smaller differences than that cannot be seen this way.
+
+## Trying many rules quickly
+
+`python3 sweep.py` plays a few hundred games under each of about 40 single changes to the rules and ranks them by how close the game comes to what is wanted: the town ahead a third of the way in wins about 60 games in 100, the one ahead at two thirds about 80, and no plan beats another by much. `--pairs 5` then tries the best five two at a time.
+
+It uses the same six players every time: the three hand-written plans and three bred on the land 10 lots wide (`bred.json`). They are not bred again for each change, so it is a rough guide. A change that looks good here is then bred for with `evolve.py`, more than once.
 
 ## What the tournament says
 

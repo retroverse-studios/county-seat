@@ -43,7 +43,7 @@ So this game has no figures. The lots are the army. What you choose is what to b
 
 One screen, with no scrolling. Two players share one television, so both must see the whole land all the time. A world of many screens, as in Lot & Block, or of rooms, as in Dot & Dash, works for one player only.
 
-Proposed: Lot & Block's block, 12 lots across by 8 down, 96 lots. Each town starts with a town hall. Some lots are water or wood.
+The land is 10 lots across by 8 down, 80 lots, since 2026-12-15: that is what fills the screen in the colour look test. It was first proposed as Lot & Block's block, 12 by 8. Each town starts with a town hall. Some lots are water or wood.
 
 The first proposal put the halls in opposite corners, on land laid out the same for both sides. The model now puts them down by chance, apart, on land that gives each a fair share.
 
@@ -258,7 +258,7 @@ From Michael's questions on 2026-12-14, with where each stands.
 ## Open questions
 
 1. Settled: County Seat.
-2. Is the land 12 by 8, or smaller?
+2. ~~Is the land 12 by 8, or smaller?~~ 10 by 8, settled 2026-12-15.
 3. One colour on the lab kit, or a colour for each town? A first look test in one colour is in `look-test/`: the western town light with dark buildings, the eastern dark with light ones. A second, in colour, is in `colour-test/`: 10 lots by 8 across the whole screen, a letter for each lot. Michael chose the colour look on 2026-12-15, with bars in place of text: time above the board, who is ahead, money and what fire builds below. So the land is 10 by 8, and the rules, tuned at 12 by 8, are being tried again at that size. The second rules ask more of the picture: three kinds, three sizes, two owners, cut-off lots and crossroads must all be told apart.
 4. Is five minutes right? A person has to play it to know.
 5. Settled in the model: a taken lot keeps its kind and goes back to unbuilt.
