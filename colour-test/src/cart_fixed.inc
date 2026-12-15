@@ -62,9 +62,51 @@ ColKernel
         cpy #64
         beq .end
         jmp .row
-.end    lda #CURSOR_COL         ; as the kit left it
+; Under the board, 32 lines of bars where the kit would draw its text.
+; The playfield is in score mode: its left half takes the western town's
+; colour and its right half the eastern's. Eleven bands, each the same six
+; bytes for a number of lines. tools/colour.py makes them (hud.inc).
+.end    lda colW
+        sta COLUP0
+        lda colE
+        sta COLUP1
+        lda #$12
+        sta CTRLPF
+        ldy #0
+.band   ldx HudLines,y
+.line   sta WSYNC
+        lda HudA,y
+        sta PF0
+        lda HudB,y
+        sta PF1
+        lda HudC,y
+        sta PF2
+        nop
+        lda HudD,y
+        sta PF0                 ; ends at cycle 30
+        nop
+        nop
+        lda HudE,y
+        sta PF1                 ; 41
+        nop
+        nop
+        lda HudF,y
+        sta PF2                 ; 52
+        dex
+        bne .line
+        iny
+        cpy #HUD_BANDS
+        bne .band
+        lda #$10                ; as the kit left them. The last band is dark
+        sta CTRLPF
+        lda #CURSOR_COL
         sta COLUPF
-        jmp HiTail
+        lda #CELL_COL
+        sta COLUP0
+        sta COLUP1
+        jmp HiEnd               ; in the 159th line: the kit ends it and draws one more, dark
+
+        include "hud.inc"
 
 ; PutLot: the lot in pbuf to the lines. preg, prow and pkeep say where.
         SUBROUTINE

@@ -14,7 +14,6 @@ KIT = os.path.join(os.path.dirname(ROOT), "kit")
 sys.path.insert(0, os.path.join(KIT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from labtest import Lab, report     # noqa: E402
-from make_font import G             # noqa: E402
 import colour                       # noqa: E402
 
 BANK = 1
@@ -43,11 +42,6 @@ def main():
         ok = ok and over in (colour.display_list(b, land, cur(), over=True), colour.display_list(b, land, over=True))
         r.append((ok, f"{what}: both copies of the lines are the model's, 768 bytes each"))
 
-    def line_ok(what):
-        want = colour.lot_text(b[cur()], land[cur()], cur())
-        got = lab.text(72, G)
-        r.append((got == want, f"{what}: the lot's line is {got!r}" + ("" if got == want else f", not {want!r}")))
-
     def cursor_ok(what):
         seen = set()
         for _ in range(40):
@@ -72,8 +66,6 @@ def main():
     r.append((cur() == 0, f"the cursor starts in the top left corner, A1: lot {cur()}"))
     r.append((lab.z("colW") != 0 and lab.z("colE") != 0, "the colours are on once the board is drawn"))
     board_ok("at the start")
-    r.append((lab.text(64, G) == colour.status_text(), f"the top line: {lab.text(64, G)!r}"))
-    line_ok("at the start")
     cursor_ok("at the start")
 
     move("R", 11)
@@ -86,17 +78,11 @@ def main():
     lab.frames(10)
     r.append((cur() == 0, f"and the left and top edges: lot {cur()}"))
 
-    bad = []
-    for y in range(H):
-        for x in range(W):
-            lab.frames(8)
-            if lab.text(72, G) != colour.lot_text(b[cur()], land[cur()], cur()):
-                bad.append(cur())
-            if x < W - 1:
-                move("R" if y % 2 == 0 else "L")
+    for y in range(H):                          # walk every lot
+        move("R" if y % 2 == 0 else "L", W - 1)
         if y < H - 1:
             move("D")
-    r.append((not bad, "every lot's line of text is the model's" + (f"; not {bad}" if bad else "")))
+    lab.frames(10)
     kinds = {colour.lot_text(b[i], land[i], i)[3:9].strip() for i in range(N)}
     r.append((len(kinds) >= 7, f"the sample shows: {', '.join(sorted(kinds))}"))
     r.append((sum(1 for v in b if v & colour.CUT) >= 2, "and lots that are cut off"))
@@ -112,7 +98,6 @@ def main():
         owner = ((b[c] >> 4) & 3) + 1
         b[c] = 0 if owner == 3 else (b[c] & 0x0F) | (owner << 4)
         r.append((ram_board() == b, f"fire: the lot's owner is {(b[c] >> 4) & 3}"))
-        line_ok("then")
     lab.press(select=True)
     lab.frames(10)
     r.append((ram_board() == b, "SELECT does nothing to a lot nobody owns"))
@@ -139,7 +124,6 @@ def main():
             break
     r.append((ram_board() == b and len(set(names)) == 20 and names[20] == names[0],
               "SELECT steps through 5 sizes of each of 4 kinds, 20 in all, and round again"))
-    line_ok("after them")
     board_ok("after them")
 
     # right difficulty at A: letters. The board is drawn again.

@@ -32,13 +32,24 @@ Needs `dasm`, Python 3 and, to play, Stella. `make shot` also needs Node and Pyt
 - **Whose it is.** The western town is yellow and the eastern town is blue.
 - **What kind, as pictures.** A house has a pointed roof and a door. A shop has a flat roof. Works have a chimney at the left. A hall has battlements. The building grows through three sizes.
 - **What kind, as letters.** H is a house, S is a shop, W is works. A hall is a block with battlements. A letter does not show the size.
-- **Marked.** A lot that is marked and not yet built is a single block. The line of text under the board gives the size of the lot under the cursor. A first version had a bar under the letter, 1 to 3 blocks long; it read as the bottom edge of a box, and was taken out (`SIZE_BAR` in `tools/colour.py` puts it back).
+- **Marked.** A lot that is marked and not yet built is a single block. (An earlier version had a bar under the letter for the size; it read as the bottom edge of a box and was taken out.)
 - **Cut off from its hall.** Only every other row of the letter is drawn, and it looks broken.
 - **On a crossroads.** A white line under the letter.
 - **Land nobody owns.** Plain is empty. Wood, water and a bare crossroads are small shapes in both colours at once.
 - **The cursor.** A white bar above the lot and another below, blinking.
 
 `python3 tools/colour.py --show` prints every picture as text.
+
+## The bars under the board
+
+There is no text. Five things are shown, in the two towns' colours: the western town's on the left half of the screen and the eastern town's on the right.
+
+- **Who is ahead.** The top bar starts in the middle and grows towards the side of the town with more people, a block for every 2 people of lead.
+- **Money.** A bar for each town, growing from the screen's edge towards the middle, a block for $1, up to $14. The three bumps above and below it are at $3, $5 and $8: the prices of a house, a shop and works. A bar that reaches a bump can pay for that building.
+- **What fire builds.** The picture beside the middle, one for each town.
+- **Time left.** The bottom bar, which shrinks to the middle.
+
+In this test the bars do not change: they are the sample game's numbers. Earlier versions had two lines of text here, with the lot's grid name, kind, size and owner; the picture already says those.
 
 ## Why it looks striped
 
@@ -58,12 +69,13 @@ A coloured square with a letter inside it, for every lot, was the first idea. On
 6. **Land nobody owns.** The two-colour shapes are the weakest part. Do they read as land, or as a third town?
 7. **The crossroads line.** Is one white line enough to find the three crossroads?
 8. **The cursor.** Two white bars. Easy to find?
+8a. **The bars.** Can you read who is ahead, what you can afford, what fire builds and how long is left, without words? Is anything missing that you would need to decide a move?
 9. **10 by 8.** Does a land of 80 lots look like enough?
 10. **Against the one-colour test.** Which would you rather play on?
 
 ## How it is made
 
-It is built on the lab kit in [`../kit/`](../kit/), which gives the frame, the controls and the two lines of text. The board's 128 TV lines are drawn by a routine of this cartridge's own, `ColKernel` in `src/cart_fixed.inc`.
+It is built on the lab kit in [`../kit/`](../kit/), which gives the frame and the controls. The board's 128 TV lines and the 32 lines of bars under it are drawn by a routine of this cartridge's own, `ColKernel` in `src/cart_fixed.inc`.
 
 The playfield is 40 blocks across, set by three bytes that the console shows twice on a line. The routine stores those three bytes for the left half, then stores three more for the right half after the beam has passed the left. All six come from a table in cartridge RAM: 768 bytes, for 2 towns, 6 bytes and 64 rows. When a lot changes, the room rewrites that lot's 4 bits in 16 of them. A second copy, in another bank, has the two towns' lines changed over, for the filled letters.
 
@@ -71,12 +83,12 @@ The playfield is 40 blocks across, set by three bytes that the console shows twi
 | --- | --- |
 | `tools/colour.py` | The letters as text drawings, the sample position (played by `../model/` at 10 lots wide), and the model the test compares with |
 | `src/cart_fixed.inc` | `ColKernel`, and the routines that write a lot into cartridge RAM |
-| `src/rooms/board.inc` | The room: the cursor, fire and SELECT, placing a lot's blocks, the text |
-| `tests/test_colour.py` | Walks every lot, changes one, puts every picture in every column, and compares the 768 bytes and the text with the model |
+| `src/rooms/board.inc` | The room: the cursor, fire and SELECT, placing a lot's blocks |
+| `tests/test_colour.py` | Walks every lot, changes one, puts every picture in every column, and compares the 768 bytes with the model |
 | `tools/shot_check.py` | Compares a screenshot with the model, block by block |
 
 The model's land is 12 lots wide unless `COUNTY_SEAT_W` says otherwise; `tools/colour.py` sets it to 10. The rules have not been tuned at 10 wide. The sample is one game between two of the model's players, chosen because it was even.
 
 ## What has been checked
 
-`make test` passes: 34 checks, 4,102 frames, every one 262 lines. The 768 bytes the display routine reads are the model's, and each of the 65 pictures a lot can have was put in each of the ten columns and on a crossroads. The filled choice is checked only as far as the two copies of the bytes and the two colours taking turns; no picture of it has been compared. The kit's 6507 draws no picture, so `make shot` plays the ROM in the atari-2600 checker's emulator and compares one frame with the model: all 128 lines of the board match, block for block, as pictures now and as letters before the pictures were added. That emulator reports a single frame of the wrong length at start-up, which the kit's own does not. Nobody has looked at it in Stella, in the browser or on a console.
+`make test` passes: 28 checks, 3,472 frames, every one 262 lines. The 768 bytes the display routine reads are the model's, and each of the 65 pictures a lot can have was put in each of the ten columns and on a crossroads. The filled choice is checked only as far as the two copies of the bytes and the two colours taking turns; no picture of it has been compared. The kit's 6507 draws no picture, so `make shot` plays the ROM in the atari-2600 checker's emulator and compares one frame with the model: all 128 lines of the board and the 32 of the bars match, block for block. The letters were compared the same way before the pictures were added. That emulator reports a single frame of the wrong length at start-up, which the kit's own does not. Nobody has looked at it in Stella, in the browser or on a console.

@@ -201,6 +201,78 @@ def status_text():
     return text
 
 
+# ---- the bars under the board: 32 lines, in 11 bands
+
+def hud_numbers():
+    """What the bars show, from the sample game."""
+    g = sample_game()
+    kind = {G.HOUSE: HOUSE, G.SHOP: SHOP, G.WORKS: WORKS, G.HALL: HALL}
+    lead = g.people(G.WEST) - g.people(G.EAST)
+    left = 1 - g.month / g.rules["months"]
+    return {"money": (g.money[G.WEST], g.money[G.EAST]),
+            "tool": (kind[g.tool[G.WEST]], kind[g.tool[G.EAST]]),
+            "lead": lead, "time": left}
+
+
+MONEY_MOST = 14         # blocks: $1 a block
+PRICES = (3, 5, 8)      # a notch at each: a house, a shop, works
+
+
+def hud_bands(n=None):
+    """[(lines, 40 blocks as a string of # and .)]. The left 20 blocks are
+    the western town's colour, the right 20 the eastern's."""
+    n = n or hud_numbers()
+    dark = "." * 40
+
+    def halves(west, east):         # each given from the screen's edge inwards
+        return west + east[::-1]
+
+    def bar(k, most=20):
+        k = max(0, min(most, k))
+        return "#" * k + "." * (20 - k)
+
+    # who is ahead: a bar from the middle towards the leader's side, a block for 2 people
+    k = min(20, (abs(n["lead"]) + 1) // 2)
+    lead = bar(k)[::-1] + "." * 20 if n["lead"] > 0 else "." * 20 + bar(k)
+    # money, with what fire builds beside the middle
+    pics = [SHAPES[t][2].split() for t in n["tool"]]
+    notch = "".join("#" if i + 1 in PRICES else "." for i in range(20))
+    rows = []
+    for r in range(5):
+        side = []
+        for s in (0, 1):
+            edge = bar(n["money"][s], MONEY_MOST) if 1 <= r <= 3 else notch
+            pic = pics[s][r] if s == 0 else pics[s][r][::-1]    # 3 blocks, then 1 dark by the middle
+            side.append(edge[:16] + pic + ".")
+        rows.append(halves(side[0], side[1]))
+    # time left: a bar that shrinks to the middle
+    t = round(20 * n["time"])
+    clock = halves(bar(t)[::-1], bar(t)[::-1])
+    return ([(2, dark), (6, lead), (2, dark)] + [(2, r) for r in rows]
+            + [(2, dark), (4, clock), (5, dark)])     # 31 lines: the kit ends the 32nd
+
+
+def pf_bytes(blocks):
+    """40 blocks to the six bytes: PF0, PF1, PF2 for the left, then the right."""
+    out = []
+    for half in (blocks[:20], blocks[20:]):
+        out.append(sum(1 << (4 + j) for j in range(4) if half[j] == "#"))
+        out.append(sum(1 << (7 - j) for j in range(8) if half[4 + j] == "#"))
+        out.append(sum(1 << j for j in range(8) if half[12 + j] == "#"))
+    return out
+
+
+def hud_screen():
+    """32 lines of 40: ' ', W or E."""
+    out = []
+    for lines, blocks in hud_bands():
+        line = "".join(("W" if i < 20 else "E") if c == "#" else " " for i, c in enumerate(blocks))
+        out += [line] * lines
+    out.append(" " * 40)
+    assert len(out) == 32
+    return out
+
+
 THING6 = ["HOUSE ", "SHOP  ", "WORKS ", "HALL  ", "PLAIN ", "WOOD  ", "WATER ", "CROSS "]
 OWNER12 = ["NOBODY'S    ", "WEST        ", "EAST        ", "WEST CUT OFF", "EAST CUT OFF"]
 
@@ -245,18 +317,23 @@ def write(gen):
         f.write("Land\n")
         for y in range(H):
             f.write("        .byte %s\n" % dotbytes(land[y * W:(y + 1) * W]))
-        f.write('Status  .byte "%s"\n' % status_text())
-        for label, words in (("Thing6", THING6), ("Owner12", OWNER12)):
-            f.write("%s\n" % label)
-            for w in words:
-                f.write('        .byte "%s"\n' % w)
+    bands = hud_bands()
+    with open(os.path.join(gen, "hud.inc"), "w") as f:
+        f.write("; Made by tools/colour.py: the bars under the board, from the sample game.\n")
+        f.write("HUD_BANDS = %d\n" % len(bands))
+        f.write("HudLines .byte %s\n" % ", ".join(str(n) for n, _ in bands))
+        data = [pf_bytes(b) for _, b in bands]
+        for i, name in enumerate("ABCDEF"):
+            f.write("Hud%s    .byte %s\n" % (name, dotbytes([d[i] for d in data])))
 
 
 def show_board():
     lots, land = sample()
     for line in screen(lots, land, cursor=0):
         print(line.rstrip())
-    print(status_text())
+    for line in hud_screen():
+        print(line.rstrip())
+    print(hud_numbers())
 
 
 def show():
