@@ -229,6 +229,27 @@ What went wrong:
 - At the start of a game the rival's level was written over part of its chance register, and its tests had not noticed because they set the level themselves.
 - A fault that had been there since the bars were made: the widest bar could take a little longer to draw than the time kept for it. The test for work running late caught it in a game against the hard rival.
 
+### Sound
+
+I thought the game was finished, and the sound was still a tap and one low note. Added on 2026-12-15: a tune on the title, sounds for taking and losing a lot and for a hall falling, a few notes at the end, the clock's tick that I asked for on the first day, and a time bar that flashes red in the last 30 seconds.
+
+- The memory was already full, so the sounds keep almost nothing. One byte holds which sound is playing and how much of it is left; the tick and the red flash are worked out from the clock the game already keeps.
+- The 2600 cannot play every note. The tune uses only notes a table says are in tune, which is why it has no F or low G in the melody.
+- The computer's own marks made the tap too. They are silent now: the tap is for your button, and in fog it would have told you when the rival built.
+- A program checks which numbers reach the sound chip. Whether it sounds good is for my ears.
+
+### The report card
+
+I asked whether the end could say why a game was won, with a report card. It can: the cartridge now counts the lots each town takes from the other, and at the end counts houses, shops and crossroads. I chose words over letter grades, and said three felt almost too few, so there are four: STRONG, GOOD, FAIR, WEAK.
+
+- Twelve letters fit on a line, so the subjects had to be five letters or fewer: HOMES, TRADE, FIGHT, ROADS.
+- The first place the new counts were kept was already in use: the check of which lots are joined to a hall keeps its list there. The counts came out as 79 and 12, which are the two halls' lots. The test that compares the card with the Python version caught it.
+- Calling the sound routine every frame broke the loading of the land, because both used the same pointer. Every cursor started in the wrong place. The same test caught that too.
+- A "rival went broke" reason was dropped: in 40 games between computer players no town was short of money for more than four months.
+- The bands for HOMES are the quarters of those 40 games, and are first guesses.
+
+Next is the turning point: the month the winner took the lead for good, shown again with a line of commentary.
+
 ### The things round the cartridge
 
 On 2026-12-15 I asked for a manual, a box and label, a board-game version like Stake & Claim's, and four extras: a reference card, a poster of the lands, wallpapers and a pack-in comic.
@@ -260,7 +281,7 @@ Mistakes may remain. If you find one, please [open an issue](https://github.com/
 
 ## What is still open
 
-The cartridge has a title and options and plays a whole game for two players or against a computer rival; the sounds, a choice of game length and fog are not built, and the rival's three levels are too alike. The look is chosen: the colour screen in [`colour-test/`](colour-test/). On the land 10 lots wide the early leader still wins about 7 games in 10 between equal players, more than I wanted. Sound, music, a warning in the last 30 seconds and fog against the computer are ideas, not built. How the cartridge shows which shops are paying is not decided. Whether five minutes is the right length, and whether the easy, normal and hard rivals are right for a person, need playing. The open questions are listed in [`BRIEF.md`](BRIEF.md), and the rules and every number are in [`model/README.md`](model/README.md).
+The cartridge has a title and options and plays a whole game for two players or against a computer rival; a choice of game length is not built, and the rival's three levels are too alike. The look is chosen: the colour screen in [`colour-test/`](colour-test/). On the land 10 lots wide the early leader still wins about 7 games in 10 between equal players, more than I wanted. Sound, music, a warning in the last 30 seconds and fog against the computer are ideas, not built. How the cartridge shows which shops are paying is not decided. Whether five minutes is the right length, and whether the easy, normal and hard rivals are right for a person, need playing. The open questions are listed in [`BRIEF.md`](BRIEF.md), and the rules and every number are in [`model/README.md`](model/README.md).
 
 ## Log
 

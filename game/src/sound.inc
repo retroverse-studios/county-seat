@@ -1,0 +1,204 @@
+; Sound. One routine a frame writes both channels from what the game holds,
+; so nothing else touches the sound registers.
+;
+; In a game (SoundFrame):
+;   Channel 0 is the game's sounds. SND holds one: its kind in bits 5 to 7
+;   and a count in bits 0 to 4, which runs down. The pitch can slide with
+;   the count, and the sound fades as the count runs out.
+;   Channel 1 is the clock: a soft tick as each month starts, twice a month
+;   and louder in the last 30 seconds, four times in the last 10.
+; On the title (Music): a tune of 64 steps, a melody on channel 0 and a bass
+; on channel 1, a step every 16 frames. It keeps its place in two of the
+; game's variables, which are free there.
+;
+; The pitches are from the Atari 2600 skill's table of notes that are in
+; tune on an NTSC console. The tune is this game's own.
+SND_TAP   = $20 | 4             ; a lot marked
+SND_NO    = $40 | 10            ; not here, or not enough money
+SND_GAIN  = $60 | 12            ; one player: a lot taken from the rival
+SND_LOSS  = $80 | 12            ;   and one lost to it
+SND_CLASH = $A0 | 8             ; two players: a lot changed hands
+SND_HALL  = $C0 | 31            ; a hall fell
+SND_WON   = $E0 | 12            ; the end
+SND_LOST  = $00 | 12            ;   and the end when the computer won
+MSTEP   = MONTH                 ; the tune: the step it is at
+MPHASE  = TBAR                  ;   and frames, for the 16 of a step
+TICK_C  = 12
+        SUBROUTINE
+SoundFrame
+        ldx #0                  ; X and Y: the two volumes
+        lda SND
+        beq .ch1
+        and #$1F
+        sta TMP                 ; the count
+        lda SND
+        lsr
+        lsr
+        lsr
+        lsr
+        lsr
+        tay                     ; the kind
+        lda FxC,y
+        sta AUDC0
+        lda FxSlide,y
+        beq .flat
+        bmi .down
+        lda TMP                 ; the pitch rises as the count falls
+        clc
+        adc FxF,y
+        bne .f
+.down   lda FxF,y               ; or falls
+        sec
+        sbc TMP
+        jmp .f
+.flat   lda FxF,y
+        bne .f
+        ldx TMP                 ; (no pitch of its own: a few notes, by the count)
+        lda FanDown,x
+        cpy #0
+        beq .f
+        lda FanUp,x
+.f      sta AUDF0
+        ldx FxVol,y
+        cpx TMP
+        bcc .rate
+        ldx TMP                 ; fading out
+.rate   lda FxRate,y
+        and FR
+        bne .ch1
+        dec SND
+        lda SND
+        and #$1F
+        bne .ch1
+        sta SND
+.ch1    ldy #0
+        lda GS
+        cmp #2
+        bne .write
+        lda #TICK_C
+        sta AUDC1
+        lda MONTH
+        cmp #MONTHS-5
+        bcs .fast
+        cmp #MONTHS-15
+        bcs .mid
+        lda #8                  ; a month: 120 frames
+        sta AUDF1
+        lda TICK
+        cmp #2
+        bcs .write
+        ldy #3
+        bne .write
+.mid    lda #6
+        sta AUDF1
+        lda TICK
+        and #63
+        cmp #3
+        bcs .write
+        ldy #6
+        bne .write
+.fast   lda #4
+        sta AUDF1
+        lda TICK
+        and #31
+        cmp #3
+        bcs .write
+        ldy #9
+.write  lda SETS                ; the settings: no sound
+        and #$20
+        beq .on
+        ldx #0
+        ldy #0
+.on     stx AUDV0
+        sty AUDV1
+        lda GS                  ; and when the game is over: the report card (card.inc)
+        cmp #3
+        bcc .play
+        jmp Over
+.play   rts
+
+;        lost tap  no  gain loss clash hall won
+FxC     .byte 4,  8,  6,  4,  12,  8,   8,  4
+FxF     .byte 0,  10, 24, 14, 31,  18,  31, 0
+FxSlide .byte 0,  0,  0,  1,  $FF, 0,   $FF, 0
+FxVol   .byte 6,  6,  6,  5,  5,   6,   10, 6
+FxRate  .byte 7,  0,  0,  0,  0,   0,   1,  7
+;             -  C6 C6 C6 C6 C6 C6 G5 G5 E5 E5 C5 C5      (read from the end: the count runs down)
+FanUp   .byte 14, 14, 14, 14, 14, 14, 14, 19, 19, 23, 23, 29, 29
+FanDown .byte 29, 29, 29, 29, 29, 29, 29, 26, 26, 23, 23, 19, 19
+
+        SUBROUTINE
+Music   inc MPHASE
+        lda MPHASE
+        and #$0F
+        sta TMP                 ; frames into the step
+        bne .play
+        inc MSTEP
+        lda MSTEP
+        and #63
+        sta MSTEP
+.play   ldy MSTEP
+        ldx #0
+        lda Melody,y
+        beq .bass
+        pha
+        and #$0F
+        tax
+        lda NoteC,x
+        sta AUDC0
+        lda NoteF,x
+        sta AUDF0
+        ldx #3                  ; a held note
+        pla
+        bmi .bass
+        lda TMP                 ; a new one: louder, falling to that
+        lsr
+        lsr
+        eor #$07
+        sec
+        sbc #1                  ; 6, 5, 4, 3
+        tax
+.bass   stx TMPX
+        ldx #0
+        lda Bass,y
+        beq .write
+        tay
+        lda NoteC,y
+        sta AUDC1
+        lda NoteF,y
+        sta AUDF1
+        lda #5                  ; plucked: gone in five frames
+        sec
+        sbc TMP
+        bcc .write
+        tax
+.write  ldy TMPX
+        lda SETS
+        and #$20
+        beq .mon
+        ldx #0
+        ldy #0
+.mon    sty AUDV0
+        stx AUDV1
+        jmp MenuBack
+
+;             -  C5  D5  E5  G5  A5  C6  A4  E3  F3  G3  A3  C4  D4  E4
+NoteC   .byte 0, 4,  4,  4,  4,  4,  4,  12, 12, 12, 12, 12, 12, 12, 12
+NoteF   .byte 0, 29, 26, 23, 19, 17, 14, 11, 31, 29, 26, 23, 19, 17, 15
+HOLD    = $80                   ; the note before, held
+Melody  .byte 3, HOLD|3, 4, HOLD|4, 5, HOLD|5, 4, HOLD|4
+        .byte 3, HOLD|3, 2, HOLD|2, 1, HOLD|1, HOLD|1, HOLD|1
+        .byte 5, HOLD|5, 5, 4, 3, HOLD|3, 2, HOLD|2
+        .byte 4, HOLD|4, HOLD|4, HOLD|4, 0, 0, 2, 3
+        .byte 3, HOLD|3, 4, HOLD|4, 5, HOLD|5, 6, HOLD|6
+        .byte 5, HOLD|5, 4, HOLD|4, 3, HOLD|3, HOLD|3, HOLD|3
+        .byte 2, HOLD|2, 3, 2, 1, HOLD|1, 7, HOLD|7
+        .byte 1, HOLD|1, HOLD|1, HOLD|1, HOLD|1, HOLD|1, 0, 0
+Bass    .byte 12, 0, 10, 0, 12, 0, 10, 0
+        .byte 12, 0, 10, 0, 12, 0, 10, 0
+        .byte 9, 0, 12, 0, 9, 0, 12, 0
+        .byte 10, 0, 13, 0, 10, 0, 13, 0
+        .byte 12, 0, 10, 0, 12, 0, 10, 0
+        .byte 11, 0, 14, 0, 11, 0, 14, 0
+        .byte 9, 0, 12, 0, 10, 0, 13, 0
+        .byte 12, 0, 10, 0, 12, 0, 0, 0

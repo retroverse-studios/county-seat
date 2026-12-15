@@ -6,7 +6,7 @@ A real-time strategy game for the **Atari 2600**, in the making. Two rival towns
 
 ![Two prairie towns either side of a river](site/assets/hero.jpg)
 
-**Status, 2026-12-15:** a brief, the rules in Python, which can be played at the keyboard, two look tests (ROMs that only draw the board), and a build of the cartridge in [`game/`](game/): a title with options, and a whole game for one player against a computer rival or for two players. There is almost no sound yet. The rules are on their third set, tuned with computer players over more than 100,000 simulated games. I played the first two-player build and asked for the changes listed in [`MAKING-OF.md`](MAKING-OF.md). Every number in the rules is still a guess until the game has been played a good deal more.
+**Status, 2026-12-15:** a brief, the rules in Python, which can be played at the keyboard, two look tests (ROMs that only draw the board), and a build of the cartridge in [`game/`](game/): a title with options, and a whole game for one player against a computer rival or for two players. The rules are on their third set, tuned with computer players over more than 100,000 simulated games. I played the first two-player build and asked for the changes listed in [`MAKING-OF.md`](MAKING-OF.md). Every number in the rules is still a guess until the game has been played a good deal more.
 
 ## Read
 

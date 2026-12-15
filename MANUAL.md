@@ -57,6 +57,42 @@ In a two-player game the second player uses the second joystick.
 - **The white bar at the top** is the time left.
 - **Under the board** are bars for who is ahead and for each town's money, and the four tools. The white lines above and below a tool are your pointer.
 
+## The report card
+
+When the game is over and the words that say who won are up, press fire. The report card shows why the game was won, and four marks. Press fire again for the board.
+
+| Why | What it means |
+| --- | --- |
+| WON BY HALL | The loser's last hall was taken |
+| WON BY ROADS | The winner held more crossroads, and their people were the whole margin |
+| WON BY LAND | The winner took at least 6 more lots than it lost |
+| WON BY HOMES | None of those: the winner simply housed more people |
+
+| Mark | What is counted | STRONG | GOOD | FAIR | WEAK |
+| --- | --- | --- | --- | --- | --- |
+| HOMES | The town's people | 68 or more | 50 | 33 | fewer |
+| TRADE | Shops with three houses each to buy from them | 4 | 3 | 2 | fewer |
+| FIGHT | Lots taken from the rival, less lots lost to it | 6 or more | 0 | down to 5 lost | more lost |
+| ROADS | Crossroads built on | 3 | 2 | 1 | none |
+
+In a one-player game the marks are for your town, whoever won. With two players they are for the winner. The first line is in the winner's colour and the marks are in the colour of the town they are for.
+
+The numbers for HOMES come from 40 games between computer players: a quarter of towns ended in each band. They are first guesses.
+
+## The sounds
+
+| Sound | What it means |
+| --- | --- |
+| A tap | Your mark was made |
+| A low note | Not here, or not enough money |
+| A rising note | You took a lot (one player) |
+| A falling note | You lost a lot (one player) |
+| A short burst | A lot changed hands (two players) |
+| A rumble | A hall fell |
+| A tick | A month has begun. It ticks faster in the last 30 seconds, and faster again in the last 10 |
+
+In the last 30 seconds the white bar at the top flashes red.
+
 ## What you can build
 
 You can mark an empty lot that touches your hall or one of your built houses. The town then builds on it by itself. Water cannot be marked. Wood costs $2 more.

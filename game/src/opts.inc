@@ -30,8 +30,12 @@ MenuInput
         sta MDIM
 .col    stx MCOL
         sty MCOL+1
-        lda #$80                ; and the display routine is to draw them
+        lda #$80|SL_TITLE       ; and the display routine is to draw them
         sta hudstop
+        lda #$0E
+        sta MHI
+        jmp Music               ; the tune (sound.inc), which comes back here: the stack has no room for a call
+MenuBack
         lda btnNew
         lsr
         bcc .land

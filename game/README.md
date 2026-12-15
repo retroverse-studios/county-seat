@@ -13,7 +13,7 @@ In Stella, F2 is RESET (Fn+F2 on a Mac laptop) and F1 is SELECT.
 
 ## What it does so far
 
-One player against the computer, or two players with a stick each. There is almost no sound yet.
+One player against the computer, or two players with a stick each.
 
 ![The title and options](shots/title.png)
 
@@ -32,6 +32,12 @@ One player against the computer, or two players with a stick each. There is almo
 **Fog.** In a one-player game, each of the rival's lots is drawn as a plain square, all but its halls, and its cursor is not shown. When the game ends every lot is shown as it is. Its money and its pointer under the board still show.
 
 The ten lands were picked for what sets each apart: OLD COUNTY (the first land), OPEN PLAIN (the least wood and water), DEEP WOODS (the most wood), WETLANDS (the most water), GREAT LAKE (one lake between the towns), LONG WATER (a water seven lots wide), THE PONDS (many small waters), FAR TOWNS (the halls as far apart as they get), NEIGHBOURS (as near), and CROSSROADS (the three crossroads midway between the towns).
+
+**The report card.** After a game, fire shows why it was won (the hall, the crossroads, the land, or houses) and four marks for a town: HOMES, TRADE, FIGHT and ROADS, each STRONG, GOOD, FAIR or WEAK. Fire again shows the board. [The manual](../MANUAL.md) has what each counts.
+
+![The report card](shots/card.png)
+
+**Sound.** The title has a tune. In a game: a tap when you mark a lot, a low note when you cannot, a rising note when you take a lot and a falling one when you lose one (with two players, one sound for either), a rumble when a hall falls, and a few notes at the end, which go down if the computer won. The clock ticks as each month starts. In the last 30 seconds it ticks twice a month and the time bar flashes red; in the last 10 it ticks four times. The computer's own marks make no sound.
 
 **In the game.**
 
@@ -75,10 +81,14 @@ The second picture is from a build that ends after four months, made to look at 
 - Three whole games, a computer player from the Python version on each stick: after every month, every lot, both towns' money, halls and people were the same, and the same town won. Two ran the 150 months to the clock and one ended in month 58 when a hall fell. 946 months and 1,274 marked lots in all, with the games against the rival.
 - 665 moves in four part-played games covered each kind of mark and each kind of refusal.
 - The picture's bytes and the bars' bytes were compared with the Python version at the start, every ten months, and at the end, with the words that say who won.
-- All 118,822 frames were 262 lines, and no work ran past its time.
+- All 122,811 frames were 262 lines, and no work ran past its time.
 
 Not checked: a drawn game. The picture was compared as bytes in memory; two frames from a second emulator were looked at. The second emulator reports one frame of 260 lines at frame 51 of every ROM built on the kit, whatever the ROM is doing; the first reports none.
 
 The title and options are checked by what the cartridge holds (the line chosen, the words each line is to show, the land a game starts on) over 520 pushes of the stick, SELECT and fire, on both pages. Fog's picture is compared with the Python version's, byte for byte. Its picture is not compared by a program; one frame from a second emulator was looked at.
 
-Still to build: the sounds, the warning in the last 30 seconds, a choice of game length, and fog.
+The report card is checked after each of the six whole games: its five lines and the lots each town took are the Python version's.
+
+Still to build: the turning point of a game, shown again with a line of commentary; a choice of game length; and closer levels for the rival.
+
+The sounds are checked as numbers sent to the sound chip: each note of the title's tune, each sound's length and tone, the tick, and silence with SOUND OFF. A program cannot say how they sound.

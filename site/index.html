@@ -103,7 +103,7 @@ kbd { background:#120f09; border:1px solid var(--line); padding:0 .35rem; font:7
 .switches .btn { padding:.5rem .75rem; font-size:.92rem; }
 h3 { font:400 1.2rem/1.2 var(--disp); color:var(--gold); margin:1.2rem 0 .4rem; }
 h3:first-child { margin-top:0; }
-.shots { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1.4rem; }
+.shots { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-top:1.4rem; }
 .shots figure { margin:0; }
 .shots img { width:100%; image-rendering:pixelated; border:3px solid var(--line); }
 .shots figcaption { font-size:.9rem; color:var(--soft); margin-top:.4rem; }
@@ -129,7 +129,7 @@ footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2
 
 <section class="hero" style="padding:0">
   <div class="wrap">
-    <div class="stamp">In the making: one or two players, no sound yet</div>
+    <div class="stamp">Early build: one or two players</div>
     <h1>County Seat</h1>
     <p class="lede">A real-time strategy game for the Atari 2600. Two rival towns grow towards each other on one screen. You command nobody: you choose what is built and where, and the border does the fighting. A game takes five minutes.</p>
     <div class="buttons">
@@ -144,7 +144,7 @@ footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2
 
 <section id="play">
   <h2>Play the early build</h2>
-  <p class="sub">An early build, running in a 2600 emulator in your browser. It has the rules, the title and settings, and a computer rival at three levels. There is almost no sound yet, and every price in it may change after more play.</p>
+  <p class="sub">An early build, running in a 2600 emulator in your browser. It has the rules, the title and settings, and a computer rival at three levels. It has a title tune and sounds, and every price in it may change after more play.</p>
   <div class="player">
     <div class="screen" id="screen" tabindex="0" aria-label="The game screen. Click it, then use the arrow keys and Space.">
       <canvas id="tv"></canvas>
@@ -180,13 +180,14 @@ footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2
     <figure><img src="assets/title.png" alt="The title: COUNTY in yellow and SEAT in blue, in big blocks shaded from light to dark, then five lines of options in small letters" loading="lazy"><figcaption>The title: players, the rival's level, lean or boom years, and one of ten named lands or a random one.</figcaption></figure>
     <figure><img src="assets/settings.png" alt="The settings page: FOG ON, SOUND ON, STRIPED and BACK" loading="lazy"><figcaption>The settings: fog, sound, and a striped or filled picture.</figcaption></figure>
     <figure><img src="assets/game.png" alt="The board in a game: yellow buildings on the left, blue on the right, a white time bar above and bars and four building pictures below" loading="lazy"><figcaption>A game under way, yellow against blue.</figcaption></figure>
+    <figure><img src="assets/card.png" alt="The report card: REPORT CARD in big letters, then WON BY HALL, HOMES WEAK, TRADE WEAK, FIGHT FAIR and ROADS WEAK" loading="lazy"><figcaption>The report card after a game: why it was won, and four marks.</figcaption></figure>
   </div>
 </section>
 
 <section id="print">
   <h2>To print</h2>
   <p class="sub">A box and cartridge labels, for anyone who puts the ROM on a cartridge of their own. The labels are 2 3/4 by 3 3/8 inches for the front and 2 3/4 by 9/16 for the end, with crop marks. Print at 100%.</p>
-  <div class="shots">
+  <div class="shots" style="grid-template-columns:repeat(3,1fr)">
     <figure><img src="print/box-front-small.jpg" alt="The box front: COUNTY SEAT in cream on dark brown, three rules in yellow, red and blue, and a painting of two frontier towns either side of a river" loading="lazy" style="image-rendering:auto"><figcaption><a href="print/county-seat-box.pdf">The box, front and back (PDF)</a></figcaption></figure>
     <figure><img src="print/box-back-small.jpg" alt="The box back: what the game is, six points and four screens" loading="lazy" style="image-rendering:auto"><figcaption>The back of the box.</figcaption></figure>
     <figure><img src="print/label-front-small.jpg" alt="The cartridge's front label, with the same title and painting" loading="lazy" style="image-rendering:auto"><figcaption>The labels: <a href="print/county-seat-labels-a4.pdf">A4</a> or <a href="print/county-seat-labels-letter.pdf">US Letter</a> (PDF).</figcaption></figure>
@@ -278,7 +279,9 @@ python3 play.py --watch spread bank  two computer players</pre>
     <li><b>A wrong turn.</b> Each town was given a way to play, chosen before the game. Michael doubted it, a second AI model agreed, and then a mistake in the computer players showed the result behind it was not real. It was taken out.</li>
     <li><b>Stronger computer players.</b> Bred by playing each other, to ask whether an early lead decides the game. It did. Ten rule changes were tried, and two were kept.</li>
     <li><b>The cartridge.</b> Built in stages, each held to the Python rules move by move. Michael played the first two-player build and asked for changes: the tools' pointer, the words at the end, a bigger title, names for the lands, and the settings.</li>
-    <li><b>Still to come.</b> Sounds and music, a warning in the last 30 seconds, a choice of game length, and more play.</li>
+    <li><b>Sound.</b> A tune on the title, sounds for the border, a clock that ticks faster as time runs out, and a red time bar in the last 30 seconds.</li>
+    <li><b>A report card.</b> Michael asked whether the end could say why a game was won. It now does, with four marks from STRONG to WEAK.</li>
+    <li><b>Still to come.</b> The turning point of a game shown again, a choice of game length, closer levels for the rival, and more play.</li>
   </ol>
   <p><a href="https://github.com/retroverse-studios/county-seat/blob/main/MAKING-OF.md">MAKING-OF.md</a> tells it in order, with what was turned down and why, and says what that account was written from. It is added to as the game changes.</p>
   <p>The game learns from the strategy games that came before it, among them <em>Utopia</em> by Don Daglow, <em>Cytron Masters</em> by Dan Bunten and <em>The Ancient Art of War</em> by Dave and Barry Murry. No code, names, maps, rules tables or artwork come from them. <a href="https://github.com/retroverse-studios/county-seat/blob/main/PRIOR-ART.md">The prior-art list</a> has the details.</p>

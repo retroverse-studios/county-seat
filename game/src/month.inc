@@ -397,7 +397,37 @@ Border  TIME_LEFT 13            ; time to look round the lot
         lda DEF
         cmp ATT
         bcs .next
-        lda SV                  ; it falls
+        lda SV                  ; it falls, and is heard
+        and #$0C
+        cmp #$0C
+        bne .lsnd
+        lda #SND_HALL
+        bne .ssnd
+.lsnd   lda SND
+        cmp #$C0
+        bcs .nsnd               ; (a hall falling is not cut short)
+        lda #SND_CLASH
+        bit OPT
+        bmi .ssnd
+        lda SV
+        and #$30
+        cmp #$20
+        beq .gain
+        lda #SND_LOSS
+        bne .ssnd
+.gain   lda #SND_GAIN
+.ssnd   sta SND
+.nsnd   lda SV                  ; and counted, for the report card: a lot the other town took
+        and #$30
+        cmp #$20
+        ldx #0
+        bcs .took               ; the east's lot: the west took it
+        inx
+.took   jsr Rd1
+        clc
+        adc #1
+        jsr Wr1
+        lda SV
         ora #$80
         ldx MI
         jsr Wr0
@@ -596,7 +626,15 @@ End     TIME_LEFT 24            ; time for the marks that waited, too
 .nofog  sta MI
         lda #20                 ; the bar across the top, whole: PlaySwitches gives it the winner's colour
         sta TBAR
-        lda #0
-        sta AUDV0
+        lda #SND_WON            ; and a few notes: up, or down if the computer won
+        ldx GS
+        cpx #4
+        bne .fan
+        bit OPT
+        bmi .fan
+        lda #SND_LOST
+.fan    sta SND
+        lda #0                  ; (the report card's count has not begun)
+        sta COST
 .out    sec
         rts

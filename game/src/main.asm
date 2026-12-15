@@ -16,7 +16,8 @@ SL_DRAW         = 4             ; drawing a lot and the bars
 SL_MONTH        = 5             ; the month's sums
 SL_RIVAL        = 6             ; the computer rival's choosing
 SL_TITLE        = 7             ; the title and the options: their picture
-SL_OPTS         = 8             ;   and their choices
+SL_OPTS         = 8             ;   and their choices, the sound, and the report card's sums
+SL_CARD         = 9             ; the report card's picture
 
 KIT_NO_MULTIPLY     = 1         ; parts of the kit this cartridge does not use
 KIT_NO_CELLS        = 1
@@ -140,11 +141,25 @@ ZPEND   = PLAYZP_END
         org SL_OPTS * $800
         rorg $F000
         include "opts.inc"
+        include "sound.inc"
+        include "card.inc"
         include "named.inc"
         ECHO "slice 8, the options:", [$F800 - *]d, "bytes free"
 
-        org [SL_OPTS + 1] * $800
+        org SL_CARD * $800
         rorg $F000
-        ds (SLICES - SL_OPTS - 2) * $800, $FF
+        SUBROUTINE
+CardKernel
+        TSCREEN Card, Ctx
+        include "cardtext.inc"
+        ECHO "slice 9, the report card:", [$F800 - *]d, "bytes free"
+      IF CardKernel != TitleKernel
+        ECHO "the two screens of words must start at the same place"
+        ERR
+      ENDIF
+
+        org [SL_CARD + 1] * $800
+        rorg $F000
+        ds (SLICES - SL_CARD - 2) * $800, $FF
 
         include "kit_fixed.inc"

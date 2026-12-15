@@ -36,9 +36,9 @@
 ; crossroads); a spare row, two lines; the cursor's bar again; a dark line.
         SUBROUTINE
 ColKernel
-        bit hudstop             ; bit 7: the title, set by its work each frame. (There is no time here for more)
-        bpl .game
-        lda #SL_TITLE           ; the title's own picture (menu.inc), read from its slice
+        lda hudstop             ; bit 7: a screen of words, set by its work each frame, with the slice
+        bpl .game               ; its picture is in: the title's (menu.inc) or the report card's.
+        and #$0F                ; Both start where TitleKernel does. (There is no time here for more)
         sta $3F
         jmp TitleKernel
 .game   lda #RAM_DL             ; the bars are in the first bank
@@ -186,6 +186,15 @@ Wr0     ldy #RAM_G
         sty $3E
         sta G0W,x
         bne GBack               ; always: Y is not 0
+Rd1     ldy #RAM_G              ; and the game's third 256 bytes: what the report card counts.
+                                ; (The second is the supply pass's queue, below)
+        sty $3E
+        lda G0+512,x
+        jmp GBack
+Wr1     ldy #RAM_G
+        sty $3E
+        sta G0W+512,x
+        bne GBack
 
 ; RvIn, RvOut: what the computer rival's scoring keeps from one call to
 ; the next (rival.inc), from the game's RAM to the variables and back.

@@ -202,9 +202,10 @@ def text_dots(text):
     return out
 
 
-def text_bytes(line):
+def text_bytes(line, lines=None):
     """A line of the options as the six players' bytes: [player][row]."""
-    rows = text_dots(MENU_LINES[line] if line < LINE_NONE else "")
+    lines = MENU_LINES if lines is None else lines
+    rows = text_dots(lines[line] if line < len(lines) else "")
     return [[sum(0x80 >> b for b in range(8) if rows[r][k * 8 + b] == "#") for r in range(5)] for k in range(6)]
 
 
@@ -224,22 +225,69 @@ BIG = {"C": (".####", "#....", "#....", "#....", ".####"), "O": (".###.", "#...#
        "U": ("#...#", "#...#", "#...#", "#...#", ".###."), "N": ("#...#", "##..#", "#.#.#", "#..##", "#...#"),
        "T": ("#####", "..#..", "..#..", "..#..", "..#.."), "Y": ("#...#", ".#.#.", "..#..", "..#..", "..#.."),
        "S": (".####", "#....", ".###.", "....#", "####."), "E": ("#####", "#....", "####.", "#....", "#####"),
-       "A": (".###.", "#...#", "#####", "#...#", "#...#")}
+       "A": (".###.", "#...#", "#####", "#...#", "#...#"), "R": ("####.", "#...#", "####.", "#..#.", "#...#"),
+       "P": ("####.", "#...#", "####.", "#....", "#...."), "D": ("####.", "#...#", "#...#", "#...#", "####.")}
 TITLE_LINES = 68        # the lines the title takes: a block is 6 of them
 TITLE_SHADES = (0xE, 0xC, 0xA, 0x8, 0x6)        # a word's five rows of blocks, light to dim
 
 
-def title_lines():
-    """The title's 52 TV lines: (40 blocks, colour, colour on a black and white set)."""
+def title_lines(words=("COUNTY", "SEAT")):
+    """The title's 68 TV lines: (40 blocks, colour, colour on a black and white set)."""
     out = [("." * 40, 0, 0)] * 2
-    for word, hue in (("COUNTY", 0x10), ("SEAT", 0x90)):
+    for word, hue in zip(words, (0x10, 0x90)):
         for k in range(5):
             row = ".".join(BIG[c][k] for c in word)
             at = (40 - len(row)) // 2
             out += [("." * at + row + "." * (40 - at - len(row)), hue | TITLE_SHADES[k], TITLE_SHADES[k])] * 6
-        out += [("." * 40, 0, 0)] * (4 if word == "COUNTY" else 2)
+        out += [("." * 40, 0, 0)] * (4 if word == words[0] else 2)
     assert len(out) == TITLE_LINES
     return out
+
+
+# The report card, after a game: why it was won, and four marks for a town.
+# In a one-player game the town is the player's; with two, the winner's.
+CARD_REASONS = ("A DRAW", "WON BY HALL", "WON BY ROADS", "WON BY LAND", "WON BY HOMES")
+CARD_SUBJECTS = ("HOMES", "TRADE", "FIGHT", "ROADS")
+CARD_MARKS = ("STRONG", "GOOD", "FAIR", "WEAK")
+CARD_LINES = CARD_REASONS + tuple(s + m.rjust(12 - len(s)) for s in CARD_SUBJECTS for m in CARD_MARKS)
+CARD_HOMES = (68, 50, 33)       # people for STRONG, GOOD and FAIR: the quarters of 40 games between computer players
+CARD_FIGHT = 6                  # lots taken, more than lost, for STRONG; as many for GOOD; 5 fewer for FAIR
+
+
+def card(g, taken, two):
+    """The five lines of the card for a finished game: (lines, the winner
+    0, 1 or 2 for a draw, whose card it is)."""
+    a, b = sides(g)
+    towns = (a, b)
+    won = {a: 0, b: 1}.get(g.winner, 2)
+    who = won if two and won < 2 else 0
+
+    def built(p, kind=None, cut_counts=True):
+        return [i for i in range(LOTS) if g.owner[i] == p and g.size[i] and (kind is None or g.kind[i] == kind)
+                and (cut_counts or not g.cut[i])]
+    roads = [sum(1 for i in built(p) if g.land[i] == G.PRIZE) for p in towns]
+    people = [g.people(p) for p in towns]
+    if won == 2:
+        reason = 0
+    else:
+        lost = 1 - won
+        if not g.halls(towns[lost]):
+            reason = 1
+        elif roads[won] > roads[lost] and 4 * (roads[won] - roads[lost]) >= people[won] - people[lost]:
+            reason = 2
+        elif taken[won] >= taken[lost] + CARD_FIGHT:
+            reason = 3
+        else:
+            reason = 4
+    p, other = towns[who], 1 - who
+    homes = sum(people[who] < n for n in CARD_HOMES)
+    pay = min(4, len(built(p, G.SHOP, False)), len(built(p, G.HOUSE)) // 3)
+    trade = min(3, 4 - pay)
+    fight = 0 if taken[who] >= taken[other] + CARD_FIGHT else 1 if taken[who] >= taken[other] else \
+        2 if taken[who] + 5 >= taken[other] else 3
+    road = 3 - roads[who]
+    n = len(CARD_REASONS)
+    return [reason, n + homes, n + 4 + trade, n + 8 + fight, n + 12 + road], won, who
 
 
 def banner_over(dl, outcome, over=False):
@@ -343,11 +391,25 @@ def write(gen):
         rows(f, "TitleCol", [c for _, c, _ in lines])
         rows(f, "TitleBW", [c for _, _, c in lines])
         f.write("TEXT_X = %d\n" % TEXT_X)
+    with open(os.path.join(gen, "cardtext.inc"), "w") as f:
+        f.write("; Made by tools/gen.py: the report card's letters, laid out as the title's are.\n")
+        every = [text_bytes(n, CARD_LINES) for n in range(len(CARD_LINES) + 1)]
+        lines = title_lines(("REPORT", "CARD"))
+        title = [[colour.pf_bytes(b)[j] for b, _, _ in lines] for j in range(6)]
+        for k in range(6):
+            f.write("        align 256\n")
+            rows(f, "Ctx%d" % k, [v for line in every for v in line[k]], 5)
+            rows(f, "Card%d" % k, title[k])
+        rows(f, "CardCol", [c for _, c, _ in lines])
+        rows(f, "CardBW", [c for _, _, c in lines])
+
     with open(os.path.join(gen, "menunum.inc"), "w") as f:
         f.write("; Made by tools/gen.py: numbers the title and options go by.\n")
         f.write("LINE_LAND = %d\nLINE_NONE = %d\nLINE_SETTINGS = %d\nLANDS_NAMED = %d\nTITLE_LINES = %d\n"
                 % (LINE_LAND, LINE_NONE, LINE_SETTINGS, len(NAMED), TITLE_LINES))
         f.write("FOG_TILE = %d\n" % FOG_TILE)
+        f.write("CARD_REASONS = %d\nCARD_FIGHT = %d\nCARD_H0 = %d\nCARD_H1 = %d\nCARD_H2 = %d\n"
+                % ((len(CARD_REASONS), CARD_FIGHT) + CARD_HOMES))
     with open(os.path.join(gen, "named.inc"), "w") as f:
         f.write("; Made by tools/gen.py: the lands with names.\n")
         f.write("NamedLand .byte %s\n" % ", ".join(str(n) for _, n in NAMED))
@@ -380,7 +442,7 @@ def write(gen):
         # 4 to 8 the rows of the pictures, 9 money
         f.write("HudKind .byte 1, 0, 0, 2, 0, 3, 4, 5, 6, 7, 8, 3, 9, 0\n")
         # how the playfield is coloured in each: $12 the towns' two colours, $10 its own, white
-        f.write("HudMode .byte $10, $10, $12, $12, $12, $10, $12, $12, $12, $12, $12, $10, $12, $12\n")
+        f.write("HudMode .byte $12, $10, $12, $12, $12, $10, $12, $12, $12, $12, $12, $10, $12, $12\n")
 
 
 if __name__ == "__main__":

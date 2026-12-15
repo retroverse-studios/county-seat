@@ -54,6 +54,7 @@ class Cart(Lab):
     def follow(self, g):
         self.model = g
         self.pending = [None, None]
+        self.taken = [0, 0]             # lots each town took from the other, for the report card
 
     def zp(self, name, i=0):
         return (self.sym[name] & 0x7F) + i
@@ -95,7 +96,11 @@ class Cart(Lab):
             self.sums_began = self.n
         if sums and not self.z("MS"):           # the month's sums are done
             self.sums_frames.append(self.n - self.sums_began + 1)
+            was = list(g.owner)
             g.pass_month()
+            for o, n in zip(was, g.owner):
+                if o != n and o in sides and n in sides:
+                    self.taken[sides.index(n)] += 1
             for k in (0, 1):
                 if self.pending[k] is not None:
                     self.marked += g.mark(sides[k], self.pending[k], g.tool[sides[k]])
@@ -431,6 +436,156 @@ def menu_checks(lab):
     return r
 
 
+AUDC0, AUDC1, AUDF0, AUDF1, AUDV0, AUDV1, COLUP0 = 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x06
+
+
+def tune():
+    """The title's tune as src/sound.inc has it: (pitch or None) for each of its 64 steps, each channel."""
+    rows = {}
+    name = None
+    for line in open(os.path.join(HERE, "..", "src", "sound.inc")):
+        word = line.split()
+        if len(word) > 1 and word[1] == ".byte" and not line.startswith(" "):
+            name = word[0]
+        if ".byte" in line and name:
+            text = line.split(".byte")[1].split(";")[0].replace("HOLD|", "")
+            rows.setdefault(name, []).extend(int(v.replace("$", "0x"), 0) for v in text.split(","))
+        elif line.strip() and not line.startswith((" ", ";")):
+            name = None
+    f = rows["NoteF"]
+    return [f[n] if n else None for n in rows["Melody"]], [f[n] if n else None for n in rows["Bass"]]
+
+
+def sound_checks(lab):
+    """The title's tune, each of the game's sounds, the clock's tick and the time bar's warning."""
+    r = []
+    tia = lab.m.tia
+    melody, bass = tune()
+    kept = lab.bad, lab.first_bad       # (the clock is set by hand below, so the model's months will not agree)
+    lab.press(select=True)
+    lab.settle_menu()
+    lab.poke("SHORT", 0)
+    lab.poke("MONTH", 63)               # the tune's step: the next is its first
+    lab.poke("TBAR", 15)
+    bad = loud = 0
+    for step in range(64):
+        for f in range(16):
+            lab.frame()
+            for want, reg_f, reg_v in ((melody[step], AUDF0, AUDV0), (bass[step], AUDF1, AUDV1)):
+                if want is None:
+                    bad += tia[reg_v] & 15 != 0
+                elif tia[reg_v] & 15:
+                    bad += tia[reg_f] != want
+                    loud += 1
+            bad += melody[step] is not None and tia[AUDV0] & 15 == 0
+    r.append((bad == 0 and loud > 600 and len(melody) == 64,
+              "the title's tune: 64 steps of 16 frames, each note the one in its table on both channels, "
+              "and silence in the rests (%d wrong)" % bad))
+    lab.poke("SHORT", gen.SET_QUIET)
+    quiet = 0
+    for f in range(40):
+        lab.frame()
+        quiet += (tia[AUDV0] | tia[AUDV1]) & 15
+    lab.poke("SHORT", 0)
+    lab.opt = 1
+    lab.start(2)
+    lab.calm()
+    # each sound, set going as the game does: how long it is heard, and in which tone
+    want = {"SND_TAP": (4, 8), "SND_NO": (10, 6), "SND_GAIN": (12, 4), "SND_LOSS": (12, 12),
+            "SND_CLASH": (8, 8), "SND_HALL": (62, 8), "SND_WON": (96, 4), "SND_LOST": (96, 4)}
+    wrong = []
+    for name, (frames, tone) in want.items():
+        lab.poke("SND", lab.sym[name])
+        heard, tones = 0, set()
+        for f in range(110):
+            lab.frame()
+            if tia[AUDV0] & 15:
+                heard += 1
+                tones.add(tia[AUDC0] & 15)
+        if abs(heard - frames) > 8 or tones != {tone} or lab.z("SND"):
+            wrong.append((name, heard, sorted(tones)))
+    r.append((not wrong, "each of the game's eight sounds is heard for its time in its tone, and ends %s" % (wrong or "")))
+    lab.poke("SHORT", gen.SET_QUIET)
+    lab.poke("SND", lab.sym["SND_HALL"])
+    for f in range(70):
+        lab.frame()
+        quiet += (tia[AUDV0] | tia[AUDV1]) & 15
+    lab.poke("SHORT", 0)
+    r.append((quiet == 0, "SOUND OFF: nothing is heard, on the title or in a game"))
+    # the clock: frames of tick in a month, and the red in the time bar
+    got = []
+    for month in (20, 140, 147):
+        lab.poke("MONTH", month)
+        ticks = 0
+        reds = []                       # (the bars under the board set the colour again later in the frame)
+        lab.m.on_tia = lambda line, landing, reg, v, pc: reds.append(1) if reg == COLUP0 and v == 0x42 else None
+        for f in range(120):
+            lab.frame()
+            ticks += tia[AUDV1] & 15 != 0
+        lab.m.on_tia = None
+        got.append((ticks, len(reds) > 20))
+    r.append((got[0] == (2, False) and got[1][1] and got[2][1] and got[0][0] < got[1][0] < got[2][0],
+              "the clock ticks once a month, more often in the last 30 seconds and more again in the last 10 "
+              "(%d, %d and %d frames of it in a month), and the time bar flashes red in those 30 seconds only"
+              % (got[0][0], got[1][0], got[2][0])))
+    # fire is answered, and the end of the game is heard
+    lab.start(2)
+    lab.calm()
+    before = tia[AUDV0] & 15
+    lab.press(stick="R")
+    lab.press(fire=True)
+    tones = set()
+    for f in range(6):
+        lab.frame()
+        if tia[AUDV0] & 15:
+            tones.add(tia[AUDC0] & 15)
+    r.append((before == 0 and len(tones) == 1 and tones <= {8, 6},
+              "fire on a lot is answered: a tap for a mark, or the low note (tone %s)" % sorted(tones)))
+    lab.poke("MONTH", gen.G.RULES["months"] - 1 if hasattr(gen.G, "RULES") else 149)
+    heard = 0
+    for f in range(400):
+        lab.frame()
+        heard += tia[AUDV0] & 15 != 0 and tia[AUDC0] & 15 == 4 and lab.z("GS") >= 3
+    r.append((lab.z("GS") >= 3 and heard > 60, "when the clock runs out the end is heard: %d frames of notes" % heard))
+    lab.unlike = lab.bad - kept[0]      # months that did not agree while the clock was set by hand
+    lab.bad, lab.first_bad = kept
+    lab.opt = gen.OPT_TWO
+    return r
+
+
+def card_check(lab, g):
+    """After a game: fire shows the report card, with the model's five lines and the lots each town took;
+    fire again shows the board. A message, or nothing if it is right."""
+    taken = list(lab.taken)
+    lines, won, who = gen.card(g, taken, lab.two)
+    over = lab.z("GS")
+    for f in range(200):                # the words that say who won, first
+        if not lab.z("QN"):
+            break
+        lab.frame()
+    lab.press(fire=True)
+    for f in range(60):
+        if lab.z("GS") == 7:
+            break
+        lab.frame()
+    lab.frames(3)
+    got = [lab.z("Q", k) // 5 for k in range(5)]
+    counted = list(lab.m.e3ram[RAM_G][512:514])
+    words = "; ".join(" ".join(gen.CARD_LINES[n].split()) for n in lines)
+    bad = ""
+    if lab.z("GS") != 7:
+        bad = "no card"
+    elif counted != taken:
+        bad = "lots taken %s, the model's %s" % (counted, taken)
+    elif got != lines or lab.z("PEND", 1) != who:
+        bad = "lines %s for town %d, the model's %s for %d" % (got, lab.z("PEND", 1), lines, who)
+    lab.press(fire=True)
+    lab.frames(3)
+    if not bad and lab.z("GS") != over:
+        bad = "fire did not go back to the board"
+    return bad, words
+
+
 def midgame(land, months):
     """The model, played by two of its own players for some months."""
     g = G.Game(land)
@@ -454,6 +609,7 @@ def main():
 
     lab = Cart(ROM, SYM)
     r += menu_checks(lab)
+    r += sound_checks(lab)
     lab.poke("OPT", gen.OPT_TWO)
     lab.poke("LANDN", 1)
     lab.press(reset=True)
@@ -593,6 +749,8 @@ def main():
                   "land %d, %s against %s, to the end: %d months, each as the model's; the picture and bars "
                   "every 10; ended by %s, the same winner. %s"
                   % (land, west, east, lab.months - before[0], g.how, lab.first_bad)))
+        bad, words = card_check(lab, g)
+        r.append((not bad, "  and its report card is the model's: %s. %s" % (words, bad)))
     # The computer rival. Its choice, on positions given to it, against the
     # model's rival (../model/cart_rival.py) with the same shift register.
     lab.opt = 1
@@ -635,6 +793,8 @@ def main():
                   "each as the model's; the rival marked %d lots; ended by %s, %s won. %s"
                   % (land, plan, LEVELS[level], PLANS[land % 3], lab.months - before[0], marks, g.how, won,
                      lab.first_bad)))
+        bad, words = card_check(lab, g)
+        r.append((not bad, "  and its report card, for the first town: %s. %s" % (words, bad)))
     r.append((lab.rival_refused == 0, "every mark the rival made was one the model allows (%d were not)"
               % lab.rival_refused))
     r.append((lab.rv("R_LEVEL") == 0, "the rival's level is the one the options give"))

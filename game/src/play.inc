@@ -43,7 +43,7 @@ MenuEnter
         sta GS
         lda #0
         sta QN
-        sta AUDV0
+        sta MSTEP               ; the tune, from its start
         sta MPAGE
         lda #4
         sta MROW
@@ -117,13 +117,17 @@ PlayWork
         bne .game
         FAR SL_OPTS, MenuInput
 .title  rts
-.game   cmp #2
+.game   cmp #2                  ; (while the land is read, the call would lose its place in it)
+        bcc .units
+        FAR SL_OPTS, SoundFrame
+        lda GS
+        cmp #2
         bne .units
         jsr PlayInputs
         jsr PlayTick
 .units  lda GS
-        cmp #6
-        beq .title
+        cmp #6                  ; the title, or the report card: nothing of the board's
+        bcs .title
         cmp #2
         bcs .draw
         cmp #1
@@ -310,6 +314,10 @@ GameStart
         sta MI
         sta TICK
         sta FR                  ; nothing shown yet
+        ldx #0                  ; nor a lot taken, for the report card
+        jsr Wr1
+        inx
+        jsr Wr1
         lda SETS                ; (the settings are kept)
         and #$E0
         sta SHORT
@@ -397,7 +405,21 @@ PlaySwitches
 .not0   cmp #4
         bne .not1
         sty colN
-.not1   lda FR
+.not1   lda GS                  ; the time bar takes the sprites' colours: white, or the winner's,
+        cmp #2                  ; and in the last 30 seconds it flashes red
+        bne .tb
+        lda MONTH
+        cmp #MONTHS-15
+        bcc .tb
+        lda BLINK
+        and #$10
+        beq .tb
+        lda #$42
+        bne .tb2
+.tb     lda colN
+.tb2    sta COLUP0
+        sta COLUP1
+        lda FR
         beq .frame0
         inc FR
         bne .frame0
@@ -436,13 +458,7 @@ PlayTick
         bcc .snd
         lda #POINTER_BAND
         sta HUDN
-.snd    lda SND
-        beq .time
-        dec SND
-        bne .time
-        lda #0
-        sta AUDV0
-.time   inc TICK
+.snd    inc TICK
         lda TICK
         cmp #MONTH_FRAMES
         bcc .out
@@ -784,24 +800,15 @@ Mark    stx PL
         jsr Queue
         lda #0
         sta HUDN
-Tap     lda #8
-        sta AUDC0
-        lda #10
-        sta AUDF0
-        lda #4
+Tap     lda PL                  ; a tap for a player's mark; the computer's makes no sound
+        beq .tap
+        bit OPT
+        bpl .hush
+.tap    lda #SND_TAP
         bne Sound
-No      lda #6                  ; a low note: not here, or not enough money
-        sta AUDC0
-        lda #24
-        sta AUDF0
-        lda #10
-Sound   sta SND
-        lda SETS
-        and #$20
-        bne .quiet              ; the settings: no sound
-        lda #6
-        sta AUDV0
-.quiet  rts
+No      lda #SND_NO             ; a low note: not here, or not enough money
+Sound   sta SND                 ; (sound.inc plays it)
+.hush   rts
 
 ; Price: what marking lot ML for kind MK costs town PL. Carry set: it can be
 ; done, COST is the price, MF is 1 for a rally, and SV is the lot as it was.

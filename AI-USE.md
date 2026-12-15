@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 
 ## Where the project is
 
-*County Seat* is a brief, the rules written in Python with computer players that test them, two look tests (ROMs that only draw the board), a build of the cartridge with a title, options, a computer rival and a two-player game, a manual, a web page where the build plays in the browser, a box and labels to print, a tabletop version, a comic and other things to print, and paintings by an image model. There is almost no sound in the cartridge yet.
+*County Seat* is a brief, the rules written in Python with computer players that test them, two look tests (ROMs that only draw the board), a build of the cartridge with a title, options, a computer rival and a two-player game, a manual, a web page where the build plays in the browser, a box and labels to print, a tabletop version, a comic and other things to print, and paintings by an image model.
 
 ## What generative AI models did
 
@@ -19,7 +19,7 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 - **Code.** Wrote the 6507 assembly of the look tests in [`look-test/`](look-test/) and [`colour-test/`](colour-test/), the second with a display routine of its own, and the Python tool that turns a game from the model into the tables it shows.
 - **The cartridge.** Wrote the 6507 assembly of the game in [`game/`](game/), the tool that makes its tables from the Python model, and the test that plays the cartridge and the model side by side.
 - **Pictures in the look tests.** The colour test's letters and shapes were drawn as text by a model too. The pictures of a house, a shop, works and a hall at each size, and of wood, water and a crossroads, were drawn as text by a model.
-- **Sound.** A tap and a low note in the cartridge so far.
+- **Sound.** Wrote the title's tune, the game's eight sounds and the clock's tick, as numbers for the 2600's sound chip. The pitches come from a table of notes that are in tune on the console.
 - **The manual.** Wrote [`MANUAL.md`](MANUAL.md); `tools/make_manual_page.py` makes the web page's copy from it.
 - **The box and labels.** A generative image model painted the box picture, and `tools/compose_print.py` sets the type. See [`art/README.md`](art/README.md).
 - **The extras.** A quick-reference card, a poster of the ten named lands, two wallpapers and an eight-page comic, *The Count*. The models wrote the comic's words in [`COMIC.md`](COMIC.md), as a draft for Michael to change, and an image model painted its twelve pictures. `tools/make_extras.py` puts them together.
