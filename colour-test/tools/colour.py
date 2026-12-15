@@ -251,7 +251,7 @@ def hud_bands(n=None):
 
     def side(s, r):
         if r == "mark":
-            out = "".join(("###." if kind == n["tool"][s] else "....") for kind in SHOWN)
+            out = "".join((".#.." if kind == n["tool"][s] else "....") for kind in SHOWN)    # a pointer, one block
         elif r == "money":
             out = "#" * filled(n["money"][s]) + "." * (16 - filled(n["money"][s]))
         else:
