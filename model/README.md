@@ -15,6 +15,7 @@ python3 play.py --hidden           you see where the rival's lots are, not what 
 python3 play.py --two              two people, one keyboard
 python3 play.py --watch spread bank  two of the computer's players
 python3 play.py --game long        quick (3 minutes), standard (5) or long (10)
+python3 play.py --rules boom       the variation with more money and more halls taken
 python3 play.py --seed 7           the land numbered 7
 python3 play.py --speed 0.4        slower: seconds a tick (0.25 if you do not say)
 python3 play.py --set rally=2      change a rule for one game
@@ -202,6 +203,8 @@ Upkeep from 16 lots, bred three times in all: 65, 62, 65, 64, 72, 76 at a third 
 | The plan behind against the bred player came back | 8, 5, 10 in 100 | 10, 7, 8 |
 
 About seven positions in ten are settled whatever the dice do, and the dice turn about one ending in fifteen. The better player comes back from behind about three times as often as the weaker one. So a late comeback is mostly play. The two sets of rules do not differ in this.
+
+Michael's decision, 2026-12-15: both are kept, as game variations. The standard game is the rules as they are. The second, `boom` here (the name is a working one), has upkeep from 16 lots. `VARIATIONS` in `game.py` holds them, and the cartridge will offer the choice on its options menu.
 
 **Players that choose by chance** (`python3 random_play.py`, 200 games a pairing). One mashes the stick. One makes any move the rules allow, on any lot. Against the three plans and a bred player, the first won at most 1 game in 100 and the second at most 2. So a plan matters, which is the least a strategy game must show.
 

@@ -17,6 +17,13 @@ import os
 W, H = int(os.environ.get("COUNTY_SEAT_W", 10)), 8
 LOTS = W * H
 
+# Game variations: sets of rules a player may choose between. Standard is
+# the tuned game: it usually runs to the clock. In boom, a town pays for its
+# size from 16 lots, not 12, so there is more money about and a hall falls
+# in about one game in six, not one in 25. Both were bred for on the land
+# 10 lots wide; in both, a comeback goes mostly to the better player.
+VARIATIONS = {"standard": {}, "boom": {"town_free": 16}}
+
 NOBODY, WEST, EAST = 0, 1, 2
 HOUSE, SHOP, WORKS, HALL = 0, 1, 2, 3
 PLAIN, WOOD, WATER, PRIZE = 0, 1, 2, 3     # a prize lot is a crossroads

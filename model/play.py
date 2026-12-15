@@ -8,6 +8,7 @@
     python3 play.py --two              two people, one keyboard
     python3 play.py --watch hold bank  two of the computer's players
     python3 play.py --game long        quick (3 minutes), standard (5) or long (10)
+    python3 play.py --rules boom       the variation with more money and more halls taken
     python3 play.py --seed 7           the land numbered 7
     python3 play.py --set months=60    change a rule for this game
     python3 play.py --speed 0.4        seconds a tick; slower is easier to follow
@@ -19,7 +20,8 @@ import curses
 import random
 import time
 
-from game import EAST, H, KIND_NAMES, NOBODY, SHOP, W, WEST, Game, replay, turning_point, xy
+from game import (EAST, H, KIND_NAMES, NOBODY, SHOP, VARIATIONS, W, WEST, Game, replay,
+                  turning_point, xy)
 from rivals import LEVELS, PLANS, make
 from tourney import read_rules
 
@@ -149,6 +151,7 @@ def main():
     ap.add_argument("--hidden", action="store_true")
     ap.add_argument("--watch", nargs=2, choices=list(PLANS), metavar="PLAN")
     ap.add_argument("--game", choices=list(GAMES), default="standard")
+    ap.add_argument("--rules", choices=list(VARIATIONS), default="standard")
     ap.add_argument("--seed", type=int, default=random.randrange(1, 1000))
     ap.add_argument("--speed", type=float, default=0.25)
     ap.add_argument("--print", action="store_true")
@@ -169,7 +172,8 @@ def main():
         players = {WEST: Keys({**ONE_KEYS, **LEFT_KEYS}),
                    EAST: make(east, args.seed, args.level, stubborn)}
         note = "Arrows, space, T for tool.  Q leaves"
-    game = Game(args.seed, {"months": GAMES[args.game], **read_rules(args.set, ap.error)})
+    game = Game(args.seed, {"months": GAMES[args.game], **VARIATIONS[args.rules],
+                            **read_rules(args.set, ap.error)})
 
     if args.print:
         while game.winner is None:
