@@ -40,14 +40,14 @@ Needs `dasm`, Python 3 and, to play, Stella. `make shot` also needs Node and Pyt
 
 `python3 tools/colour.py --show` prints every picture as text.
 
-## The bars under the board
+## The bars
 
-There is no text. Five things are shown, in the two towns' colours: the western town's on the left half of the screen and the eastern town's on the right.
+There is no text. The towns' bars are in their colours: the western town's on the left half of the screen and the eastern town's on the right.
 
-- **Who is ahead.** The top bar starts in the middle and grows towards the side of the town with more people, a block for every 2 people of lead.
+- **Time left.** The thin white bar above the board. It is the full width at the start and shrinks from both ends to the middle.
+- **People.** The thick bar under the board. Each town's half grows from the middle outwards, a block for 5 people. When time runs out the town with more people wins, so the longer half is ahead.
 - **Money.** A bar for each town, growing from the screen's edge towards the middle, a block for $1, up to $14. The three bumps above and below it are at $3, $5 and $8: the prices of a house, a shop and works. A bar that reaches a bump can pay for that building.
 - **What fire builds.** The picture beside the middle, one for each town.
-- **Time left.** The bottom bar, in white, which shrinks to the middle.
 
 In this test the bars do not change: they are the sample game's numbers. Earlier versions had two lines of text here, with the lot's grid name, kind, size and owner; the picture already says those.
 
@@ -75,7 +75,7 @@ A coloured square with a letter inside it, for every lot, was the first idea. On
 
 ## How it is made
 
-It is built on the lab kit in [`../kit/`](../kit/), which gives the frame and the controls. The board's 128 TV lines and the 32 lines of bars under it are drawn by a routine of this cartridge's own, `ColKernel` in `src/cart_fixed.inc`.
+It is built on the lab kit in [`../kit/`](../kit/), which gives the frame and the controls. The board's 128 TV lines and the lines of bars above and under it are drawn by a routine of this cartridge's own, `ColKernel` in `src/cart_fixed.inc`.
 
 The playfield is 40 blocks across, set by three bytes that the console shows twice on a line. The routine stores those three bytes for the left half, then stores three more for the right half after the beam has passed the left. All six come from a table in cartridge RAM: 768 bytes, for 2 towns, 6 bytes and 64 rows. When a lot changes, the room rewrites that lot's 4 bits in 16 of them. A second copy, in another bank, has the two towns' lines changed over, for the filled letters.
 
@@ -91,4 +91,4 @@ The model's land is 12 lots wide unless `COUNTY_SEAT_W` says otherwise; `tools/c
 
 ## What has been checked
 
-`make test` passes: 29 checks, 3,472 frames, every one 262 lines. The 768 bytes the display routine reads are the model's, and each of the 65 pictures a lot can have was put in each of the ten columns and on a crossroads. The filled choice is checked only as far as the two copies of the bytes and the two colours taking turns; no picture of it has been compared. The kit's 6507 draws no picture, so `make shot` plays the ROM in the atari-2600 checker's emulator and compares one frame with the model: all 128 lines of the board and the 32 of the bars match, block for block. The letters were compared the same way before the pictures were added. That emulator reports a single frame of the wrong length at start-up, which the kit's own does not. Nobody has looked at it in Stella, in the browser or on a console.
+`make test` passes: 29 checks, 3,472 frames, every one 262 lines. The 768 bytes the display routine reads are the model's, and each of the 65 pictures a lot can have was put in each of the ten columns and on a crossroads. The filled choice is checked only as far as the two copies of the bytes and the two colours taking turns; no picture of it has been compared. The kit's 6507 draws no picture, so `make shot` plays the ROM in the atari-2600 checker's emulator and compares one frame with the model: all 160 lines, the board and the bars, match, block for block. The letters were compared the same way before the pictures were added. That emulator reports a single frame of the wrong length at start-up, which the kit's own does not. Nobody has looked at it in Stella, in the browser or on a console.

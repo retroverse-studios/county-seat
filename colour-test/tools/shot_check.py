@@ -15,7 +15,8 @@ cursor = int(sys.argv[2]) if len(sys.argv) > 2 else 0
 cursor = None if cursor < 0 else cursor
 sx, sy = im.width // 160, im.height // 212
 lots, land = colour.sample()
-want = colour.screen(lots, land, cursor) + colour.hud_screen()
+above, below = colour.hud_screen()
+want = above + colour.screen(lots, land, cursor) + below
 
 
 def kind(rgb):

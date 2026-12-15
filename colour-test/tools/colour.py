@@ -207,14 +207,13 @@ def hud_numbers():
     """What the bars show, from the sample game."""
     g = sample_game()
     kind = {G.HOUSE: HOUSE, G.SHOP: SHOP, G.WORKS: WORKS, G.HALL: HALL}
-    lead = g.people(G.WEST) - g.people(G.EAST)
     left = 1 - g.month / g.rules["months"]
     return {"money": (g.money[G.WEST], g.money[G.EAST]),
             "tool": (kind[g.tool[G.WEST]], kind[g.tool[G.EAST]]),
-            "lead": lead, "time": left}
+            "people": (g.people(G.WEST), g.people(G.EAST)), "time": left}
 
 
-HUD_WHITE = 8           # the band before the time bar: from there on both halves are white
+HUD_TOP = 2             # the bands above the board: the time bar and a dark one
 MONEY_MOST = 14         # blocks: $1 a block
 PRICES = (3, 5, 8)      # a notch at each: a house, a shop, works
 
@@ -232,9 +231,10 @@ def hud_bands(n=None):
         k = max(0, min(most, k))
         return "#" * k + "." * (20 - k)
 
-    # who is ahead: a bar from the middle towards the leader's side, a block for 2 people
-    k = min(20, (abs(n["lead"]) + 1) // 2)
-    lead = bar(k)[::-1] + "." * 20 if n["lead"] > 0 else "." * 20 + bar(k)
+    # people, which decide the game when time runs out: each town's bar grows
+    # from the middle outwards, a block for 5 people
+    k = [min(20, (p + 2) // 5) for p in n["people"]]
+    lead = bar(k[0])[::-1] + bar(k[1])
     # money, with what fire builds beside the middle
     pics = [SHAPES[t][2].split() for t in n["tool"]]
     notch = "".join("#" if i + 1 in PRICES else "." for i in range(20))
@@ -249,8 +249,9 @@ def hud_bands(n=None):
     # time left: a bar that shrinks to the middle
     t = round(20 * n["time"])
     clock = halves(bar(t)[::-1], bar(t)[::-1])
-    return ([(2, dark), (6, lead), (2, dark)] + [(2, r) for r in rows]
-            + [(2, dark), (4, clock), (5, dark)])     # 31 lines: the kit ends the 32nd
+    return ([(2, clock), (2, dark)]                                 # above the board
+            + [(2, dark), (6, lead), (2, dark)] + [(2, r) for r in rows]
+            + [(7, dark)])                                          # 27 lines: the kit ends the 28th
 
 
 def pf_bytes(blocks):
@@ -264,15 +265,15 @@ def pf_bytes(blocks):
 
 
 def hud_screen():
-    """32 lines of 40: ' ', W or E."""
+    """(4 lines above the board, 28 below): lines of 40, ' ', N, W or E."""
     out = []
-    for lines, blocks in hud_bands():
-        white = len(out) > 20                  # the time bar is white
-        line = "".join(("N" if white else "W" if i < 20 else "E") if c == "#" else " " for i, c in enumerate(blocks))
+    for i, (lines, blocks) in enumerate(hud_bands()):
+        line = "".join(("N" if i < HUD_TOP else "W" if x < 20 else "E") if c == "#" else " "
+                       for x, c in enumerate(blocks))
         out += [line] * lines
     out.append(" " * 40)
     assert len(out) == 32
-    return out
+    return out[:4], out[4:]
 
 
 THING6 = ["HOUSE ", "SHOP  ", "WORKS ", "HALL  ", "PLAIN ", "WOOD  ", "WATER ", "CROSS "]
@@ -323,9 +324,9 @@ def write(gen):
     with open(os.path.join(gen, "hud.inc"), "w") as f:
         f.write("; Made by tools/colour.py: the bars under the board, from the sample game.\n")
         f.write("HUD_BANDS = %d\n" % len(bands))
-        f.write("HUD_WHITE = %d                   ; the dark band before the white bar\n" % HUD_WHITE)
-        assert bands[HUD_WHITE] == (2, "." * 40)
-        f.write("HudLines .byte %s\n" % ", ".join(str(n) for n, _ in bands))
+        f.write("HUD_TOP = %d                     ; the bands above the board\n" % HUD_TOP)
+        # the cartridge draws the last dark line above the board itself
+        f.write("HudLines .byte %s\n" % ", ".join(str(n - (i == HUD_TOP - 1)) for i, (n, _) in enumerate(bands)))
         data = [pf_bytes(b) for _, b in bands]
         for i, name in enumerate("ABCDEF"):
             f.write("Hud%s    .byte %s\n" % (name, dotbytes([d[i] for d in data])))
@@ -335,7 +336,7 @@ def show_board():
     lots, land = sample()
     for line in screen(lots, land, cursor=0):
         print(line.rstrip())
-    for line in hud_screen():
+    for line in hud_screen()[1]:
         print(line.rstrip())
     print(hud_numbers())
 

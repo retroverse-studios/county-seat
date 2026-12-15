@@ -28,10 +28,18 @@
         sta PF2
         ENDM
 
-; ColKernel: the board's 128 lines, 16 a row of lots. tools/colour.py,
+; ColKernel: 4 lines above the board, the board's 128 lines, 16 a row of
+; lots, and 27 below. tools/colour.py,
 ; LINES, is the same list. Entered in the blank line before the picture.
         SUBROUTINE
 ColKernel
+        lda colN                ; above the board: the time bar, white, and two dark lines.
+        sta COLUPF              ; They are the first two bands of the bars (below)
+        lda #HUD_TOP
+        sta hudstop
+        ldy #0
+        jmp .band
+.board  sta WSYNC               ; the second dark line: the jump here leaves no time to start the board
         lda dlbank
         sta $3E
         ldy #0
@@ -62,19 +70,20 @@ ColKernel
         cpy #64
         beq .end
         jmp .row
-; Under the board, 32 lines of bars where the kit would draw its text.
+; Under the board, 28 lines of bars where the kit would draw its text.
 ; The playfield is in score mode: its left half takes the western town's
-; colour and its right half the eastern's. Eleven bands, each the same six
-; bytes for a number of lines. tools/colour.py makes them (hud.inc).
+; colour and its right half the eastern's. A band is the same six bytes for
+; a number of lines. tools/colour.py makes them (hud.inc). The first
+; HUD_TOP bands are the ones above the board.
 .end    lda hudW
         sta COLUP0
         lda hudE
         sta COLUP1
         lda #$12
         sta CTRLPF
-        lda #HUD_WHITE
+        lda #HUD_BANDS
         sta hudstop
-        ldy #0
+        ldy #HUD_TOP
 .band   ldx HudLines,y
 .line   sta WSYNC
         lda HudA,y
@@ -101,19 +110,7 @@ ColKernel
         bne .band
         cpy #HUD_BANDS
         beq .done
-        sta WSYNC               ; two dark lines, and both halves white for the time bar
-        lda #0
-        sta PF0
-        sta PF1
-        sta PF2
-        lda colN
-        sta COLUP0
-        sta COLUP1
-        lda #HUD_BANDS
-        sta hudstop
-        iny                     ; past the dark band, which these two lines are
-        sta WSYNC
-        jmp .band
+        jmp .board              ; in the first dark line above the board
 .done   lda #$10                ; as the kit left them. The last band is dark
         sta CTRLPF
         lda #CURSOR_COL
