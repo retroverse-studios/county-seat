@@ -214,8 +214,8 @@ def hud_numbers():
 
 
 HUD_TOP = 2             # the bands above the board: the time bar and a dark one
-MONEY_MOST = 14         # blocks: $1 a block
-PRICES = (3, 5, 8)      # a notch at each: a house, a shop, works
+SHOWN = (HOUSE, SHOP, WORKS, HALL)      # the pictures over the money bar, from the edge inwards
+PRICES = (3, 5, 8, 30)                  # and what each costs
 
 
 def hud_bands(n=None):
@@ -237,23 +237,36 @@ def hud_bands(n=None):
     d = n["people"][0] - n["people"][1]
     k = min(20, (abs(d) + 1) // 2)
     lead = bar(k)[::-1] + "." * 20 if d > 0 else "." * 20 + bar(k)
-    # money, with what fire builds beside the middle
-    pics = [SHAPES[t][2].split() for t in n["tool"]]
-    notch = "".join("#" if i + 1 in PRICES else "." for i in range(20))
-    rows = []
-    for r in range(5):
-        side = []
-        for s in (0, 1):
-            edge = bar(n["money"][s], MONEY_MOST) if 1 <= r <= 3 else notch
-            pic = pics[s][r] if s == 0 else pics[s][r][::-1]    # 3 blocks, then 1 dark by the middle
-            side.append(edge[:16] + pic + ".")
-        rows.append(halves(side[0], side[1]))
+    # what each town can buy. Four pictures from the screen's edge inwards:
+    # a house, a shop, works, a hall, 4 blocks each. The money bar under them
+    # fills the 4 blocks under a picture as the town's money climbs from the
+    # last price to that picture's, so a bar that has passed under a picture
+    # can pay for it. A mark above a picture: that is what fire builds.
+    def filled(money):
+        blocks, last = 0, 0
+        for price in PRICES:
+            blocks += max(0, min(4, 4 * (money - last) // (price - last)))
+            last = price
+        return blocks
+
+    def side(s, r):
+        if r == "mark":
+            out = "".join(("###." if kind == n["tool"][s] else "....") for kind in SHOWN)
+        elif r == "money":
+            out = "#" * filled(n["money"][s]) + "." * (16 - filled(n["money"][s]))
+        else:
+            out = "".join(SHAPES[kind][2].split()[r] + "." for kind in SHOWN)
+        return out + "...."
+
+    rows = [(2, halves(side(0, "mark"), side(1, "mark")))]
+    rows += [(2, halves(side(0, r), side(1, r))) for r in range(5)]
+    rows += [(1, dark), (3, halves(side(0, "money"), side(1, "money")))]
     # time left: a bar that shrinks to the middle
     t = round(20 * n["time"])
     clock = halves(bar(t)[::-1], bar(t)[::-1])
     return ([(2, clock), (2, dark)]                                 # above the board
-            + [(2, dark), (6, lead), (2, dark)] + [(2, r) for r in rows]
-            + [(7, dark)])                                          # 27 lines: the kit ends the 28th
+            + [(2, dark), (6, lead), (2, dark)] + rows
+            + [(1, dark)])                                          # 27 lines: the kit ends the 28th
 
 
 def pf_bytes(blocks):

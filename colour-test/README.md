@@ -48,8 +48,10 @@ There is no text. The towns' bars are in their colours: the western town's on th
 
 - **Time left.** The thin white bar above the board. It is the full width at the start and shrinks from both ends to the middle.
 - **Who is ahead.** The thick bar under the board. It starts in the middle and grows towards the side of the town with more people, a block for every 2 people of lead. When time runs out the town with more people wins. (A version with a bar for each town's people, a block for 5, could not show a close game.)
-- **Money.** A bar for each town, growing from the screen's edge towards the middle, a block for $1, up to $14. The three bumps above and below it are at $3, $5 and $8: the prices of a house, a shop and works. A bar that reaches a bump can pay for that building.
-- **What fire builds.** The picture beside the middle, one for each town.
+- **What you can buy.** Four pictures for each town, from the screen's edge inwards: a house, a shop, works and a hall. The bar under them is the town's money. It fills the space under a picture as the money climbs to that picture's price ($3, $5, $8, $30), so when the bar has passed under a picture, the town can pay for it.
+- **What fire builds.** A mark above one of the four pictures.
+
+An earlier version had a plain money bar with bumps at the three prices and a separate picture for what fire builds. Small letters over the bumps were looked at: Last Spur's compass does that with sprites, four letters to a line and far apart, and the bumps here are too close together for the console to place letters on them.
 
 In this test the bars do not change: they are the sample game's numbers. Earlier versions had two lines of text here, with the lot's grid name, kind, size and owner; the picture already says those.
 

@@ -56,7 +56,7 @@ A mistake to avoid: anything else on the screen that uses the same two colour va
 
 ## The bars
 
-Above the board, a thin white bar for time left. Below it, with the playfield in score mode (`CTRLPF` bit 1), a bar from the middle towards the player who is ahead, a money bar for each player with bumps at the three prices, and a picture of what the button builds. Each bar is one row of six bytes shown for a number of lines (`hud.inc`, made by `tools/colour.py`). In this test they are fixed numbers in ROM. A game would keep them in RAM and rewrite them when a number changes.
+Above the board, a thin white bar for time left. Below it, with the playfield in score mode (`CTRLPF` bit 1), a bar from the middle towards the player who is ahead, and for each player four pictures of what can be bought, a money bar under them that fills the space under each picture as the money reaches its price, and a mark above the one the button builds. Each bar is one row of six bytes shown for a number of lines (`hud.inc`, made by `tools/colour.py`). In this test they are fixed numbers in ROM. A game would keep them in RAM and rewrite them when a number changes.
 
 Score mode gives two colours on a line for nothing, but the colours belong to the halves of the screen: left is one player's, right is the other's. A bar cannot cross the middle and keep its colour. That is why the lead bar grows outwards from the middle.
 
@@ -100,6 +100,7 @@ Things a turn-based game might want that this test does not have:
 | A bar under each picture for its size | Read as the bottom edge of a box. The pictures now grow instead |
 | Letters H, S, W for the kinds | Still there on a switch. H and W are close at 3 blocks by 5 |
 | Two lines of text under the board | Small beside the chunky board, and most of it repeated what the picture says |
+| A money bar with bumps at the prices, and letters over the bumps | Sprites can be repeated on a line no closer than 16 colour clocks, and the bumps were 8 to 12 apart. The pictures over the bar now do the job |
 | A bar for each player's total | Could not show a close game. A single bar for the lead can |
 
 ## What has been checked
