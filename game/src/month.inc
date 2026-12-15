@@ -199,8 +199,12 @@ Pay     lda #0
         lda ACC+A_BUILT,y
         sec
         sbc #TOWN_FREE
+        bcc .none
+        bit OPT                 ; game B: a town may be bigger before it pays
+        bvc .over
+        sbc #TOWN_FREE_B-TOWN_FREE
         bcs .over
-        lda #0
+.none   lda #0
 .over   lsr
         lsr
         sta TMP

@@ -11,7 +11,10 @@ FHIGH   ds 1                    ; bit 7: in the high four bits
 MW      ds 1                    ; $FF: it has lines of the western town's colour
 ME      ds 1                    ; and of the eastern's
 
-GS      ds 1                    ; 0 the land is being read, 1 the towns founded, 2 play
+OPT     ds 1                    ; the options. Bit 7: two players. Bit 6: game B. Bits 0, 1: the
+                                ;   computer rival, 0 easy, 1 normal, 2 hard
+GS      ds 1                    ; 0 the land is being read, 1 the towns founded, 2 play, 3 to 5
+                                ;   over, 6 the title and options (menu.inc)
 LANDN   ds 1                    ; which land, 1 to 255
 LSL     ds 1                    ; the slice it is in
 LN      ds 1                    ; reading it: the next of its 20 bytes

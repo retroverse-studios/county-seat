@@ -42,9 +42,13 @@ class Cart(Lab):
         self.first_bad = ""
         self.months = 0
         self.marked = 0
-        self.two = True                 # the right difficulty switch at A: two players
+        self.opt = gen.OPT_TWO          # the options a game is started with: two players
         self.rival_marks = 0            # lots the cartridge's own rival marked
         self.rival_refused = 0          #   and marks of its that the model would not have
+
+    @property
+    def two(self):
+        return bool(self.opt & gen.OPT_TWO)
 
     def follow(self, g):
         self.model = g
@@ -64,7 +68,7 @@ class Cart(Lab):
             let_go = [(k, self.z("CUR", k)) for k, now in ((0, fire), (1, fire1))
                       if self.z("PB", k) & 0xC0 == 0x80 and not now]
         lines = self.run.frame(stick=stick, fire=fire, reset=reset, select=select,
-                               stick1=stick1, fire1=fire1, left_a=left_a, right_a=self.two)
+                               stick1=stick1, fire1=fire1, left_a=left_a)
         if lines != 262:
             self.bad_frames.append((self.n, lines))
         self.n += 1
@@ -109,6 +113,19 @@ class Cart(Lab):
             return self.m.e3ram[RAM_G][self.sym[name]]
         self.m.e3ram[RAM_G][self.sym[name]] = value
 
+    def settle_menu(self, most=200):
+        """Run until the title and options are drawn."""
+        for _ in range(most):
+            self.frame()
+            if self.z("GS") == 6 and self.z("DP") == 0 and self.z("HUDN") == 6:
+                return True
+        return False
+
+    def menu_bad(self, opt, land, row):
+        """Bytes of the two copies of the title and options that are not the model's."""
+        return sum(1 for bank, over in ((1, False), (2, True))
+                   for x, y in zip(self.m.e3ram[bank][:768], gen.menu_display(opt, land, row, over)) if x != y)
+
     def calm(self):
         """Run until no month's sums are being done."""
         while self.z("GS") == 2 and self.z("MS"):
@@ -130,9 +147,10 @@ class Cart(Lab):
         """RESET on this land. -> the model of the same game."""
         self.model = None
         self.poke("LANDN", land)
+        self.poke("OPT", self.opt)
         self.press(reset=True)
         ok = self.settle()
-        self.follow(G.Game(land))
+        self.follow(G.Game(land, rules=G.VARIATIONS["boom"]) if self.opt & gen.OPT_B else G.Game(land))
         return self.model if ok else None
 
     def state(self):
@@ -251,7 +269,7 @@ def play(lab, g, players, months, look_every=10):
         g.tick += 1
         for f in range(15):
             lab.frame(stick=moves[0][f][0], fire=moves[0][f][1], stick1=moves[1][f][0], fire1=moves[1][f][1])
-        if (lab.state()["cursor"], lab.state()["tool"]) != (model_state(g)["cursor"], model_state(g)["tool"]):
+        if g.winner is None and (lab.state()["cursor"], lab.state()["tool"]) != (model_state(g)["cursor"], model_state(g)["tool"]):
             lab.bad += 1
             lab.first_bad = lab.first_bad or "month %d: the cursors or tools differ" % g.month
         if g.month >= looked + look_every and not lab.z("MS"):
@@ -308,13 +326,83 @@ def play_rival(lab, g, plan, months, look_every=10):
         g.tick += 1
         for f in range(15):
             lab.frame(stick=SCRIPT[move][f][0], fire=SCRIPT[move][f][1])
-        if (lab.z("CUR"), lab.z("TOOL")) != (g.cursor[me], g.tool[me]):
+        if g.winner is None and (lab.z("CUR"), lab.z("TOOL")) != (g.cursor[me], g.tool[me]):
             lab.bad += 1
             lab.first_bad = lab.first_bad or "month %d: the first cursor or tool differs" % g.month
         if g.month >= looked + look_every and not lab.z("MS"):
             looked = g.month
             wrong += look()
     return wrong + look()
+
+
+def menu_checks(lab):
+    """The title and options, from power on."""
+    r = []
+    ok = lab.settle_menu()
+    r.append((ok and lab.z("OPT") == 1 and lab.z("LANDN") == 1,
+              "power on: the title and options after %d frames; one player, a normal rival, land 1" % lab.n))
+    r.append((lab.menu_bad(1, 1, 4) == 0 and not any(any(b) for b in lab.bars()),
+              "both copies of it are the model's, and there are no bars"))
+    # A model of it: the stick up and down, left and right, and SELECT.
+    opt, land, row = 1, 1, 4
+    rnd = random.Random(11)
+    bad, pic, seen = 0, 0, set()
+    for i in range(260):
+        way = rnd.choice("UDLRRS") if i >= 30 else "DRDRDRRRULLL" [i % 12]
+        if way == "S":
+            lab.press(select=True)
+        else:
+            lab.press(stick=way)
+        if way in "UDS":
+            step = -1 if way == "U" else 1
+            row = 4 + (row - 4 + step) % 4
+            if row == 5 and opt & gen.OPT_TWO:
+                row = 4 + (row - 4 + step) % 4
+        elif row == 4:
+            opt ^= gen.OPT_TWO
+        elif row == 5:
+            level = max(0, min(2, (opt & 3) + (1 if way == "R" else -1)))
+            opt = opt & 0xFC | level
+        elif row == 6:
+            opt ^= gen.OPT_B
+        else:
+            land = (land - 1 + (1 if way == "R" else -1)) % 255 + 1
+        seen.add((opt, row))
+        bad += (lab.z("OPT"), lab.z("LANDN"), lab.z("CUR")) != (opt, land, row)
+        if i % 7 == 0:
+            lab.settle_menu()
+            pic += lab.menu_bad(opt, land, row)
+    lab.settle_menu()
+    pic += lab.menu_bad(opt, land, row)
+    r.append((bad == 0 and len({o for o, _ in seen}) >= 10,
+              "260 pushes of the stick and SELECT: the row, the players, the level, the game and the land as the "
+              "model's (%d wrong; %d mixes of options seen)" % (bad, len({o for o, _ in seen}))))
+    r.append((pic == 0, "and the picture after every seventh and at the end (%d bytes wrong)" % pic))
+    # The land's number runs on while the stick is held, and goes round.
+    while lab.z("CUR") != 7:
+        lab.press(stick="D")
+    lab.poke("LANDN", 250)
+    for _ in range(60):
+        lab.frame(stick="R")
+    ran = lab.z("LANDN")
+    lab.poke("LANDN", 255)
+    lab.press(stick="R")
+    a = lab.z("LANDN")
+    lab.press(stick="L")
+    lab.settle_menu()
+    r.append((ran != 250 and a == 1 and lab.z("LANDN") == 255 and lab.menu_bad(lab.z("OPT"), 255, 7) == 0,
+              "held right on the land: it ran on from 250 to %d; after 255 comes 1 and before 1, 255" % ran))
+    # Fire starts the game with the options chosen.
+    lab.poke("LANDN", 6)
+    lab.poke("OPT", 2 | gen.OPT_B)
+    lab.frames(3)
+    lab.press(fire=True)
+    ok = lab.settle()
+    lab.calm()
+    r.append((ok and lab.z("GS") == 2 and lab.z("OPT") == 2 | gen.OPT_B and lab.g(160) == gen.land_ram(G.Game(6).land)
+              and lab.rv("R_LEVEL") == 2 and lab.z("MONEY") == G.Game(6).money[WEST],
+              "fire: the game, on the land chosen, a hard rival, and nothing marked by that press"))
+    return r
 
 
 def midgame(land, months):
@@ -339,10 +427,14 @@ def main():
     r.append((not bad, "the %d lands in the ROM are the model's (wrong: %s)" % (gen.LANDS, bad[:5])))
 
     lab = Cart(ROM, SYM)
+    r += menu_checks(lab)
+    lab.poke("OPT", gen.OPT_TWO)
+    lab.poke("LANDN", 1)
+    lab.press(reset=True)
     ok = lab.settle()
     g = G.Game(1)
     lab.follow(g)
-    r.append((ok and lab.z("LANDN") == 1, "power on: land 1, drawn after %d frames" % lab.n))
+    r.append((ok and lab.z("LANDN") == 1, "RESET there: the game, on land 1"))
     r.append((lab.g(160) == gen.land_ram(g.land), "the land in RAM is the model's"))
     r.append((lab.state() == model_state(g), "the towns start as the model's do: halls, cursors, money"))
     dice = G.Dice(1 + 77).state
@@ -368,10 +460,10 @@ def main():
     lab.start(254)
     lab.model = None
     lab.press(select=True)
-    a = lab.settle() and lab.z("LANDN") == 255
-    lab.press(select=True)
-    b = lab.settle() and lab.z("LANDN") == 1 and lab.g(160) == gen.land_ram(G.Game(1).land)
-    r.append((a and b, "SELECT is the next land, and after 255 comes 1"))
+    a = lab.settle_menu() and lab.menu_bad(gen.OPT_TWO, 254, 4) == 0 and not any(any(b) for b in lab.bars())
+    lab.press(reset=True)
+    b = lab.settle() and lab.z("LANDN") == 254 and lab.g(160) == gen.land_ram(G.Game(254).land)
+    r.append((a and b, "SELECT in a game: the title and options, the bars gone; RESET: the game again"))
 
     # The sticks: a walk all over the land, against the model's cursors.
     g = lab.start(3)
@@ -476,7 +568,7 @@ def main():
                   % (land, west, east, lab.months - before[0], g.how, lab.first_bad)))
     # The computer rival. Its choice, on positions given to it, against the
     # model's rival (../model/cart_rival.py) with the same shift register.
-    lab.two = False
+    lab.opt = 1
     n, bad, first, took = 0, 0, "", []
     for k, (land, months) in enumerate(((1, 5), (1, 30), (9, 60), (40, 90), (3, 20), (7, 45), (12, 70),
                                         (20, 110), (33, 15), (50, 55), (77, 80), (101, 35))):
@@ -503,8 +595,8 @@ def main():
 
     # Whole games against it: a model player on the first stick.
     for land, plan, level in ((2, "spread", 1), (3, "bank", 2), (13, "hold", 0)):
+        lab.opt = level                 # one player, and the rival's level
         g = lab.start(land)
-        lab.rv("R_LEVEL", level)
         before = lab.months, lab.bad, lab.rival_marks
         wrong = play_rival(lab, g, plan, g.rules["months"])
         g.cursor[gen.sides(g)[1]], g.tool[gen.sides(g)[1]] = lab.z("CUR", 1), lab.z("TOOL", 1)
@@ -518,7 +610,19 @@ def main():
                      lab.first_bad)))
     r.append((lab.rival_refused == 0, "every mark the rival made was one the model allows (%d were not)"
               % lab.rival_refused))
-    lab.two = True
+    r.append((lab.rv("R_LEVEL") == 0, "the rival's level is the one the options give"))
+
+    # Game B: a town may be bigger before it pays for its size.
+    lab.opt = gen.OPT_TWO | gen.OPT_B
+    g = lab.start(5)
+    before = lab.months, lab.bad
+    players = {G.WEST: rivals.make("spread", 5), G.EAST: rivals.make("bank", 5005)}
+    wrong = play(lab, g, players, 60)
+    paid = sum(1 for p in (WEST, EAST) if g.count(p) > g.rules["town_free"])
+    r.append((lab.bad == before[1] and wrong == 0 and lab.state() == model_state(g) and g.rules["town_free"] == 16,
+              "game B, land 5: %d months, each as the model's with upkeep from 16 lots (towns over 16 at the end: %d). %s"
+              % (lab.months - before[0], paid, lab.first_bad)))
+    lab.opt = gen.OPT_TWO
 
     r.append((lab.bad == 0, "in all, %d months of sums compared, %d lots marked" % (lab.months, lab.marked)))
     r.append((True, "a month's sums took %d to %d frames" % (min(lab.sums_frames), max(lab.sums_frames))))
@@ -554,7 +658,8 @@ def main():
     r.append((banks == {1, 2} and len(cols) == 2 and len({c[1] for c in cols}) == 1,
               "left difficulty at A: the two copies of the picture take turns, the bars' colours stay"))
 
-    r.append((not lab.m.timer_overruns, "no work ran past the end of its time (%d times)" % len(lab.m.timer_overruns)))
+    r.append((not lab.m.timer_overruns, "no work ran past the end of its time (%d times) %s"
+              % (len(lab.m.timer_overruns), sorted({"$%04X" % pc for pc, _ in lab.m.timer_overruns})[:6] or "")))
     lab.finish(r)
     report(r)
 

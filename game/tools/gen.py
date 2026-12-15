@@ -149,6 +149,65 @@ def banner_bytes(outcome, line, k):
     return colour.pf_bytes(blocks)
 
 
+MENU_LINES = ("COUNTY", "SEAT", "1 PLAYER", "2 PLAYERS", "EASY", "NORMAL", "HARD", "GAME A", "GAME B", "LAND")
+MENU_LAND = 9           # the line with the land's number
+LAND_AT = 5             # the block LAND starts at, and its three digits'
+DIGIT_AT = (24, 28, 32)
+OPT_TWO, OPT_B = 0x80, 0x40     # the options byte: two players, game B; its low two bits the level
+
+
+def text_blocks(text, left=None):
+    """Five rows of 40 blocks: the words in the kit's small letters, 3 blocks
+    wide, a block between; in the middle of the line unless left is given."""
+    sys.path.insert(0, os.path.join(ROOT, "kit", "tools"))
+    import make_font
+    out = []
+    for k in range(5):
+        row = ".".join(make_font.G[c][k] if c != " " else "..." for c in text)
+        at = (40 - len(row)) // 2 if left is None else left
+        out.append("." * at + row + "." * (40 - at - len(row)))
+    return out
+
+
+def menu_line(line, land=0):
+    """A line of the menu: five rows of six playfield bytes."""
+    if line is None:
+        return [[0] * 6] * 5
+    if line != MENU_LAND:
+        return [colour.pf_bytes(b) for b in text_blocks(MENU_LINES[line])]
+    rows = [list(b) for b in text_blocks("LAND", LAND_AT)]
+    for at, digit in zip(DIGIT_AT, "%03d" % land):
+        for k, b in enumerate(text_blocks(digit, at)):
+            rows[k] = [x if x == "#" else y for x, y in zip(rows[k], b)]
+    return [colour.pf_bytes("".join(b)) for b in rows]
+
+
+def menu_rows(opt):
+    """The line of words on each of the eight rows."""
+    two, level = opt & OPT_TWO, opt & 3
+    return [None, 0, 1, None, 3 if two else 2, None if two else 4 + level, 8 if opt & OPT_B else 7, MENU_LAND]
+
+
+def menu_display(opt, land, chosen, over=False):
+    """The 768 bytes of the title and options. The title and the row chosen
+    are in both towns' colours, the rest in the first town's; the row chosen
+    has a white line under it. over: the second copy."""
+    dl = [0] * 768
+    for r, line in enumerate(menu_rows(opt)):
+        both = r < 3 or r == chosen
+        for k, six in enumerate(menu_line(line, land)):
+            for j in range(6):
+                first, second = six[j], six[j] if both else 0
+                if over:
+                    first, second = second, first
+                dl[j * 64 + r * 8 + k] = first
+                dl[384 + j * 64 + r * 8 + k] = second
+        if r == chosen:
+            for j in range(6):
+                dl[j * 64 + r * 8 + 7] = WHOLE[j]
+    return dl
+
+
 def banner_over(dl, outcome, over=False):
     """The picture's 768 bytes with the words put over them. outcome: 0 the
     first town won, 1 the second, 2 a draw."""
@@ -231,10 +290,23 @@ def write(gen):
         r = G.RULES
         f.write("; Made by tools/gen.py: numbers of the rules, and the time bar month by month.\n")
         f.write("MONTHS = %d\nTOWN_FREE = %d\nMONTH_FRAMES = %d\n" % (r["months"], r["town_free"], 15 * r["ticks_a_month"]))
+        f.write("TOWN_FREE_B = %d\n" % G.VARIATIONS["boom"]["town_free"])
         for name in ("hall_income", "prize_money", "shop_most", "shop_houses", "town_shift", "build_chance",
                      "grow_chance", "rally", "works_bonus", "hall_guard", "cool", "prize_people", "max_money"):
             f.write("R_%s = %d\n" % (name.upper(), r[name]))
         rows(f, "TimeBlocks", [time_blocks(m, r["months"]) for m in range(r["months"] + 1)])
+    with open(os.path.join(gen, "menutext.inc"), "w") as f:
+        f.write("; Made by tools/gen.py: the title and options. A line of words is five rows\n")
+        f.write("; of six playfield bytes. The digits are for the land's number: DigA and DigB\n")
+        f.write("; in the fifth playfield byte, DigC in the sixth; five rows a digit.\n")
+        for n in range(len(MENU_LINES)):
+            f.write("Line%d\n" % n)
+            for six in menu_line(n) if n != MENU_LAND else [colour.pf_bytes(b) for b in text_blocks("LAND", LAND_AT)]:
+                f.write("        .byte %s\n" % dotbytes(six))
+        f.write("LineLo  .byte %s\n" % ", ".join("<Line%d" % n for n in range(len(MENU_LINES))))
+        f.write("LineHi  .byte %s\n" % ", ".join(">Line%d" % n for n in range(len(MENU_LINES))))
+        for name, at, reg in zip(("DigA", "DigB", "DigC"), DIGIT_AT, (4, 4, 5)):
+            rows(f, name, [colour.pf_bytes(b)[reg] for d in "0123456789" for b in text_blocks(d, at)], 5)
     with open(os.path.join(gen, "banner.inc"), "w") as f:
         f.write("; Made by tools/gen.py: the words at the end of the game. For each of three\n")
         f.write("; endings, two lines; for each line five rows; for each row six playfield bytes.\n")

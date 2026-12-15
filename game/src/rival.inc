@@ -85,8 +85,9 @@ RivalInit
         bcs .m
 .p      ldx #R_PLAN
         jsr Wr0
-        inx
-        lda #RIVAL_LEVEL
+        ldx #R_LEVEL
+        lda OPT
+        and #$03
         jmp Wr0
 
 ; 1. The look.
@@ -561,7 +562,8 @@ Own     lda SV
         bne .rebuild
         bit V_FRONT             ; rebuilt as works: a border lot about to fall, or a border
         bpl .rebuild            ; house when it is rich
-        jsr Weak
+        jmp Weak                ; (a jump there and back: the stack has no room for a call)
+WeakBack
         sta TMP
         ldx #2
         lda #0
@@ -741,7 +743,7 @@ Weak    lda LD
 .wn     dey
         bpl .w
         lda V_ACC
-        rts
+        jmp WeakBack
 ; Weigh: what the lot in A, its second byte in TMPX, adds to defence. Keeps Y.
 Weigh   sta TMP
         and #$40

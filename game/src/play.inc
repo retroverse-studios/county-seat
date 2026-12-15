@@ -22,7 +22,7 @@
 LOAD_TICKS      = 34            ; reading 4 bytes of the land
 START_TICKS     = 20
 DRAW_TICKS      = 46            ; drawing one lot
-HUD_TICKS       = 20            ; one band of the bars
+HUD_TICKS       = 25            ; one band of the bars. The widest, who is ahead, has taken 20
 SCAN_TICKS      = 20            ; looking for a lot to draw again
 MONTH_TICKS     = 8             ; the least a piece of the month's sums is given
 START_MONEY     = 12
@@ -34,7 +34,23 @@ HALL            = 3
 PlayInit
         lda LANDN
         bne .have
-        inc LANDN               ; power on: land 1
+        inc LANDN               ; power on: land 1, one player, a normal rival, and the title
+        inc OPT
+        jsr .have
+; MenuEnter: show the title and options.
+MenuEnter
+        lda #6
+        sta GS
+        lda #$FF
+        sta MDIRTY
+        lda #0
+        sta MPIECE
+        sta MCLEAR
+        sta QN
+        sta AUDV0
+        lda #4
+        sta MROW
+        rts
 .have   lda #0
         sta GS
         sta LN
@@ -98,11 +114,18 @@ PlayWork
         bne .units
         jsr PlaySwitches
         lda GS
-        cmp #2
+        cmp #6
+        bne .game
+        FAR SL_TITLE, MenuInput
+.title  FAR SL_TITLE, MenuDraw
+        rts
+.game   cmp #2
         bne .units
         jsr PlayInputs
         jsr PlayTick
 .units  lda GS
+        cmp #6
+        beq .title
         cmp #2
         bcs .draw
         cmp #1
@@ -168,7 +191,7 @@ PlayWork
 .words  lda GS                  ; and last, when the game is over, who won
         cmp #3
         bcs .won
-        bit SWCHB               ; or, while it is on, the computer rival thinks
+        bit OPT                 ; or, while it is on, the computer rival thinks
         bmi .done
         lda AS
         cmp #3
@@ -298,7 +321,7 @@ GameStart
         inc DICE+1
 .nc     lda #20
         sta TBAR
-        bit SWCHB
+        bit OPT  
         bmi .people
         FAR SL_RIVAL, RivalInit
 .people inc GS
@@ -307,7 +330,7 @@ HomeLot .byte $1F, $2F          ; west's and east's: a hall, size 3
 OwnerOf .byte $10, $20
 
 ; The switches and the colours, every frame. RESET starts the game again.
-; SELECT starts it on the next land. The picture is dark until the whole
+; SELECT goes to the title and options. The picture is dark until the whole
 ; board has been drawn once. TV type: colour is yellow and blue, black and
 ; white is light and dim.
         SUBROUTINE
@@ -317,9 +340,14 @@ PlaySwitches
         beq .sw
         and #$02
         beq .again
-        inc LANDN
-        bne .again
-        inc LANDN               ; after 255 comes 1
+        lda GS                  ; SELECT: the title and options. There, it is theirs
+        cmp #6
+        beq .sw
+        jsr MenuEnter
+        lda btnNew              ; (and this press is not its "next row")
+        and #$FD
+        sta btnNew
+        jmp .sw
 .again  lda #ROOM_PLAY
         sta nextroom
 .sw     ldx #0
@@ -435,7 +463,7 @@ PlayInputs
         sta IB
         ldx #0
         jsr PlayInput
-        bit SWCHB               ; the right difficulty switch at B: the computer has the second town
+        bit OPT                 ; one player: the computer has the second town
         bmi .two
         jmp Hand
 .two    lda SWCHA
@@ -546,7 +574,7 @@ Wake    lda BLINK
 Idle    lda AS
         cmp #3
         beq .out
-Rethink bit SWCHB
+Rethink bit OPT  
         bmi .out
         lda #1
         sta AS
