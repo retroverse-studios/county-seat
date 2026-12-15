@@ -248,7 +248,7 @@ I asked whether the end could say why a game was won, with a report card. It can
 - A "rival went broke" reason was dropped: in 40 games between computer players no town was short of money for more than four months.
 - The bands for HOMES are the quarters of those 40 games, and are first guesses.
 
-### The turn, and the game again
+### The Turning Point Replay
 
 I asked for the turning point of a game with commentary, and then a slideshow. The cartridge now keeps the lead in people every month and the whole board every fifth month, in RAM the 3E board has spare. After the card comes a page that says when the game turned and who took the lead, and then up to five kept boards round that month, one for each press of fire.
 
@@ -260,6 +260,7 @@ I asked for the turning point of a game with commentary, and then a slideshow. T
 - Two variable bytes the build reported as free were the bottom of the stack. Using them gave leads of 63 from nowhere. What is kept went into the cartridge's RAM.
 - The report card as first published moved the first player's cursor: the line lit on the card is kept in the same byte. The new check that the game comes back as it ended caught it.
 - Money is not kept, so the money bars are empty on an old board.
+- On 2026-12-15 I named the pair, the turn and the game again, the Turning Point Replay, and asked for it to have its own place on the page. The cartridge's screen still says THE TURN: twelve letters fit on a line.
 - Keeping the boards took the RAM used from 4K to 16K. I asked whether there should be two cartridges, one without the replay. Instead the one cartridge looks for the RAM in a game's first month and keeps no boards if it is missing. It has to look before keeping anything: on a board with fewer banks a kept board would be written over the game.
 
 ### The things round the cartridge

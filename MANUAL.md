@@ -59,7 +59,7 @@ In a two-player game the second player uses the second joystick.
 
 ## The report card
 
-When the game is over and the words that say who won are up, press fire. The report card shows why the game was won, and four marks. Fire again starts the Turning Point Replay: a page that says when the game turned, and then the board as it was round that month.
+When the game is over and the words that say who won are up, press fire. The report card shows why the game was won, and four marks. Fire again starts the Turning Point Replay, below.
 
 | Why | What it means |
 | --- | --- |
@@ -78,6 +78,10 @@ When the game is over and the words that say who won are up, press fire. The rep
 In a one-player game the marks are for your town, whoever won. With two players they are for the winner. The first line is in the winner's colour and the marks are in the colour of the town they are for.
 
 The numbers for HOMES come from 40 games between computer players: a quarter of towns ended in each band. They are first guesses.
+
+## The Turning Point Replay
+
+Fire on the report card starts the Turning Point Replay. It has two parts: a page that says when the game turned, and then the board as it was round that month.
 
 ### The turn
 
