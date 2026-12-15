@@ -7,6 +7,7 @@ drive it. The model (../model/game.py) is given the same moves, and the
 cartridge's RAM is compared with it: the land, every lot, the money, the
 picture's bytes and the bars' bytes.
 """
+import copy
 import os
 import random
 import sys
@@ -55,6 +56,8 @@ class Cart(Lab):
         self.model = g
         self.pending = [None, None]
         self.taken = [0, 0]             # lots each town took from the other, for the report card
+        self.boards = {}                # every fifth month: the model then, its lots, and its lots when
+        self.copying = False            #   the cartridge had finished keeping its copy
 
     def zp(self, name, i=0):
         return (self.sym[name] & 0x7F) + i
@@ -92,6 +95,12 @@ class Cart(Lab):
                 self.marked += ok
                 self.rival_marks += ok
                 self.rival_refused += not ok
+        kept = self.m.e3ram[gen.RAM_S]
+        if self.copying and kept[self.sym["S_SNAP"]] >= 80:
+            n = kept[self.sym["S_SNAPN"]]
+            if n in self.boards:
+                self.boards[n][2] = gen.lot_bytes(g)
+        self.copying = kept[self.sym["S_SNAP"]] < 80
         if not sums and self.z("MS"):
             self.sums_began = self.n
         if sums and not self.z("MS"):           # the month's sums are done
@@ -106,6 +115,8 @@ class Cart(Lab):
                     self.marked += g.mark(sides[k], self.pending[k], g.tool[sides[k]])
                     self.pending[k] = None
             self.months += 1
+            if g.month % 5 == 0:
+                self.boards[g.month // 5] = [copy.deepcopy(g), gen.lot_bytes(g), None]
             cart, model = self.state(), model_state(g)
             for k in ("cursor", "tool"):        # a move may be half made when the month ends
                 del cart[k], model[k]
@@ -553,16 +564,34 @@ def sound_checks(lab):
     return r
 
 
+def kept_board(lab, n):
+    """Board n as the cartridge kept it: 80 bytes."""
+    at = 80 * (n % 3)
+    return list(lab.m.e3ram[gen.SNAP_BANK + n // 3][at:at + 80])
+
+
+def settle(lab, most=900):
+    """Frames until nothing is being loaded or drawn."""
+    for f in range(most):
+        if not lab.z("COST") and not lab.z("QN") and lab.z("DP") >= 80 and lab.z("HUDN") >= 14 \
+                and lab.z("LN") >= lab.sym["BANNER_STEPS"]:
+            return True
+        lab.frame()
+    return False
+
+
 def card_check(lab, g):
     """After a game: fire shows the report card, with the model's five lines and the lots each town took;
-    fire again shows the board. A message, or nothing if it is right."""
+    fire again its second page, the turn, from the lead the cartridge kept month by month; fire again
+    the boards it kept, one a press, then the board as it ended. A message, or nothing if it is right,
+    and the card's words."""
     taken = list(lab.taken)
     lines, won, who = gen.card(g, taken, lab.two)
+    month, tlines, twho, boards = gen.turn(g)
+    words = "; ".join(" ".join(gen.CARD_LINES[n].split()) for n in lines + tlines[1:4])
     over = lab.z("GS")
-    for f in range(200):                # the words that say who won, first
-        if not lab.z("QN"):
-            break
-        lab.frame()
+    kept = lab.m.e3ram[gen.RAM_S]
+    settle(lab)
     lab.press(fire=True)
     for f in range(60):
         if lab.z("GS") == 7:
@@ -570,20 +599,74 @@ def card_check(lab, g):
         lab.frame()
     lab.frames(3)
     got = [lab.z("Q", k) // 5 for k in range(5)]
-    counted = list(lab.m.e3ram[RAM_G][512:514])
-    words = "; ".join(" ".join(gen.CARD_LINES[n].split()) for n in lines)
-    bad = ""
+    counted = list(kept[0:2])
     if lab.z("GS") != 7:
-        bad = "no card"
-    elif counted != taken:
-        bad = "lots taken %s, the model's %s" % (counted, taken)
-    elif got != lines or lab.z("PEND", 1) != who:
-        bad = "lines %s for town %d, the model's %s for %d" % (got, lab.z("PEND", 1), lines, who)
+        return "no card", words
+    if counted != taken:
+        return "lots taken %s, the model's %s" % (counted, taken), words
+    if got != lines or lab.z("PEND", 1) != who:
+        return "lines %s for town %d, the model's %s for %d" % (got, lab.z("PEND", 1), lines, who), words
+    # The second page.
+    leads = [b - 256 if b > 127 else b for b in kept[gen.S_HIST:gen.S_HIST + g.month + 1]]
+    if leads != gen.leads(g):
+        at = next((m for m in range(min(len(leads), len(gen.leads(g)))) if leads[m] != gen.leads(g)[m]), -1)
+        return "the leads kept are not the model's: month %d, %s for %s (%d months kept, %d in the model)" \
+            % (at, leads[at], gen.leads(g)[at], len(leads), len(gen.leads(g))), words
+    for n in range(1, g.month // 5 + 1):
+        if n not in lab.boards:
+            continue                    # (the game was put into the cartridge part-way)
+        board, then, after = kept_board(lab, n), lab.boards[n][1], lab.boards[n][2]
+        if any(x != y and x != z for x, y, z in zip(board, then, after or then)):
+            return "the board kept at month %d is not the model's" % (5 * n), words
+    lab.frames(15)                      # (the last board is kept in these)
     lab.press(fire=True)
     lab.frames(3)
-    if not bad and lab.z("GS") != over:
-        bad = "fire did not go back to the board"
-    return bad, words
+    got = [lab.z("Q", k) // 5 for k in range(5)]
+    shown = list(range(lab.z("RPT"), lab.z("RPT", 1) + 1)) if lab.z("RPT") else []
+    if lab.z("GS") != 7 or got != tlines or lab.z("PEND", 1) != twho or shown != boards:
+        return "the turn: lines %s for town %d and boards %s, the model's %s for %d and %s (month %d)" \
+            % (got, lab.z("PEND", 1), shown, tlines, twho, boards, month), words
+    if kept_board(lab, gen.SNAP_LAST) != gen.lot_bytes(g):
+        return "the last board was not kept", words
+    # The game again.
+    lab.press(fire=True)
+    pictures, where = 0, []
+    for n in boards:
+        if not settle(lab) or lab.z("PJ1") != n:
+            return "board %d did not come" % n, words
+        lab.frames(2)
+        then = lab.boards.get(n)
+        if lab.g(0) != kept_board(lab, n):
+            return "board %d is not as it was kept" % n, words
+        lead = gen.leads(g)[5 * n]
+        a, b = gen.sides(g)
+        bars = gen.hud_of((0, 0), (g.tool[a], g.tool[b]), (max(lead, 0), max(-lead, 0)),
+                          gen.time_blocks(5 * n, g.rules["months"]), not lab.z("BLINK") & 0x10)
+        if lab.bars() != bars:
+            return "board %d: the bars are not the time and the lead then" % n, words
+        if then and kept_board(lab, n) == then[1]:
+            # The picture is the model's at that month. (The cursors' bars are as they were when each
+            # lot was last drawn, so a byte may be the picture with them or without.)
+            bad = 0
+            for bank, turned in ((1, False), (2, True)):
+                plain = gen.display_list(then[0], [], turned)
+                barred = gen.display_list(then[0], [(g.cursor[a], gen.CAP1), (g.cursor[b], gen.CAP2)], turned)
+                bad += sum(1 for x, y, z in zip(lab.m.e3ram[bank][:768], plain, barred) if x != y and x != z)
+                where = [(bank, i // 64, i % 64 // 8, i % 8, x, y, z, a, b, lab.z('CUR'), lab.z('CUR', 1), lab.z('BLINK')) for i, (x, y, z) in
+                         enumerate(zip(lab.m.e3ram[bank][:768], plain, barred)) if x != y and x != z] or where
+            if bad:
+                return "board %d: %d bytes of the picture are not the model's then %s; cursors %s, lots there %s" \
+                    % (n, bad, where, g.cursor, [(i, kept_board(lab, n)[i], kept_board(lab, n - 1)[i]) for i in
+                                                 range(80) if i // 10 == where[0][2]]), words
+            pictures += 1
+        lab.press(fire=True)
+    settle(lab)
+    lab.frames(2)
+    if lab.z("PJ1") or lab.z("GS") != over or lab.state() != model_state(g):
+        return "the game did not come back as it ended: %s" % differ(lab.state(), model_state(g)), words
+    if lab.picture_bad(g) or lab.bars_bad(g):
+        return "the last board's picture or bars are not the model's", words
+    return "", words + "; boards %s shown again, %d of their pictures compared" % (boards, pictures)
 
 
 def midgame(land, months):

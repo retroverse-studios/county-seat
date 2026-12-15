@@ -59,7 +59,7 @@ In a two-player game the second player uses the second joystick.
 
 ## The report card
 
-When the game is over and the words that say who won are up, press fire. The report card shows why the game was won, and four marks. Press fire again for the board.
+When the game is over and the words that say who won are up, press fire. The report card shows why the game was won, and four marks. Fire again shows its second page, the turn, and fire after that shows the game again.
 
 | Why | What it means |
 | --- | --- |
@@ -78,6 +78,25 @@ When the game is over and the words that say who won are up, press fire. The rep
 In a one-player game the marks are for your town, whoever won. With two players they are for the winner. The first line is in the winner's colour and the marks are in the colour of the town they are for.
 
 The numbers for HOMES come from 40 games between computer players: a quarter of towns ended in each band. They are first guesses.
+
+### The turn
+
+Every month the cartridge keeps which town has more people, and by how many. The second page of the card says when the game turned:
+
+| Line | What it says |
+| --- | --- |
+| EARLY ON, MIDWAY or LATE ON | Which third of the game the turn came in |
+| PLAYER 1 or PLAYER 2 | The town that took the lead |
+| WENT AHEAD | That was the last month the lead changed hands |
+| PULLED AWAY | The lead never changed hands. This was the month that town had gained most in five months |
+
+The lines are in the colour of the town they name.
+
+### The game again
+
+Every fifth month the cartridge also keeps the whole board. Fire on the second page shows the board as it was near the turn: up to five boards, five months apart, and each press of fire shows the next. The bar at the top shows how much time was left then, and the bar under the board shows who was ahead. The money bars are empty, because the money was not kept.
+
+After the last of them the board comes back as the game ended, with the words that say who won. Fire there shows the card again.
 
 ## The sounds
 

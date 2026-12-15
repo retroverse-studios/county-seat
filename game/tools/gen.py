@@ -249,7 +249,50 @@ def title_lines(words=("COUNTY", "SEAT")):
 CARD_REASONS = ("A DRAW", "WON BY HALL", "WON BY ROADS", "WON BY LAND", "WON BY HOMES")
 CARD_SUBJECTS = ("HOMES", "TRADE", "FIGHT", "ROADS")
 CARD_MARKS = ("STRONG", "GOOD", "FAIR", "WEAK")
-CARD_LINES = CARD_REASONS + tuple(s + m.rjust(12 - len(s)) for s in CARD_SUBJECTS for m in CARD_MARKS)
+CARD_TURN = ("THE TURN", "EARLY ON", "MIDWAY", "LATE ON", "PLAYER 1", "PLAYER 2", "WENT AHEAD", "PULLED AWAY",
+             "PRESS FIRE")
+CARD_LINES = CARD_REASONS + tuple(s + m.rjust(12 - len(s)) for s in CARD_SUBJECTS for m in CARD_MARKS) + CARD_TURN
+LINE_TURN = len(CARD_LINES) - len(CARD_TURN)
+# The turning point. The cartridge keeps who is ahead, and by how many people, for every month, in a
+# byte, so a lead of more than 63 is kept as 63. Every fifth month it keeps the board as well.
+RAM_S, SNAP_BANK = 4, 5         # RAM banks: what is kept through a game, and the boards, three to a bank
+S_HIST = 20
+SNAP_LAST = 31                  # the board as the game ended
+LEAD_MOST = 63
+
+
+def leads(g):
+    """Who was ahead after each month, first town over second, as the cartridge keeps it."""
+    a, b = sides(g)
+    return [max(-LEAD_MOST, min(LEAD_MOST, (h[0] - h[1]) * (1 if a == G.WEST else -1))) for h in g.history]
+
+
+def turn(g):
+    """The turning point: (month, the second page's five lines, who led last, boards shown again).
+    The month is the last the lead in people changed hands or, if it never did, the month the town
+    that led had gained most in five. game.turning_point() in the model is close to this; here a
+    level month between two leads does not hide a change, and only the leader's gains count."""
+    lead = leads(g)
+    was, flip, up, down = 0, 0, (0, 0), (0, 0)
+    for m in range(1, len(lead)):
+        if lead[m]:
+            if was and (was < 0) != (lead[m] < 0):
+                flip = m
+            was = lead[m]
+        if m >= 5:
+            move = lead[m] - lead[m - 5]
+            if move > up[0]:
+                up = (move, m)
+            if -move > down[0]:
+                down = (-move, m)
+    who = 1 if was < 0 else 0
+    month = flip or (down if who else up)[1] or 1
+    months = g.rules["months"]
+    when = 0 if month <= months // 3 else 1 if month <= 2 * months // 3 else 2
+    lines = [LINE_TURN, LINE_TURN + 1 + when, LINE_TURN + 4 + who, LINE_TURN + (6 if flip else 7), LINE_TURN + 8]
+    last = g.month // 5
+    s = max(1, min(last, (month + 2) // 5))
+    return month, lines, who, list(range(max(1, s - 2), min(last, s + 2) + 1)) if last else []
 CARD_HOMES = (68, 50, 33)       # people for STRONG, GOOD and FAIR: the quarters of 40 games between computer players
 CARD_FIGHT = 6                  # lots taken, more than lost, for STRONG; as many for GOOD; 5 fewer for FAIR
 
@@ -410,6 +453,13 @@ def write(gen):
         f.write("FOG_TILE = %d\n" % FOG_TILE)
         f.write("CARD_REASONS = %d\nCARD_FIGHT = %d\nCARD_H0 = %d\nCARD_H1 = %d\nCARD_H2 = %d\n"
                 % ((len(CARD_REASONS), CARD_FIGHT) + CARD_HOMES))
+        f.write("LINE_TURN = %d\nRAM_S = %d\nSNAP_BANK = %d\nS_HIST = %d\nSNAP_LAST = %d\nLEAD_MOST = %d\n"
+                % (LINE_TURN, RAM_S, SNAP_BANK, S_HIST, SNAP_LAST, LEAD_MOST))
+        f.write("CARD_T1 = %d\nCARD_T2 = %d\n" % (r["months"] // 3, 2 * r["months"] // 3))
+    with open(os.path.join(gen, "after.inc"), "w") as f:
+        f.write("; Made by tools/gen.py. Five times a number, and the time bar at each kept board.\n")
+        rows(f, "CTimes5", [5 * k for k in range(32)])
+        rows(f, "SnapBlocks", [time_blocks(min(5 * k, r["months"]), r["months"]) for k in range(32)])
     with open(os.path.join(gen, "named.inc"), "w") as f:
         f.write("; Made by tools/gen.py: the lands with names.\n")
         f.write("NamedLand .byte %s\n" % ", ".join(str(n) for _, n in NAMED))

@@ -35,7 +35,9 @@ The ten lands were picked for what sets each apart: OLD COUNTY (the first land),
 
 **The report card.** After a game, fire shows why it was won (the hall, the crossroads, the land, or houses) and four marks for a town: HOMES, TRADE, FIGHT and ROADS, each STRONG, GOOD, FAIR or WEAK. Fire again shows the board. [The manual](../MANUAL.md) has what each counts.
 
-![The report card](shots/card.png)
+**The turn, and the game again.** Fire on the card shows a second page: when the lead in people last changed hands and who took it or, if it never did, when the leading town pulled away most. Fire again shows up to five of the boards the cartridge kept during the game, five months apart, round that month. Then the board as it ended.
+
+![The report card](shots/card.png) ![The turn](shots/turn.png) ![A board shown again](shots/again.png)
 
 **Sound.** The title has a tune. In a game: a tap when you mark a lot, a low note when you cannot, a rising note when you take a lot and a falling one when you lose one (with two players, one sound for either), a rumble when a hall falls, and a few notes at the end, which go down if the computer won. The clock ticks as each month starts. In the last 30 seconds it ticks twice a month and the time bar flashes red; in the last 10 it ticks four times. The computer's own marks make no sound.
 
@@ -70,6 +72,7 @@ The second picture is from a build that ends after four months, made to look at 
 | The title | Its own display routine: the name in playfield blocks with a colour to each TV line, and the options in small letters made of the two sprites, each shown three times, as Stake & Claim's title does it |
 | The lands | 255 of them ready drawn in ROM, 24 bytes each. Land n is the Python version's land n. The Python version draws about 27 lands for each one it keeps, which a 2600 has no time for |
 | The game's memory | 1K of the cartridge's RAM: a byte for each lot, three times over |
+| What is kept for after the game | 12K more of the cartridge's RAM: the lead in people each month, and the board every fifth month, three boards to a 1K bank |
 | A month's sums | `src/month.inc`, done a piece at a time over 7 to 33 frames. A lot marked while they run is marked when they end |
 
 ## What was checked, and what was not
@@ -81,14 +84,16 @@ The second picture is from a build that ends after four months, made to look at 
 - Three whole games, a computer player from the Python version on each stick: after every month, every lot, both towns' money, halls and people were the same, and the same town won. Two ran the 150 months to the clock and one ended in month 58 when a hall fell. 946 months and 1,274 marked lots in all, with the games against the rival.
 - 665 moves in four part-played games covered each kind of mark and each kind of refusal.
 - The picture's bytes and the bars' bytes were compared with the Python version at the start, every ten months, and at the end, with the words that say who won.
-- All 122,811 frames were 262 lines, and no work ran past its time.
+- All 137,938 frames were 262 lines, and no work ran past its time.
 
 Not checked: a drawn game. The picture was compared as bytes in memory; two frames from a second emulator were looked at. The second emulator reports one frame of 260 lines at frame 51 of every ROM built on the kit, whatever the ROM is doing; the first reports none.
 
 The title and options are checked by what the cartridge holds (the line chosen, the words each line is to show, the land a game starts on) over 520 pushes of the stick, SELECT and fire, on both pages. Fog's picture is compared with the Python version's, byte for byte. Its picture is not compared by a program; one frame from a second emulator was looked at.
 
-The report card is checked after each of the six whole games: its five lines and the lots each town took are the Python version's.
+The report card is checked after each of the six whole games: its five lines and the lots each town took are the Python version's. So are the lead kept for each month, the boards kept every fifth month, the second page's lines and the boards chosen to show again. Each board shown again is compared with the Python version's picture of that month, and the last with the game as it ended.
 
-Still to build: the turning point of a game, shown again with a line of commentary; a choice of game length; and closer levels for the rival.
+The cartridge now reaches the sixteenth of the 3E board's 1K RAM banks. Whether the UnoCart gives that much is to be found out on the cartridge itself.
+
+Still to build: a choice of game length, and closer levels for the rival.
 
 The sounds are checked as numbers sent to the sound chip: each note of the title's tune, each sound's length and tone, the tick, and silence with SOUND OFF. A program cannot say how they sound.

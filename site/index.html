@@ -103,7 +103,7 @@ kbd { background:#120f09; border:1px solid var(--line); padding:0 .35rem; font:7
 .switches .btn { padding:.5rem .75rem; font-size:.92rem; }
 h3 { font:400 1.2rem/1.2 var(--disp); color:var(--gold); margin:1.2rem 0 .4rem; }
 h3:first-child { margin-top:0; }
-.shots { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-top:1.4rem; }
+.shots { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1.4rem; }
 .shots figure { margin:0; }
 .shots img { width:100%; image-rendering:pixelated; border:3px solid var(--line); }
 .shots figcaption { font-size:.9rem; color:var(--soft); margin-top:.4rem; }
@@ -181,6 +181,8 @@ footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2
     <figure><img src="assets/settings.png" alt="The settings page: FOG ON, SOUND ON, STRIPED and BACK" loading="lazy"><figcaption>The settings: fog, sound, and a striped or filled picture.</figcaption></figure>
     <figure><img src="assets/game.png" alt="The board in a game: yellow buildings on the left, blue on the right, a white time bar above and bars and four building pictures below" loading="lazy"><figcaption>A game under way, yellow against blue.</figcaption></figure>
     <figure><img src="assets/card.png" alt="The report card: REPORT CARD in big letters, then WON BY HALL, HOMES WEAK, TRADE WEAK, FIGHT FAIR and ROADS WEAK" loading="lazy"><figcaption>The report card after a game: why it was won, and four marks.</figcaption></figure>
+    <figure><img src="assets/turn.png" alt="The second page of the report card: THE TURN, EARLY ON, PLAYER 2, PULLED AWAY, PRESS FIRE" loading="lazy"><figcaption>Its second page: when the game turned.</figcaption></figure>
+    <figure><img src="assets/again.png" alt="An early board from a finished game: a few yellow and blue buildings, a nearly full time bar, and a blue bar under the board showing blue ahead" loading="lazy"><figcaption>Then the board as it was near that month.</figcaption></figure>
   </div>
 </section>
 
@@ -281,7 +283,8 @@ python3 play.py --watch spread bank  two computer players</pre>
     <li><b>The cartridge.</b> Built in stages, each held to the Python rules move by move. Michael played the first two-player build and asked for changes: the tools' pointer, the words at the end, a bigger title, names for the lands, and the settings.</li>
     <li><b>Sound.</b> A tune on the title, sounds for the border, a clock that ticks faster as time runs out, and a red time bar in the last 30 seconds.</li>
     <li><b>A report card.</b> Michael asked whether the end could say why a game was won. It now does, with four marks from STRONG to WEAK.</li>
-    <li><b>Still to come.</b> The turning point of a game shown again, a choice of game length, closer levels for the rival, and more play.</li>
+    <li><b>The turn, and the game again.</b> The cartridge keeps who is ahead each month and the whole board every fifth month. After the card it says when the game turned, then shows up to five of those boards.</li>
+    <li><b>Still to come.</b> A choice of game length, closer levels for the rival, and more play.</li>
   </ol>
   <p><a href="https://github.com/retroverse-studios/county-seat/blob/main/MAKING-OF.md">MAKING-OF.md</a> tells it in order, with what was turned down and why, and says what that account was written from. It is added to as the game changes.</p>
   <p>The game learns from the strategy games that came before it, among them <em>Utopia</em> by Don Daglow, <em>Cytron Masters</em> by Dan Bunten and <em>The Ancient Art of War</em> by Dave and Barry Murry. No code, names, maps, rules tables or artwork come from them. <a href="https://github.com/retroverse-studios/county-seat/blob/main/PRIOR-ART.md">The prior-art list</a> has the details.</p>

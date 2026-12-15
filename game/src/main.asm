@@ -18,6 +18,7 @@ SL_RIVAL        = 6             ; the computer rival's choosing
 SL_TITLE        = 7             ; the title and the options: their picture
 SL_OPTS         = 8             ;   and their choices, the sound, and the report card's sums
 SL_CARD         = 9             ; the report card's picture
+SL_AFTER        = 10            ;   and its sums, and the game shown again
 
 KIT_NO_MULTIPLY     = 1         ; parts of the kit this cartridge does not use
 KIT_NO_CELLS        = 1
@@ -142,7 +143,6 @@ ZPEND   = PLAYZP_END
         rorg $F000
         include "opts.inc"
         include "sound.inc"
-        include "card.inc"
         include "named.inc"
         ECHO "slice 8, the options:", [$F800 - *]d, "bytes free"
 
@@ -158,8 +158,13 @@ CardKernel
         ERR
       ENDIF
 
-        org [SL_CARD + 1] * $800
+        org SL_AFTER * $800
         rorg $F000
-        ds (SLICES - SL_CARD - 2) * $800, $FF
+        include "card.inc"
+        ECHO "slice 10, after the game:", [$F800 - *]d, "bytes free"
+
+        org [SL_AFTER + 1] * $800
+        rorg $F000
+        ds (SLICES - SL_AFTER - 2) * $800, $FF
 
         include "kit_fixed.inc"

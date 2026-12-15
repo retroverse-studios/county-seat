@@ -111,11 +111,7 @@ SoundFrame
         ldy #0
 .on     stx AUDV0
         sty AUDV1
-        lda GS                  ; and when the game is over: the report card (card.inc)
-        cmp #3
-        bcc .play
-        jmp Over
-.play   rts
+        rts
 
 ;        lost tap  no  gain loss clash hall won
 FxC     .byte 4,  8,  6,  4,  12,  8,   8,  4
@@ -126,6 +122,165 @@ FxRate  .byte 7,  0,  0,  0,  0,   0,   1,  7
 ;             -  C6 C6 C6 C6 C6 C6 G5 G5 E5 E5 C5 C5      (read from the end: the count runs down)
 FanUp   .byte 14, 14, 14, 14, 14, 14, 14, 19, 19, 23, 23, 29, 29
 FanDown .byte 29, 29, 29, 29, 29, 29, 29, 26, 26, 23, 23, 19, 19
+
+; Recorder: every frame of a game, and after it. When a month's sums are
+; done it keeps who is ahead and by how many people (63 at most), the last
+; month the lead changed hands, and the month the gap had moved most in
+; five, each way. Every fifth month it then copies the board to a RAM
+; bank, a few lots a frame. card.inc shows them after the game;
+; tools/gen.py's leads() and turn() are the same sums in Python.
+S_TAKEN = 0                     ; in RAM bank RAM_S: lots each town took,
+S_DONE  = 2                     ;   the last month kept,
+S_SNAP  = 3                     ;   the next lot of the board being copied (80: none),
+S_SNAPN = 4                     ;   which board that is,
+S_FLIP  = 5                     ;   the month the lead last changed hands (0: never),
+S_LAST  = 6                     ;   the last lead that was not level,
+S_UP    = 7                     ;   the most the first town gained in five months, and when,
+S_DOWN  = 9                     ;   and the second town;
+S_KEPT  = 11                    ;   each town's people as the month's sums ended;
+S_SAVE  = 13                    ;   PEOPLE, MONEY and TBAR while the game is shown again,
+S_CUR   = 18                    ;   and the first town's cursor while the card is
+        SUBROUTINE
+SRd     ldy #RAM_S
+        jmp RdB
+SWr     ldy #RAM_S
+        jmp WrB
+Recorder
+        lda MS
+        bne .out
+        ldx #S_SNAP
+        jsr SRd
+        cmp #NLOTS
+        bcc .snap
+        ldx #S_DONE
+        jsr SRd
+        cmp MONTH
+        bne .month
+.out    rts
+.snap   sta TMP                 ; the next lot
+        ldx #S_SNAPN
+        jsr SRd
+        ldy #SNAP_BANK          ; three boards to a bank
+.third  cmp #3
+        bcc .where
+        sbc #3
+        iny
+        bne .third
+.where  tax
+        lda Eighty,x
+        sta SV
+        sty TMPX
+.copy   TIME_LEFT 4
+        bcc .kept
+        ldx TMP
+        jsr Rd0
+        pha
+        lda TMP
+        clc
+        adc SV
+        tax
+        pla
+        ldy TMPX
+        jsr WrB
+        inc TMP
+        lda TMP
+        cmp #NLOTS
+        bcc .copy
+.kept   ldx #S_SNAP
+        lda TMP
+        jmp SWr
+.month  ldx #S_KEPT+1            ; the lead, the first town's people over the second's
+        jsr SRd
+        sta TMPX
+        dex
+        jsr SRd
+        sta TMP
+        sec
+        sbc TMPX
+        bcs .pos
+        lda TMPX
+        sec
+        sbc TMP
+        cmp #LEAD_MOST+1
+        bcc .neg
+        lda #LEAD_MOST
+.neg    eor #$FF
+        clc
+        adc #1
+        jmp .lead
+.pos    cmp #LEAD_MOST+1
+        bcc .lead
+        lda #LEAD_MOST
+.lead   sta TMP
+        lda MONTH
+        clc
+        adc #S_HIST
+        tax
+        lda TMP
+        jsr SWr
+        lda TMP
+        beq .level
+        ldx #S_LAST
+        jsr SRd
+        cmp #0
+        beq .first
+        eor TMP
+        bpl .first
+        ldx #S_FLIP             ; the lead changed hands
+        lda MONTH
+        jsr SWr
+.first  ldx #S_LAST
+        lda TMP
+        jsr SWr
+.level  lda MONTH
+        cmp #5
+        bcc .done
+        clc
+        adc #S_HIST-5
+        tax
+        jsr SRd                 ; five months before
+        sta TMPX
+        lda TMP
+        sec
+        sbc TMPX
+        beq .done
+        ldx #S_UP               ; (leads are -63 to 63, so the difference's sign is its top bit)
+        cmp #0
+        bpl .most
+        eor #$FF
+        clc
+        adc #1
+        ldx #S_DOWN
+.most   sta TMPX
+        jsr SRd
+        cmp TMPX
+        bcs .done
+        lda TMPX
+        jsr SWr
+        inx
+        lda MONTH
+        jsr SWr
+.done   ldx #S_DONE
+        lda MONTH
+        jsr SWr
+        lda MONTH               ; every fifth month, the board
+        ldy #0
+.five   cmp #5
+        bcc .rem
+        sbc #5
+        iny
+        bne .five
+.rem    tax
+        bne .no
+        tya
+        beq .no                 ; (not the bare land the game starts with)
+        ldx #S_SNAPN
+        jsr SWr
+        lda #0
+        ldx #S_SNAP
+        jmp SWr
+.no     rts
+Eighty  .byte 0, 80, 160
 
         SUBROUTINE
 Music   inc MPHASE

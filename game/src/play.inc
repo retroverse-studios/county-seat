@@ -20,10 +20,11 @@
 ; writes one lot's share of them.
 
 LOAD_TICKS      = 34            ; reading 4 bytes of the land
-START_TICKS     = 20
+START_TICKS     = 34
 DRAW_TICKS      = 46            ; drawing one lot
 HUD_TICKS       = 25            ; one band of the bars. The widest, who is ahead, has taken 20
 SCAN_TICKS      = 20            ; looking for a lot to draw again
+REC_TICKS       = 16            ; keeping a month's lead
 MONTH_TICKS     = 8             ; the least a piece of the month's sums is given
 START_MONEY     = 12
 WATER           = 2
@@ -121,6 +122,10 @@ PlayWork
         bcc .units
         FAR SL_OPTS, SoundFrame
         lda GS
+        cmp #3
+        bcc .on
+        FAR SL_AFTER, Over      ; the game is over: the report card, and the game shown again
+.on     lda GS
         cmp #2
         bne .units
         jsr PlayInputs
@@ -140,7 +145,10 @@ PlayWork
         bcc .wait
         jsr GameStart
 .wait   rts
-.draw   lda MS
+.draw   TIME_LEFT REC_TICKS     ; what the report card will want is kept first (sound.inc)
+        bcc .wait
+        FAR SL_OPTS, Recorder
+        lda MS
         cmp #MS_MONEY           ; these two passes of the sums keep counts in pbuf,
         beq .month              ; so nothing is drawn until they are done
         cmp #MS_PAY
@@ -163,7 +171,15 @@ PlayWork
         bcc .out                ; out of time
         lda MS
         bne .draw               ; a pass done: on to the next
-        jsr Waiting             ; the month is over: the marks that waited for it
+        ldx #S_KEPT             ; the month is over: each town's people, before anything else is built,
+        lda PEOPLE
+        ldy #RAM_S
+        jsr WrB
+        inx
+        lda PEOPLE+1
+        ldy #RAM_S
+        jsr WrB
+        jsr Waiting             ; and the marks that waited for it
         jsr Idle
         jmp .draw
 .out    rts
@@ -314,10 +330,16 @@ GameStart
         sta MI
         sta TICK
         sta FR                  ; nothing shown yet
-        ldx #0                  ; nor a lot taken, for the report card
-        jsr Wr1
-        inx
-        jsr Wr1
+        ldx #S_HIST             ; nor a lot taken, nor a month kept, for the report card
+.keep   ldy #RAM_S
+        jsr WrB
+        dex
+        bpl .keep
+        ldx #S_SNAP             ; and no board is being kept
+        lda #NLOTS
+        ldy #RAM_S
+        jsr WrB
+        lda #0
         lda SETS                ; (the settings are kept)
         and #$E0
         sta SHORT

@@ -12,25 +12,49 @@
 ;   ROADS  crossroads built on
 ;
 ; The card is the player's in a one-player game, and the winner's with two.
-; What it counts is kept in variables the game has finished with:
+;
+; Fire on the card shows a second page, the turn: when the lead in people
+; last changed hands and who took it or, if it never did, when the town
+; that led pulled away most in five months. Fire again shows the game
+; again: up to five of the boards kept every fifth month (sound.inc's
+; Recorder), round the turn, one for each press of fire, with the time bar
+; and the lead as they were. Then the last board, and the words.
+;
+; What all this counts is kept in variables the game has finished with:
 CH      = RPT                   ; each town's built houses
 CS      = PB                    ;   its built shops, not cut off
 CR      = ML                    ;   and its crossroads (ML, MK)
 CSCAN   = COST                  ; 0, or the lot the count has reached, and one
 CWHO    = PEND+1                ; whose card it is
 CGS     = TICK                  ; while the card shows: how the game ended (GS)
-S_TAKEN = 0                     ; in the game's third 256 bytes: lots each town took
+CFROM   = RPT                   ; once the card is worked out: the first board to show again, 0 none,
+CTO     = RPT+1                 ;   and the last
+CPAGE   = PB                    ;   1: the card's second page
+CALL    = PB+1                  ;   1: every lot of the board is to be drawn
+SHOW    = PJ1                   ; the board being shown again, 0 none
         SUBROUTINE
+ARd     ldy #RAM_S
+        jmp RdB
+AWr     ldy #RAM_S
+        jmp WrB
 Over    lda GS
         cmp #7
         bne .board
         jmp CardInput
-.board  lda CSCAN
+.board  lda SHOW
+        beq .plain
+        jmp ShowStep
+.plain  lda CSCAN
         bne .scan
         lda btnNew
         bpl .out
         lda QN                  ; (the board is still being drawn: its list is where the lines go)
         bne .out
+        ldx #S_SNAP             ; (or being kept)
+        jsr ARd
+        cmp #NLOTS
+        bcc .out
+        lda #0
         sta CH
         sta CH+1
         sta CS
@@ -46,6 +70,13 @@ Over    lda GS
         dex
         jsr Rd0
         sta SV
+        txa                     ; the board as it ended is kept too, to come back to
+        clc
+        adc #80*[SNAP_LAST - SNAP_LAST/3*3]
+        tax
+        lda SV
+        ldy #SNAP_BANK+SNAP_LAST/3
+        jsr WrB
         and #$03
         beq .next               ; nothing built
         lda SV
@@ -84,10 +115,10 @@ Over    lda GS
         bcc .scan
 ; The lines.
         ldx #S_TAKEN
-        jsr Rd1
+        jsr ARd
         sta pbuf
         inx
-        jsr Rd1
+        jsr ARd
         sta pbuf+1
         lda GS
         sta CGS
@@ -136,7 +167,7 @@ Over    lda GS
 .hall   ldy #1
         bne .why
 .roads  ldy #2
-.why    lda Times5,y
+.why    lda CTimes5,y
         sta MTEXT
         ldx CWHO                ; HOMES
         ldy #CARD_REASONS
@@ -150,7 +181,7 @@ Over    lda GS
         cmp #CARD_H2
         bcs .homes
         iny
-.homes  lda Times5,y
+.homes  lda CTimes5,y
         sta MTEXT+1
         lda CH,x                ; TRADE: a shop for every three houses,
         ldy #0
@@ -176,7 +207,7 @@ Over    lda GS
 .trade  clc
         adc #CARD_REASONS+4
         tay
-        lda Times5,y
+        lda CTimes5,y
         sta MTEXT+2
         txa                     ; FIGHT
         eor #1
@@ -203,7 +234,7 @@ Over    lda GS
 .fight  clc
         adc #CARD_REASONS+8
         tay
-        lda Times5,y
+        lda CTimes5,y
         sta MTEXT+3
         lda #3                  ; ROADS
         sec
@@ -211,12 +242,16 @@ Over    lda GS
         clc
         adc #CARD_REASONS+12
         tay
-        lda Times5,y
+        lda CTimes5,y
         sta MTEXT+4
+        ldx #S_CUR              ; (the line lit is kept where the first town's cursor is)
+        lda CUR
+        jsr AWr
         lda #4                  ; the first line is the one lit
         sta MROW
         lda #0
         sta CSCAN
+        sta CPAGE
         lda #7
         sta GS
         rts
@@ -239,10 +274,13 @@ CardInput
         sty MCOL+1
         lda #$80|SL_CARD
         sta hudstop
-        lda CGS                 ; the first line in the winner's colour,
+        lda CGS                 ; the first line in the winner's colour, or white on the second page,
         sec
         sbc #3
-        clc
+        ldx CPAGE
+        beq .won
+        lda #2
+.won    clc
         adc TMP
         tax
         lda CardHue,x
@@ -255,7 +293,232 @@ CardInput
         sta MDIM
         lda btnNew
         bpl .stay
-        lda CGS                 ; fire: the board again
+        lda CPAGE               ; fire: the second page,
+        bne .again
+        jmp TurnLines
+.again  lda CGS                 ; or the board again
         sta GS
+        ldx #S_CUR
+        jsr ARd
+        sta CUR
+        lda CFROM
+        beq .stay               ; as it ended, if no other was kept
+        lda #4                  ; or as it was: the bars are put by
+        sta TMP
+.keep   ldx TMP
+        ldy SaveAt,x
+        lda $00,y
+        pha
+        txa
+        clc
+        adc #S_SAVE
+        tax
+        pla
+        jsr AWr
+        dec TMP
+        bpl .keep
+        lda #BANNER_STEPS       ; no words over it
+        sta MI
+        lda #1
+        sta CALL
+        lda CFROM
+        jmp ShowLoad
 .stay   rts
 CardHue .byte COL_WEST, COL_EAST, $0E, BW_WEST, BW_EAST, $0E
+SaveAt  .byte PEOPLE, PEOPLE+1, MONEY, MONEY+1, TBAR
+Eighty2 .byte 0, 80, 160
+
+; TurnLines: the second page's five lines, and which boards to show.
+        SUBROUTINE
+TurnLines
+        ldx #S_LAST             ; who led last: the second town if this is under 0
+        jsr ARd
+        asl
+        lda #0
+        rol
+        sta CWHO
+        ldx #S_FLIP
+        jsr ARd
+        ldy #LINE_TURN+6        ; WENT AHEAD
+        cmp #0
+        bne .when
+        lda CWHO                ; the lead never changed hands: when that town gained most
+        asl
+        clc
+        adc #S_UP+1
+        tax
+        jsr ARd
+        ldy #LINE_TURN+7        ; PULLED AWAY
+        cmp #0
+        bne .when
+        lda #1
+.when   sta TMP                 ; the month
+        lda CTimes5,y
+        sta MTEXT+3
+        ldy #LINE_TURN+1
+        lda TMP
+        cmp #CARD_T1+1
+        bcc .third
+        iny
+        cmp #CARD_T2+1
+        bcc .third
+        iny
+.third  lda CTimes5,y
+        sta MTEXT+1
+        lda #LINE_TURN*5
+        sta MTEXT
+        lda #[LINE_TURN+8]*5
+        sta MTEXT+4
+        lda CWHO
+        clc
+        adc #LINE_TURN+4
+        tay
+        lda CTimes5,y
+        sta MTEXT+2
+        lda #1
+        sta CPAGE
+        lda #0                  ; the boards: two each side of the one nearest the month
+        sta CFROM
+        lda MONTH
+        jsr Div5
+        sta CTO                 ; the last one kept
+        beq .none
+        lda TMP
+        clc
+        adc #2
+        jsr Div5
+        bne .one
+        lda #1
+.one    cmp CTO
+        bcc .near
+        lda CTO
+.near   sta TMP
+        sec
+        sbc #2
+        beq .low
+        bcs .from
+.low    lda #1
+.from   sta CFROM
+        lda TMP
+        clc
+        adc #2
+        cmp CTO
+        bcs .none
+        sta CTO
+.none   rts
+Div5    ldy #0
+.five   cmp #5
+        bcc .rem
+        sbc #5
+        iny
+        bne .five
+.rem    tya
+        rts
+
+; ShowStep: every frame a kept board is on the screen. Fire: the next.
+; ShowLoad: board A, from its RAM bank to the game's, a few lots a frame;
+; a lot that is not as it was is marked to be drawn.
+        SUBROUTINE
+ShowStep
+        lda CSCAN
+        bne .load
+        lda btnNew
+        bpl .out
+        lda SHOW
+        cmp CTO
+        bcs .last
+        adc #1                  ; (carry is clear)
+        bne ShowLoad
+.last   lda #SNAP_LAST
+ShowLoad
+        sta SHOW
+        lda #1
+        sta CSCAN
+        lda #SND_TAP
+        sta SND
+.out    rts
+.load   lda SHOW
+        ldy #SNAP_BANK          ; three boards to a bank
+.third  cmp #3
+        bcc .where
+        sbc #3
+        iny
+        bne .third
+.where  tax
+        lda Eighty2,x
+        sta SV
+        sty TMPX
+.lot    TIME_LEFT 8
+        bcc .out
+        lda CSCAN
+        clc
+        adc SV
+        tax
+        dex
+        ldy TMPX
+        jsr RdB
+        sta LD                  ; the lot as it was kept
+        ldx CSCAN
+        dex
+        jsr Rd0
+        cmp LD
+        bne .draw
+        lda CALL
+        beq .next
+.draw   lda LD
+        jsr Wr0
+        txa
+        clc
+        adc #G_EXT
+        tax
+        jsr Rd0
+        ora #$80
+        jsr Wr0
+.next   inc CSCAN
+        lda CSCAN
+        cmp #NLOTS+1
+        bcc .lot
+        lda #0                  ; all of it: the board is looked through again, and the bars drawn
+        sta CSCAN
+        sta CALL
+        sta DP
+        sta HUDN
+        ldx SHOW
+        cpx #SNAP_LAST
+        beq .end
+        sta MONEY               ; the bars as they were: the time, and who led. No money is shown
+        sta MONEY+1
+        sta PEOPLE
+        sta PEOPLE+1
+        lda SnapBlocks,x
+        sta TBAR
+        lda CTimes5,x
+        clc
+        adc #S_HIST
+        tax
+        jsr ARd
+        cmp #0
+        bmi .east
+        sta PEOPLE
+        rts
+.east   eor #$FF
+        clc
+        adc #1
+        sta PEOPLE+1
+        rts
+.end    sta SHOW                ; the board as it ended: the bars back, and the words
+        sta MI
+        lda #4
+        sta TMP
+.back   lda TMP
+        clc
+        adc #S_SAVE
+        tax
+        jsr ARd
+        ldx TMP
+        ldy SaveAt,x
+        sta $00,y
+        dec TMP
+        bpl .back
+        rts
+        include "after.inc"

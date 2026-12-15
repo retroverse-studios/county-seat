@@ -177,24 +177,15 @@ RegHi   .byte 0,0,0,0,1,1,1,1,2,2,2,2
 ; lose Y; Rd0 leaves the flags as Y's, not A's.
         SUBROUTINE
 Rd0     ldy #RAM_G
-        sty $3E
+RdB     sty $3E                 ; RdB, WrB: byte X of RAM bank Y. They keep X, and WrB keeps A
         lda G0,x
 GBack   ldy curslice
         sty $3F
         rts
 Wr0     ldy #RAM_G
-        sty $3E
+WrB     sty $3E
         sta G0W,x
-        bne GBack               ; always: Y is not 0
-Rd1     ldy #RAM_G              ; and the game's third 256 bytes: what the report card counts.
-                                ; (The second is the supply pass's queue, below)
-        sty $3E
-        lda G0+512,x
         jmp GBack
-Wr1     ldy #RAM_G
-        sty $3E
-        sta G0W+512,x
-        bne GBack
 
 ; RvIn, RvOut: what the computer rival's scoring keeps from one call to
 ; the next (rival.inc), from the game's RAM to the variables and back.

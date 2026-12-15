@@ -423,10 +423,12 @@ Border  TIME_LEFT 13            ; time to look round the lot
         ldx #0
         bcs .took               ; the east's lot: the west took it
         inx
-.took   jsr Rd1
+.took   ldy #RAM_S
+        jsr RdB
         clc
         adc #1
-        jsr Wr1
+        ldy #RAM_S
+        jsr WrB
         lda SV
         ora #$80
         ldx MI
@@ -634,7 +636,8 @@ End     TIME_LEFT 24            ; time for the marks that waited, too
         bmi .fan
         lda #SND_LOST
 .fan    sta SND
-        lda #0                  ; (the report card's count has not begun)
+        lda #0                  ; (the report card's count has not begun, nor the game shown again)
         sta COST
+        sta PJ1
 .out    sec
         rts

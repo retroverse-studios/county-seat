@@ -248,7 +248,18 @@ I asked whether the end could say why a game was won, with a report card. It can
 - A "rival went broke" reason was dropped: in 40 games between computer players no town was short of money for more than four months.
 - The bands for HOMES are the quarters of those 40 games, and are first guesses.
 
-Next is the turning point: the month the winner took the lead for good, shown again with a line of commentary.
+### The turn, and the game again
+
+I asked for the turning point of a game with commentary, and then a slideshow. The cartridge now keeps the lead in people every month and the whole board every fifth month, in RAM the 3E board has spare. After the card comes a page that says when the game turned and who took the lead, and then up to five kept boards round that month, one for each press of fire.
+
+- There are no numbers in the cartridge's small letters, and the player never sees a month number anyway. So the page says EARLY ON, MIDWAY or LATE ON, and the time bar on each old board shows when.
+- The Python version's rule for the turning point missed a change of lead when the towns were level for a month in between. The cartridge's rule, and the Python copy of it the tests use, look back to the last month that was not level.
+- When the lead never changes hands the page says PULLED AWAY, and gives the month the leader gained most in five. An earlier wording, NEVER BEHIND, read oddly beside a month.
+- Keeping the lead took too long at first and three frames ran a line over. It now waits its turn with the other work that is given what time a frame has left.
+- The lead was first read a moment too late, after the marks that had waited for the month's end were built. It is now kept at the moment the sums end.
+- Two variable bytes the build reported as free were the bottom of the stack. Using them gave leads of 63 from nowhere. What is kept went into the cartridge's RAM.
+- The report card as first published moved the first player's cursor: the line lit on the card is kept in the same byte. The new check that the game comes back as it ended caught it.
+- Money is not kept, so the money bars are empty on an old board.
 
 ### The things round the cartridge
 
