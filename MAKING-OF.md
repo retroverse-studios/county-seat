@@ -15,7 +15,7 @@ The plan for every game here has the same steps, and they go round more than onc
 5. I play it, on an emulator and then on a real console.
 6. Back to the Python version when playing shows something the numbers did not.
 
-County Seat is at step 3, with a first look test for step 4 made early: a ROM that only draws the board, to find out whether 96 lots can be read on this console.
+County Seat is at step 3, with two look tests for step 4 made early: ROMs that only draw the board, to find out what can be read on this console. The second one settled the screen, and sent the rules back for more trials.
 
 ## What this page was written from
 
@@ -130,11 +130,50 @@ Three fixes were tried. Two made shops stronger. The one that worked: only a tow
 
 A tournament table also seemed to show the western town losing more than its share. I asked if one side moved first. It did not. Each plan against itself on 600 lands gave 890 wins to the west and 871 to the east. The table had been counting a drawn game as a western loss.
 
+## The screen
+
+With the rules holding on paper, the next question was whether the land could be read on this console. A look test answers that: a ROM that only draws a board, with a cursor, and nothing of the game.
+
+**One colour first.** The first test used the lab kit's fine picture: 12 lots by 8, each a small drawing 8 dots square, the western town light with dark buildings and the eastern town dark with light ones. It was the quickest to build. I asked whether we had wanted coloured squares, the whole screen and a single letter in each box, and whether that was too hard.
+
+**Colour.** It was not too hard, but the console set the terms. Ten letters across fill the screen, not twelve, so the land became 10 lots by 8. The blocks the pictures are made of can have only one colour on a TV line, and two towns share a line, so the lines take turns: one draws the western town's lots in yellow, the next the eastern town's in blue. A coloured square behind each letter would have needed the letters to flicker, so the letters carry the colour themselves.
+
+I looked at both in an emulator, and compared them over a night. The one-colour pictures are less abstract, and people read pictures faster than letters. But in the colour test I could see whose land was whose without looking for it, and that is what a game about a moving border needs. With the television set to black and white the colour test still read; the one-colour test looked washed out. I chose colour.
+
+Then a run of small changes, each from looking at the screen:
+
+| What I saw or asked | What changed |
+| --- | --- |
+| The line under each letter looked like the bottom of a box | It was a bar for the lot's size. Taken out |
+| Could the dark lines between the stripes be filled? | A switch: every other frame the towns change lines, so a letter is lit on every line. It shimmers on some screens and is steady on mine |
+| The chunky shapes: pictures in place of letters? | A house, a shop, works and a hall as pictures 3 blocks by 5 that grow through three sizes. Letters stay on a switch |
+| The two lines of text under the board were the weak part. How little can a player know and still decide? | The text went. Bars took its place: time left, who is ahead, money |
+| With filled letters the bars turned white | A fault: the bars used the two colours that were changing over every frame. They now have their own |
+| The time bar should look different, and sit at the top | A thin white bar above the board that shrinks from both ends |
+| A bar for each town's people could not show a close game | One bar from the middle towards whoever is ahead |
+| Could the bumps on the money bar be letters, as on Last Spur's compass? | No: the console cannot repeat a letter closer than 16 dots and the bumps were 8 to 12 apart. The four buildings are drawn over the money bar, and the bar fills under each as the money reaches its price |
+| The mark for what the button builds looked like a second money bar | A single block, pointing |
+| What if I cannot pay for it? | Its picture is drawn broken, and the button will refuse with a low note |
+
+Two frames one line too long came out of this, both caught by the check that counts the lines of every frame. Nothing here has run on a console.
+
+The method is written up in [`colour-test/TECHNIQUE.md`](colour-test/TECHNIQUE.md), so that Stake & Claim can use it for its own board.
+
+## A smaller land, and the rules again
+
+All the tuning had been on a land 12 lots wide. I asked whether the new size changed the rules. It did. Bred again at 10 wide, the town ahead a third of the way in won about 75 games in 100, where it had been 62 to 66. A smaller land leaves less room to come back.
+
+One run said a stronger hall cured it. Two more runs of the same rule did not agree, and its average was a small gain. I took it anyway. That was the second time one good run had misled us, and it showed how far runs of the same rules differ: about 10 games in 100.
+
+I asked for a way to try a great many rule changes, a hundred games or so each, and wondered whether capping paying shops at three would suit the smaller land. The sweep tries about 40 changes with the same six players. It said three shops was no better than four, that the ring and the newcomers rule were both earning their place, and that removing the town's upkeep was the best change of all. Bred for, that last one was no better than before: players who had not been bred for the rule had not shown what happens when someone plays to it.
+
+So I asked how to mimic a player adapting, without the quarter of an hour a breeding run takes. The answer being tried is a league: the 53 players bred in earlier runs, under about 30 different sets of rules, all play under a new rule, and the three who do best are taken as the players who suit it.
+
 ## How the work is checked
 
 I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
 
-So far I have watched the computer players in the first rules, and that is what started the second. I have not yet played the rules as they now stand, and there is no cartridge to run on a console.
+So far I have watched the computer players in the first rules, and that is what started the second. I have looked at both look tests in an emulator, and the changes to the screen above came from that. I have not yet played the rules as they now stand, and there is no game cartridge to run on a console.
 
 <!-- TODO Michael: what you noticed when you first played the current rules at the keyboard. Could you follow the border? Did the last minute matter? -->
 
@@ -142,7 +181,8 @@ What programs check:
 
 - 33 checks of the rules, run with one command. They cover each rule on its own, that a game replays exactly, and that the computer players beat a careless one.
 - Tournaments between the three hand-written players on 100 lands.
-- 23 breeding runs, each about 5,000 games.
+- More than 30 breeding runs, each about 5,000 games, and a sweep of about 40 rule changes at 600 games each.
+- The colour look test: 29 checks in a cycle-exact model of the console's processor, every frame counted, and one frame from a second emulator compared with the Python model block for block.
 
 What the numbers cannot say is whether the game is fun, whether a person can follow a border where a lot changes hands every two seconds, or what a person will find that a player looking one step ahead does not.
 
@@ -150,7 +190,7 @@ Mistakes may remain. If you find one, please [open an issue](https://github.com/
 
 ## What is still open
 
-No game cartridge exists. The look is not chosen, though a first look test in one colour is in [`look-test/`](look-test/): three kinds of lot, three sizes, two owners, cut-off lots and crossroads must all be told apart. How the cartridge shows which shops are paying is not decided. Whether five minutes is the right length, and whether the easy, normal and hard rivals are right for a person, need playing. The open questions are listed in [`BRIEF.md`](BRIEF.md), and the rules and every number are in [`model/README.md`](model/README.md).
+No game cartridge exists. The look is chosen: the colour screen in [`colour-test/`](colour-test/). On the land 10 lots wide the early leader still wins about 7 games in 10 between equal players, more than I wanted. Sound, music, a warning in the last 30 seconds and fog against the computer are ideas, not built. How the cartridge shows which shops are paying is not decided. Whether five minutes is the right length, and whether the easy, normal and hard rivals are right for a person, need playing. The open questions are listed in [`BRIEF.md`](BRIEF.md), and the rules and every number are in [`model/README.md`](model/README.md).
 
 ## Log
 
