@@ -1,0 +1,184 @@
+"""Tables the cartridge is built from, and the model its tests compare with.
+
+    python3 tools/gen.py build/gen
+
+The pictures and where a lot's blocks go in the playfield are the colour
+look test's (../colour-test/tools/colour.py). The rules are ../model/game.py.
+
+Lands. The model draws a land from a number, and throws it away and draws
+again until the two towns have a fair share of it: 27 tries on average and
+as many as 143. A 2600 has no time for that, so the cartridge carries 255
+lands ready drawn: 24 bytes each, 85 to a slice of ROM. Land n here is the
+land of the model's Game(n).
+"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(ROOT, "colour-test", "tools"))
+import colour                   # noqa: E402  (puts ../model on the path, 10 lots wide)
+import game as G                # noqa: E402
+
+W, H, LOTS = G.W, G.H, G.LOTS
+assert (W, H) == (10, 8)
+assert (G.PLAIN, G.WOOD, G.WATER, G.PRIZE) == (0, 1, 2, 3)
+assert (G.HOUSE, G.SHOP, G.WORKS, G.HALL) == (0, 1, 2, 3)
+LANDS = 255
+CUT = 0x40
+CAP1, CAP2 = 0b1111, 0b0101     # the cursors' bars: player 1 whole, player 2 broken
+
+
+PER_SLICE = 85
+PRICES = [G.RULES["price"][k] for k in (G.HOUSE, G.SHOP, G.WORKS, G.HALL)]
+KINDS = {G.HOUSE: colour.HOUSE, G.SHOP: colour.SHOP, G.WORKS: colour.WORKS, G.HALL: colour.HALL}
+
+
+def sides_of(homes):
+    """(the cartridge's first town, its second), as the model's sides. The
+    model puts its two halls down by chance, so its WEST may start to the
+    right of its EAST. The cartridge's first town, yellow, with its bars on
+    the left, is always the one whose hall is further left. The rules treat
+    the two sides alike, so this only changes their names."""
+    if homes[G.WEST] % W <= homes[G.EAST] % W:
+        return G.WEST, G.EAST
+    return G.EAST, G.WEST
+
+
+def sides(g):
+    return sides_of(g.home)
+
+
+def land_bytes(n):
+    """Land n as the cartridge keeps it: 20 bytes of four lots, two bits a
+    lot, the first lot lowest; then the first town's hall's lot, the
+    second's, and two spare."""
+    land, homes = G.make_world(n, G.RULES)
+    out = [sum(land[4 * j + k] << (2 * k) for k in range(4)) for j in range(20)]
+    a, b = sides_of(homes)
+    return out + [homes[a], homes[b], 0, 0]
+
+
+def money_blocks(money):
+    """How many of the 16 blocks under the pictures a town's money fills."""
+    blocks, last = 0, 0
+    for price in PRICES:
+        blocks += max(0, min(4, 4 * (money - last) // (price - last)))
+        last = price
+    return blocks
+
+
+def mid(k):
+    """A bar of k blocks each way from the middle: the six playfield bytes."""
+    return colour.pf_bytes("." * (20 - k) + "#" * (2 * k) + "." * (20 - k))
+
+
+# ---- what the cartridge should hold, from a game of the model
+
+def lot_bytes(g):
+    """The cartridge's byte for each lot: size, kind, owner, cut off."""
+    out = []
+    first = sides(g)[0]
+    for i in range(LOTS):
+        if g.owner[i] == G.NOBODY:
+            out.append(CUT if g.cut[i] else 0)
+        else:
+            owner = 1 if g.owner[i] == first else 2
+            out.append((owner << 4) | (g.kind[i] << 2) | g.size[i] | (CUT if g.cut[i] else 0))
+    return out
+
+
+def ext_bytes(g):
+    """And the second: months safe from being taken, months rallied."""
+    return [g.cool[i] | (g.rallied[i] << 2) for i in range(LOTS)]
+
+
+def display_list(g, cursors=(), over=False):
+    """The 768 bytes the display routine reads. cursors: (lot, bar) to show.
+    over: the second copy, the two towns' pictures changed over."""
+    lots = lot_bytes(g)
+    dl = [0] * 768
+    for i in range(LOTS):
+        col, row = i % W, i // W
+        west, east = colour.lot_rows(lots[i], g.land[i])
+        for lot, bar in cursors:
+            if lot == i:
+                west[7] |= bar
+        if over:
+            west, east = ([east[k] if k < 5 else west[k] for k in range(8)],
+                          [west[k] if k < 5 else 0 for k in range(8)])
+        for s, rows in enumerate((west, east)):
+            for k, n in enumerate(rows):
+                dl[(s * 6 + colour.COL_REG[col]) * 64 + row * 8 + k] |= colour.place(n, col)
+    return dl
+
+
+def hud_of(money, tool, people, blocks_of_time):
+    """The bars: 14 bands of six playfield bytes. money, tool and people
+    are (west, east); the tools are the model's kinds."""
+    n = {"money": money, "tool": (KINDS[tool[0]], KINDS[tool[1]]), "people": people,
+         "time": blocks_of_time / 20}
+    return [colour.pf_bytes(blocks) for _, blocks in colour.hud_bands(n)]
+
+
+def hud(g, blocks_of_time=20):
+    a, b = sides(g)
+    return hud_of((g.money[a], g.money[b]), (g.tool[a], g.tool[b]),
+                  (g.people(a), g.people(b)), blocks_of_time)
+
+
+def dotbytes(values):
+    return ", ".join("$%02X" % v for v in values)
+
+
+def rows(f, label, values, per=16):
+    f.write("%s\n" % label)
+    for i in range(0, len(values), per):
+        f.write("        .byte %s\n" % dotbytes(values[i:i + per]))
+
+
+def write(gen):
+    os.makedirs(gen, exist_ok=True)
+    colour.PICTURES = True
+    with open(os.path.join(gen, "glyphs.inc"), "w") as f:
+        f.write("; Made by tools/gen.py. Six bytes a tile: five rows of picture, and one spare.\n")
+        f.write("; Bit 0 is the left block. Tiles 0-31: size, kind, cut off (16). 32-35: land.\n")
+        rows(f, "Picture", [v for t in range(36) for v in colour.glyph(t)], 6)
+        rows(f, "Rev4", colour.REV4)
+        f.write("ColReg  .byte %s\n" % ", ".join(str(v) for v in colour.COL_REG))
+        f.write("ColRev  .byte %s\n" % dotbytes([0x80 * v for v in colour.COL_REV]))
+        f.write("ColHigh .byte %s\n" % dotbytes([0x80 * v for v in colour.COL_HIGH]))
+        f.write("ColKeep .byte %s\n" % dotbytes([0x0F if v else 0xF0 for v in colour.COL_HIGH]))
+    with open(os.path.join(gen, "grid.inc"), "w") as f:
+        f.write("; Made by tools/gen.py: a lot's column and row.\n")
+        rows(f, "ColOf", [i % W for i in range(LOTS)], 10)
+        rows(f, "RowOf", [i // W for i in range(LOTS)], 10)
+    for s in range(3):
+        with open(os.path.join(gen, "lands%d.inc" % s), "w") as f:
+            f.write("; Made by tools/gen.py: lands %d to %d, 24 bytes each.\n" % (s * PER_SLICE + 1, (s + 1) * PER_SLICE))
+            for n in range(s * PER_SLICE + 1, (s + 1) * PER_SLICE + 1):
+                f.write("        .byte %s\n" % dotbytes(land_bytes(n)))
+    with open(os.path.join(gen, "prices.inc"), "w") as f:
+        f.write("; Made by tools/gen.py: what a house, a shop, works and a hall cost.\n")
+        f.write("PriceOf .byte %s\n" % ", ".join(str(p) for p in PRICES))
+    with open(os.path.join(gen, "bars.inc"), "w") as f:
+        f.write("; Made by tools/gen.py: the bars under and over the board.\n")
+        rows(f, "MoneyBlocks", [money_blocks(m) for m in range(31)])
+        for j, name in enumerate(("MidWA", "MidWB", "MidWC", "MidEA", "MidEB", "MidEC")):
+            rows(f, name, [mid(k)[j] for k in range(21)], 21)
+        f.write("PriceHud .byte %s\n" % ", ".join(str(p) for p in PRICES))
+        for kind in range(4):       # the pictures over the money bar are the full-size ones
+            assert colour.glyph(kind * 4 + 3)[:5] == [colour.nib(r) for r in colour.SHAPES[kind][2].split()]
+    with open(os.path.join(gen, "hud.inc"), "w") as f:
+        bands = colour.hud_bands()
+        f.write("; Made by tools/gen.py: the lines in each band of the bars.\n")
+        f.write("HUD_BANDS = %d\nHUD_TOP = %d\n" % (len(bands), colour.HUD_TOP))
+        f.write("HudLines .byte %s\n" % ", ".join(
+            str(n - (i == colour.HUD_TOP - 1)) for i, (n, _) in enumerate(bands)))
+        # what each band shows: 0 dark, 1 time, 2 who is ahead, 3 the pointer,
+        # 4 to 8 the rows of the pictures, 9 money
+        f.write("HudKind .byte 1, 0, 0, 2, 0, 3, 4, 5, 6, 7, 8, 0, 9, 0\n")
+
+
+if __name__ == "__main__":
+    write(sys.argv[1])
