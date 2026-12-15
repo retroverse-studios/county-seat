@@ -35,7 +35,7 @@ The ten lands were picked for what sets each apart: OLD COUNTY (the first land),
 
 **The report card.** After a game, fire shows why it was won (the hall, the crossroads, the land, or houses) and four marks for a town: HOMES, TRADE, FIGHT and ROADS, each STRONG, GOOD, FAIR or WEAK. Fire again shows the board. [The manual](../MANUAL.md) has what each counts.
 
-**The turn, and the game again.** Fire on the card shows a second page: when the lead in people last changed hands and who took it or, if it never did, when the leading town pulled away most. Fire again shows up to five of the boards the cartridge kept during the game, five months apart, round that month. Then the board as it ended.
+**Turning Point Replay.** Fire on the card shows a second page: when the lead in people last changed hands and who took it or, if it never did, when the leading town pulled away most. Fire again shows up to five of the boards the cartridge kept during the game, five months apart, round that month. Then the board as it ended.
 
 ![The report card](shots/card.png) ![The turn](shots/turn.png) ![A board shown again](shots/again.png)
 
@@ -84,7 +84,7 @@ The second picture is from a build that ends after four months, made to look at 
 - Three whole games, a computer player from the Python version on each stick: after every month, every lot, both towns' money, halls and people were the same, and the same town won. Two ran the 150 months to the clock and one ended in month 58 when a hall fell. 946 months and 1,274 marked lots in all, with the games against the rival.
 - 665 moves in four part-played games covered each kind of mark and each kind of refusal.
 - The picture's bytes and the bars' bytes were compared with the Python version at the start, every ten months, and at the end, with the words that say who won.
-- All 137,938 frames were 262 lines, and no work ran past its time.
+- All 137,940 frames were 262 lines, and no work ran past its time.
 
 Not checked: a drawn game. The picture was compared as bytes in memory; two frames from a second emulator were looked at. The second emulator reports one frame of 260 lines at frame 51 of every ROM built on the kit, whatever the ROM is doing; the first reports none.
 
@@ -92,7 +92,7 @@ The title and options are checked by what the cartridge holds (the line chosen, 
 
 The report card is checked after each of the six whole games: its five lines and the lots each town took are the Python version's. So are the lead kept for each month, the boards kept every fifth month, the second page's lines and the boards chosen to show again. Each board shown again is compared with the Python version's picture of that month, and the last with the game as it ended.
 
-The cartridge now reaches the sixteenth of the 3E board's 1K RAM banks. Whether the UnoCart gives that much is to be found out on the cartridge itself.
+The boards go in the 3E board's 1K RAM banks up to the sixteenth. In a game's first month the cartridge looks for them. If they are not there it keeps no boards, and the card and the turn still show. A test gives it a pretend cartridge with 8 banks to check that.
 
 Still to build: a choice of game length, and closer levels for the rival.
 

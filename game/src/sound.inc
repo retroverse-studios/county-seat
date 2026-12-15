@@ -139,7 +139,8 @@ S_UP    = 7                     ;   the most the first town gained in five month
 S_DOWN  = 9                     ;   and the second town;
 S_KEPT  = 11                    ;   each town's people as the month's sums ended;
 S_SAVE  = 13                    ;   PEOPLE, MONEY and TBAR while the game is shown again,
-S_CUR   = 18                    ;   and the first town's cursor while the card is
+S_CUR   = 18                    ;   and the first town's cursor while the card is;
+S_ROOM  = 19                    ;   0 not yet looked, 1 the cartridge has the RAM to keep boards, 2 it has not
         SUBROUTINE
 SRd     ldy #RAM_S
         jmp RdB
@@ -263,6 +264,35 @@ Recorder
 .done   ldx #S_DONE
         lda MONTH
         jsr SWr
+        ldx #S_ROOM             ; in a game's first month: is there RAM for the boards?
+        jsr SRd
+        cmp #0
+        bne .known
+; The boards go in RAM banks up to the sixteenth. A cartridge with fewer
+; shows a lower bank again in a higher one's place, and a board kept there
+; would be written over the game. So a mark goes in the sixteenth bank,
+; then others in the banks it could be: if the first is still there, the
+; banks are all different. (Byte 255 of each is spare.)
+        ldx #255
+        lda #$15
+        ldy #15
+        jsr WrB
+        lda #$07
+        ldy #7
+        jsr WrB
+        lda #$03
+        ldy #3
+        jsr WrB
+        ldy #15
+        jsr RdB
+        ldy #1
+        cmp #$15
+        beq .room
+        iny
+.room   tya
+        ldx #S_ROOM
+        jmp SWr
+.known
         lda MONTH               ; every fifth month, the board
         ldy #0
 .five   cmp #5
@@ -274,6 +304,12 @@ Recorder
         bne .no
         tya
         beq .no                 ; (not the bare land the game starts with)
+        sta TMP
+        ldx #S_ROOM
+        jsr SRd
+        cmp #1
+        bne .no                 ; (nowhere to keep it)
+        lda TMP
         ldx #S_SNAPN
         jsr SWr
         lda #0

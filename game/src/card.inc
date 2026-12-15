@@ -54,6 +54,9 @@ Over    lda GS
         jsr ARd
         cmp #NLOTS
         bcc .out
+        ldx #S_ROOM             ; (whether there is RAM to keep the last board in)
+        jsr ARd
+        sta CWHO
         lda #0
         sta CH
         sta CH+1
@@ -70,13 +73,17 @@ Over    lda GS
         dex
         jsr Rd0
         sta SV
-        txa                     ; the board as it ended is kept too, to come back to
+        lda CWHO                ; the board as it ended is kept too, to come back to
+        cmp #1
+        bne .lone
+        txa
         clc
         adc #80*[SNAP_LAST - SNAP_LAST/3*3]
         tax
         lda SV
         ldy #SNAP_BANK+SNAP_LAST/3
         jsr WrB
+.lone   lda SV
         and #$03
         beq .next               ; nothing built
         lda SV
@@ -379,6 +386,10 @@ TurnLines
         sta CPAGE
         lda #0                  ; the boards: two each side of the one nearest the month
         sta CFROM
+        ldx #S_ROOM
+        jsr ARd
+        cmp #1
+        bne .none               ; none were kept
         lda MONTH
         jsr Div5
         sta CTO                 ; the last one kept

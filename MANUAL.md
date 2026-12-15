@@ -59,7 +59,7 @@ In a two-player game the second player uses the second joystick.
 
 ## The report card
 
-When the game is over and the words that say who won are up, press fire. The report card shows why the game was won, and four marks. Fire again shows its second page, the turn, and fire after that shows the game again.
+When the game is over and the words that say who won are up, press fire. The report card shows why the game was won, and four marks. Fire again starts the Turning Point Replay: a page that says when the game turned, and then the board as it was round that month.
 
 | Why | What it means |
 | --- | --- |
@@ -97,6 +97,8 @@ The lines are in the colour of the town they name.
 Every fifth month the cartridge also keeps the whole board. Fire on the second page shows the board as it was near the turn: up to five boards, five months apart, and each press of fire shows the next. The bar at the top shows how much time was left then, and the bar under the board shows who was ahead. The money bars are empty, because the money was not kept.
 
 After the last of them the board comes back as the game ended, with the words that say who won. Fire there shows the card again.
+
+Keeping the boards takes more of a cartridge's memory than the game itself. A cartridge without that memory still shows the card and the turn, and then goes straight back to the last board.
 
 ## The sounds
 

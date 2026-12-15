@@ -116,6 +116,7 @@ footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2
   <a class="brand" href="./">County Seat</a>
   <nav>
     <a href="#play">Play</a>
+    <a href="#after">Turning Point Replay</a>
     <a href="manual.html">Manual</a>
     <a href="#print">To print</a>
     <a href="#tabletop">On the table</a>
@@ -131,7 +132,7 @@ footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2
   <div class="wrap">
     <div class="stamp">Early build: one or two players</div>
     <h1>County Seat</h1>
-    <p class="lede">A real-time strategy game for the Atari 2600. Two rival towns grow towards each other on one screen. You command nobody: you choose what is built and where, and the border does the fighting. A game takes five minutes.</p>
+    <p class="lede">A real-time strategy game for the Atari 2600. Two rival towns grow towards each other on one screen. You command nobody: you choose what is built and where, and the border does the fighting. A game takes five minutes, and when it ends the Turning Point Replay shows you the month it turned.</p>
     <div class="buttons">
       <a class="btn go" href="#play">Play in your browser</a>
       <a class="btn" href="county-seat.bin" download>Download the ROM</a>
@@ -173,17 +174,25 @@ footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2
       </div>
       <h3>The game</h3>
       <p class="small">You are the yellow town. Mark empty lots beside your hall or your houses, and the town builds on them. The town with more people when the white bar at the top runs out wins. <a href="manual.html">The manual</a> has the prices, the border and a way to start.</p>
-      <p class="small">The ROM is 32K, cartridge type 3E, and plays in Stella. <a href="https://github.com/retroverse-studios/county-seat/blob/main/game/README.md">The build's own page</a> says what was checked.</p>
+      <p class="small">The ROM is 32K, cartridge type 3E, and plays in Stella. It uses up to 16K of the cartridge's RAM to show a game's turning point again, and does without that on a cartridge that has less. <a href="https://github.com/retroverse-studios/county-seat/blob/main/game/README.md">The build's own page</a> says what was checked.</p>
     </div>
   </div>
   <div class="shots">
     <figure><img src="assets/title.png" alt="The title: COUNTY in yellow and SEAT in blue, in big blocks shaded from light to dark, then five lines of options in small letters" loading="lazy"><figcaption>The title: players, the rival's level, lean or boom years, and one of ten named lands or a random one.</figcaption></figure>
     <figure><img src="assets/settings.png" alt="The settings page: FOG ON, SOUND ON, STRIPED and BACK" loading="lazy"><figcaption>The settings: fog, sound, and a striped or filled picture.</figcaption></figure>
     <figure><img src="assets/game.png" alt="The board in a game: yellow buildings on the left, blue on the right, a white time bar above and bars and four building pictures below" loading="lazy"><figcaption>A game under way, yellow against blue.</figcaption></figure>
-    <figure><img src="assets/card.png" alt="The report card: REPORT CARD in big letters, then WON BY HALL, HOMES WEAK, TRADE WEAK, FIGHT FAIR and ROADS WEAK" loading="lazy"><figcaption>The report card after a game: why it was won, and four marks.</figcaption></figure>
-    <figure><img src="assets/turn.png" alt="The second page of the report card: THE TURN, EARLY ON, PLAYER 2, PULLED AWAY, PRESS FIRE" loading="lazy"><figcaption>Its second page: when the game turned.</figcaption></figure>
-    <figure><img src="assets/again.png" alt="An early board from a finished game: a few yellow and blue buildings, a nearly full time bar, and a blue bar under the board showing blue ahead" loading="lazy"><figcaption>Then the board as it was near that month.</figcaption></figure>
   </div>
+</section>
+
+<section id="after">
+  <h2>Turning Point Replay</h2>
+  <p>When a game ends the cartridge does not stop at who won. It says why, finds the month the game turned, and shows you the board as it was then. It kept notes while you played, and each press of fire shows the next thing it has to say.</p>
+  <div class="shots">
+    <figure><img src="assets/card.png" alt="The report card: REPORT CARD in big letters, then WON BY HALL, HOMES WEAK, TRADE WEAK, FIGHT FAIR and ROADS WEAK" loading="lazy"><figcaption><b>1. A report card.</b> Why the game was won, and four marks for a town: homes, trade, fight and roads.</figcaption></figure>
+    <figure><img src="assets/turn.png" alt="The second page of the report card: THE TURN, EARLY ON, PLAYER 2, PULLED AWAY, PRESS FIRE" loading="lazy"><figcaption><b>2. The turn.</b> When the lead last changed hands and who took it, or when the leader pulled away.</figcaption></figure>
+    <figure><img src="assets/again.png" alt="An early board from a finished game: a few yellow and blue buildings, a nearly full time bar, and a blue bar under the board showing blue ahead" loading="lazy"><figcaption><b>3. The game again.</b> Up to five boards from round that month, as they were, with the time left and who led.</figcaption></figure>
+  </div>
+  <p class="small">The cartridge keeps who is ahead every month and the whole board every fifth month, in RAM on the cartridge. <a href="manual.html">The manual</a> says how each line is worked out.</p>
 </section>
 
 <section id="print">

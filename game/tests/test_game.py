@@ -669,6 +669,50 @@ def card_check(lab, g):
     return "", words + "; boards %s shown again, %d of their pictures compared" % (boards, pictures)
 
 
+def room_checks():
+    """The cartridge looks, in a game's first month, for the RAM its boards go in. On a cartridge with
+    8 RAM banks, where a higher bank is a lower one again, it keeps none, and the game is not harmed."""
+    r = []
+    for banks in (32, 8):
+        lab = Cart(ROM, SYM)
+        if banks < 32:
+            lab.m.e3ram = lab.m.e3ram[:banks] * (32 // banks)
+        lab.settle_menu()
+        lab.opt = gen.OPT_TWO
+        g = lab.start(2)
+        players = {G.WEST: rivals.make("spread", 1), G.EAST: rivals.make("hold", 5001)}
+        wrong = play(lab, g, players, 12)
+        first = lab.first_bad
+        kept = lab.m.e3ram[gen.RAM_S]
+        room = kept[lab.sym["S_ROOM"]]
+        if banks == 32:
+            r.append((room == 1 and lab.bad == 0 and kept_board(lab, 2) == lab.boards[2][1],
+                      "with 32 RAM banks the cartridge finds room for its boards, and keeps them"))
+            continue
+        months = lab.months
+        lab.poke("MONTH", g.rules["months"] - 1)
+        for f in range(400):
+            lab.frame()
+        settle(lab)
+        over, lots = lab.z("GS"), lab.g(0)
+        lab.press(fire=True)
+        for f in range(60):
+            if lab.z("GS") == 7:
+                break
+            lab.frame()
+        card = lab.z("GS") == 7
+        lab.press(fire=True)
+        lab.frames(3)
+        none = lab.z("GS") == 7 and lab.z("RPT") == 0
+        lab.press(fire=True)
+        lab.frames(3)
+        r.append((room == 2 and wrong == 0 and not first and months == 12 and over >= 3 and card and none
+                  and lab.z("GS") == over and lab.z("PJ1") == 0 and lab.g(0) == lots,
+                  "with 8 RAM banks it finds none (%d) and keeps no board: 12 months as the model's, then the card, "
+                  "the turn, and straight back to the board as it ended. %s" % (room, first)))
+    return r
+
+
 def midgame(land, months):
     """The model, played by two of its own players for some months."""
     g = G.Game(land)
@@ -693,6 +737,7 @@ def main():
     lab = Cart(ROM, SYM)
     r += menu_checks(lab)
     r += sound_checks(lab)
+    r += room_checks()
     lab.poke("OPT", gen.OPT_TWO)
     lab.poke("LANDN", 1)
     lab.press(reset=True)
