@@ -17,6 +17,7 @@ A real-time strategy game for the **Atari 2600**, in the making. Two rival towns
 | [`model/README.md`](model/README.md) | The rules in Python, every number, and what the trials between computer players found |
 | [`look-test/`](look-test/) | A ROM that only draws the board, made to see whether the picture can be read. `make run` plays it in Stella |
 | [`colour-test/`](colour-test/) | The same in colour: 10 lots by 8, the full width of the screen, a letter for each lot |
+| [`colour-test/TECHNIQUE.md`](colour-test/TECHNIQUE.md) | How the colour screen is drawn, its limits, and how to change it for another board |
 | [`kit/KIT.md`](kit/KIT.md) | The lab kit the look test is built on, copied in |
 | [`PRIOR-ART.md`](PRIOR-ART.md) | The games this one learns from, their makers, and the writing on balance that was read |
 | [`art/README.md`](art/README.md) | The painting and how it was made |

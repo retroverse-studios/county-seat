@@ -6,6 +6,8 @@ The land here is **10 lots by 8**, where the rules so far use 12 by 8. Ten is wh
 
 ![The board in colour](shots/board-colour.png)
 
+How the screen is drawn, and how to change it for another game, is in [`TECHNIQUE.md`](TECHNIQUE.md).
+
 ## Play it
 
 ```
