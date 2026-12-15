@@ -211,3 +211,149 @@ Far     lda curslice
         sta $3F
         rts
 .go     jmp (rp)
+
+; Ring: the eight lots round lot X to pbuf, and their second bytes to
+; pbuf+8: up-left, up, up-right, left, right, down-left, down, down-right.
+; Where the land ends the lot is 0, nobody's. Keeps X.
+        SUBROUTINE
+Ring    ldy #RAM_G
+        sty $3E
+        lda G0+G_LAND,x         ; bits 7 and 6: the lot is at the right edge, the left
+        and #$C0
+        cpx #10
+        bcs .ntop
+        ora #$20
+.ntop   cpx #70
+        bcc .nbot
+        ora #$10
+.nbot   sta pkeep               ; the sides with no lots beyond
+        stx pcnt
+        ldy #7
+.n      lda #0
+        sta pbuf,y
+        lda RingEdge,y
+        and pkeep
+        bne .next
+        lda pcnt
+        clc
+        adc RingStep,y
+        tax
+        lda G0+G_EXT,x
+        sta pbuf+8,y
+        lda G0,x
+        sta pbuf,y
+.next   dey
+        bpl .n
+        ldx pcnt
+        jmp GBack
+RingStep .byte 256-11, 256-10, 256-9, 256-1, 1, 9, 10, 11
+RingEdge .byte $60, $20, $A0, $40, $80, $50, $10, $90
+
+; The flood that finds which lots still join to a hall of their town
+; (Game.trace_supply). A joined lot has bit 7 of its byte set. The lots
+; still to spread from wait in a queue in the game's RAM.
+FQ      = $F100
+FQW     = $F500
+FQ_HEAD = $FE
+FQ_TAIL = $FF
+
+; FloodSeed: every built hall is joined, and waits in the queue.
+        SUBROUTINE
+FloodSeed
+        ldy #RAM_G
+        sty $3E
+        ldy #0
+        ldx #NLOTS-1
+.lot    lda G0,x
+        and #$0F
+        cmp #$0D                ; a hall, kind 3, of size 1 to 3
+        bcc .next
+        lda G0,x
+        ora #$80
+        sta G0W,x
+        txa
+        sta FQW,y
+        iny
+.next   dex
+        bpl .lot
+        sty FQW+FQ_TAIL
+        lda #0
+        sta FQW+FQ_HEAD
+        jmp GBack
+
+; FloodStep: spread from the next lot in the queue to the lots of the same
+; town that touch it. Carry clear: the queue is empty, and the flood is done.
+        SUBROUTINE
+FloodStep
+        ldy #RAM_G
+        sty $3E
+        ldy FQ+FQ_HEAD
+        cpy FQ+FQ_TAIL
+        beq .empty
+        ldx FQ,y
+        iny
+        sty FQW+FQ_HEAD
+        lda G0,x
+        and #$30
+        sta pkeep               ; the town spreading
+        cpx #10
+        bcc .right
+        txa
+        sbc #10
+        jsr .try
+.right  lda G0+G_LAND,x
+        bmi .down               ; at the right edge
+        txa
+        clc
+        adc #1
+        jsr .try
+.down   cpx #70
+        bcs .left
+        txa
+        adc #10
+        jsr .try
+.left   lda G0+G_LAND,x
+        asl
+        bmi .next               ; at the left edge
+        txa
+        sec
+        sbc #1
+        jsr .try
+.next   sec
+        jmp GBack
+.empty  clc
+        jmp GBack
+.try    stx prow
+        tax
+        lda G0,x
+        bmi .not                ; joined already
+        and #$30
+        cmp pkeep
+        bne .not
+        lda G0,x
+        ora #$80
+        sta G0W,x
+        ldy FQ+FQ_TAIL
+        txa
+        sta FQW,y
+        iny
+        sty FQW+FQ_TAIL
+.not    ldx prow
+        rts
+
+; Dirty: the first lot from X on that must be drawn again: carry set, the
+; lot in X, and its mark taken off. Carry clear: there is none.
+        SUBROUTINE
+Dirty   ldy #RAM_G
+        sty $3E
+.lot    lda G0+G_EXT,x
+        bmi .hit
+        inx
+        cpx #NLOTS
+        bcc .lot
+        clc
+        jmp GBack
+.hit    and #$7F
+        sta G0W+G_EXT,x
+        sec
+        jmp GBack

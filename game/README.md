@@ -1,0 +1,56 @@
+# County Seat: the cartridge
+
+The game itself, being built in stages. Each stage is checked against the Python version in [`../model/`](../model/) before the next is started.
+
+```
+make          build build/countyseat.bin (32K, 3E)
+make run      play it in Stella
+make test     play it against the Python version (several minutes)
+make shot     a screenshot from a second emulator
+```
+
+In Stella, F2 is RESET (Fn+F2 on a Mac laptop) and F1 is SELECT.
+
+## What it does so far
+
+Two players, a stick each. There is no computer rival yet, no menu and almost no sound.
+
+| Control | What it does |
+| --- | --- |
+| Stick | Moves your cursor a lot at a time |
+| Fire, pressed and let go | Marks the lot for the tool the pointer is over |
+| Fire held, with left or right | Chooses the tool: house, shop, works, hall |
+| RESET | The same land again |
+| SELECT | The next land, 1 to 255 |
+| TV type switch | Colour, or black and white |
+| Left difficulty | B striped pictures, A filled (see the colour look test) |
+
+The first player is yellow, with bars at the bottom left and a whole white cursor. The second is blue, with bars at the bottom right and a broken white cursor. Yellow's hall is always the one further left.
+
+A month is two seconds. Each month the towns are paid, marked lots are built on and buildings grow, and lots change hands along the border. The game ends after 150 months, or when a town loses its last hall. The bar across the top then fills in the winner's colour.
+
+![A frame of the game](shots/game.png)
+
+## How it is built
+
+| Part | Where |
+| --- | --- |
+| The frame and the sticks | The lab kit, [`../kit/`](../kit/) |
+| The picture | A display routine of its own, from the colour look test: [`../colour-test/TECHNIQUE.md`](../colour-test/TECHNIQUE.md) |
+| The lands | 255 of them ready drawn in ROM, 24 bytes each. Land n is the Python version's land n. The Python version draws about 27 lands for each one it keeps, which a 2600 has no time for |
+| The game's memory | 1K of the cartridge's RAM: a byte for each lot, three times over |
+| A month's sums | `src/month.inc`, done a piece at a time over 7 to 33 frames. A lot marked while they run is marked when they end |
+
+## What was checked, and what was not
+
+`make test` drives the cartridge with the sticks and buttons in a cycle-exact model of the console's processor, gives the Python version the same moves, and compares the cartridge's memory with it.
+
+- The 255 lands in the ROM are the Python version's.
+- Three whole games of 150 months, a computer player from the Python version on each stick: after every month, every lot, both towns' money, halls and people were the same, and the same town won. 496 months and 826 marked lots in all.
+- 665 moves in four part-played games covered each kind of mark and each kind of refusal.
+- The picture's bytes and the bars' bytes were compared with the Python version at the start, every ten months, and at the end.
+- All 61,151 frames were 262 lines, and no work ran past its time.
+
+Not checked: all three whole games ran to the clock, so a game ending because a hall fell has not been compared. The picture was compared as bytes in memory; one frame from a second emulator was looked at. The second emulator reports one frame of 260 lines at frame 51 of every ROM built on the kit, whatever the ROM is doing; the first reports none.
+
+Still to build: the computer rival, the menu (one or two players, the two game variations, fog), the sounds, and the warning in the last 30 seconds.

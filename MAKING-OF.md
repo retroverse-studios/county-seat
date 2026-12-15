@@ -173,11 +173,24 @@ I also asked for players that choose by chance, in case chance turned out to be 
 
 One rule change gave more late swings. I was torn: too many and the game feels random, but then there is always hope. I asked whether we could tell if the swings came from play. Two tests said they mostly do. A position at two thirds, finished 8 times with different dice, ended the same way every time in seven cases in ten. And a better player who was behind came back about three times as often as a weaker one. Since both sets of rules passed, I kept both: the steadier one as the standard game and the other as a variation to choose, as 2600 cartridges have always offered.
 
+## The cartridge
+
+With the rules and the screen settled I said "let's go". The game is being built in stages, each one checked against the Python version before the next.
+
+| Stage | What it added | What went wrong on the way |
+| --- | --- | --- |
+| 1 | The land, the cursor, marking lots, the bars drawn from the game | The code was 138 bytes too big for its 2K slice of ROM and was split in two. The first screenshot showed the yellow town, whose bars are on the left, starting on the right of the land. The Python version puts the halls down by chance; the cartridge now calls the left-hand town yellow |
+| 2 and 3 | The month: money, growth, the border, the end of the game; and a second stick | The sums for a month took half a second, and a lot marked in that time waits for them. Wasted time was cut and they now take 7 to 33 frames. The slowest part is the border |
+
+Two shortcuts were taken. The Python version draws about 27 lands for each one that is fair enough to keep, so the cartridge carries 255 lands ready drawn. And the two-player game came before the computer rival, because the test needs two sticks to play a whole game.
+
+When the test first played a whole game on the cartridge beside the Python version, all 150 months agreed.
+
 ## How the work is checked
 
 I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
 
-So far I have watched the computer players in the first rules, and that is what started the second. I have looked at both look tests in an emulator, and the changes to the screen above came from that. I have not yet played the rules as they now stand, and there is no game cartridge to run on a console.
+So far I have watched the computer players in the first rules, and that is what started the second. I have looked at both look tests in an emulator, and the changes to the screen above came from that. I have not yet played the rules as they now stand. A first build of the cartridge, for two players, is in [`game/`](game/).
 
 <!-- TODO Michael: what you noticed when you first played the current rules at the keyboard. Could you follow the border? Did the last minute matter? -->
 
@@ -186,6 +199,7 @@ What programs check:
 - 33 checks of the rules, run with one command. They cover each rule on its own, that a game replays exactly, and that the computer players beat a careless one.
 - Tournaments between the three hand-written players on 100 lands.
 - More than 30 breeding runs, each about 5,000 games, and a sweep of about 40 rule changes at 600 games each.
+- The cartridge: scripts at both joysticks play it in a cycle-exact model of the console's processor while the Python version is given the same moves. Three whole games, 496 months, agreed lot for lot. None of them ended with a hall falling, so that ending is not yet compared.
 - The colour look test: 29 checks in a cycle-exact model of the console's processor, every frame counted, and one frame from a second emulator compared with the Python model block for block.
 
 What the numbers cannot say is whether the game is fun, whether a person can follow a border where a lot changes hands every two seconds, or what a person will find that a player looking one step ahead does not.
@@ -194,7 +208,7 @@ Mistakes may remain. If you find one, please [open an issue](https://github.com/
 
 ## What is still open
 
-No game cartridge exists. The look is chosen: the colour screen in [`colour-test/`](colour-test/). On the land 10 lots wide the early leader still wins about 7 games in 10 between equal players, more than I wanted. Sound, music, a warning in the last 30 seconds and fog against the computer are ideas, not built. How the cartridge shows which shops are paying is not decided. Whether five minutes is the right length, and whether the easy, normal and hard rivals are right for a person, need playing. The open questions are listed in [`BRIEF.md`](BRIEF.md), and the rules and every number are in [`model/README.md`](model/README.md).
+The cartridge plays a whole game for two players; the computer rival, the menu and the sounds are not built. The look is chosen: the colour screen in [`colour-test/`](colour-test/). On the land 10 lots wide the early leader still wins about 7 games in 10 between equal players, more than I wanted. Sound, music, a warning in the last 30 seconds and fog against the computer are ideas, not built. How the cartridge shows which shops are paying is not decided. Whether five minutes is the right length, and whether the easy, normal and hard rivals are right for a person, need playing. The open questions are listed in [`BRIEF.md`](BRIEF.md), and the rules and every number are in [`model/README.md`](model/README.md).
 
 ## Log
 
@@ -215,6 +229,8 @@ New entries go here, newest last. Each says what changed and why.
 | 14 Dec 2026 | A first look test: a ROM that draws the board in one colour, 96 lots of 8 dots by 8, checked dot for dot against the model. I have not yet looked at it |
 | 14 Dec 2026 | I asked for colour, the whole screen and a single letter in each box. A second look test: 10 lots by 8, yellow and blue, the lines taking turns between the towns. A coloured square behind each letter would have needed flicker, so the letters themselves carry the colour. Then, the same day: the size bar out, filled letters on a switch, and chunky pictures beside the letters on another. Next day I chose colour, and asked for the text under the board to go: bars for who is ahead, money and time, and a picture for what fire builds |
 | 15 Dec 2026 | The land became 10 lots wide to fit the colour screen. Bred again at that width, the early leader won about 75 games in 100, not 62 to 66. One run said a stronger hall fixed it (58 to 64); two repeats said 66 to 77. Adopted anyway as a small gain, and a tool written to try many rule changes quickly (`model/sweep.py`) |
+| 15 Dec 2026 | Two game variations kept, not one set of rules: the steadier as standard |
+| 15 Dec 2026 | The cartridge begun. Stage 1: lands, cursor, marks, bars. Stages 2 and 3: the month and a second stick. A whole game agrees with the Python version month by month |
 | 14 Dec 2026 | A web page, with a painting. Three paintings were made and one kept. The page says there is no cartridge yet |
 
 The people who worked out how to make this console do these things are the experts here. I am a long-time watcher who makes things with AI. More of that work is at [2600.retroverse.studio](https://2600.retroverse.studio/), and the method is the subject of the book [*Design the Game, Direct the AI*](https://michael-borck.github.io/design-the-game-direct-ai/).

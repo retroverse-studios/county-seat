@@ -15,6 +15,8 @@ GS      ds 1                    ; 0 the land is being read, 1 the towns founded,
 LANDN   ds 1                    ; which land, 1 to 255
 LSL     ds 1                    ; the slice it is in
 LN      ds 1                    ; reading it: the next of its 20 bytes
+MS      = LSL                   ; once the game is on: the month's sums. 0: none are being done
+MI      = LN                    ;   and the next lot of the pass they are at
 DP      ds 1                    ; drawing the whole board: the next lot. 80: done
 HUDN    ds 1                    ; drawing the bars: the next band. 14: done
 QN      ds 1                    ; lots waiting to be drawn again
@@ -27,15 +29,28 @@ HALLS   ds 2                    ; halls it has, built or only marked
 PEOPLE  ds 2                    ; what counts at the end
 DICE    ds 2                    ; the shift register chance comes from
 MONTH   ds 1
+TICK    ds 1                    ; frames into the month
+SHORT   ds 1                    ; bit 0, bit 1: that town could not pay this month
+PEND    ds 2                    ; a lot each town marked while the month's sums were being done. $FF: none
 TBAR    ds 1                    ; blocks of time left, each way from the middle: 20 to 0
 
 BLINK   ds 1                    ; the cursor shows while bit 4 is 0
-RPT     ds 1                    ; frames until a held stick moves again
+RPT     ds 2                    ; frames until a held stick moves again
 SND     ds 1                    ; frames of sound left
-PB      ds 1                    ; the buttons as they were last frame
-FH      ds 1                    ; bit 7: this press of fire has chosen a tool, so it marks nothing
+PB      ds 2                    ; fire last frame. Bit 7: it was held. Bit 6: this press has
+                                ;   chosen a tool, so it marks nothing
+PJ1     ds 1                    ; the second stick last frame
 PL      ds 1                    ; the town acting: 0 west, 1 east
 ML      ds 1                    ; the lot it would mark
 MK      ds 1                    ; and the kind
 MF      ds 1                    ; 1: the mark is a rally
 COST    ds 1
+
+; Scratch with names. None of it lasts from one call of Work to the next.
+IJ      = pbuf+13               ; a player's stick this frame, as the kit keeps it
+IN      = pbuf+14               ;   pushed this frame and not last
+IB      = pbuf+15               ;   bit 7: fire
+ACC     = pbuf                  ; the month's money pass: four counts a town (month.inc).
+                                ;   Nothing is drawn while it runs
+DEF     = COST                  ; the border: a lot's defence
+ATT     = PL                    ;   and the attack on it

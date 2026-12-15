@@ -6,7 +6,7 @@ A real-time strategy game for the **Atari 2600**, in the making. Two rival towns
 
 ![Two prairie towns either side of a river](site/assets/hero.jpg)
 
-**Status, 2026-12-14:** a brief, the rules in Python, which can be played at the keyboard, and two look tests: ROMs that only draw the board, one in one colour and one in colour. There is no game cartridge yet. The rules are on their third set, tuned with computer players over more than 100,000 simulated games. I have not yet played the rules as they stand, and every number in them is a guess until I have.
+**Status, 2026-12-15:** a brief, the rules in Python, which can be played at the keyboard, two look tests (ROMs that only draw the board), and a first build of the cartridge in [`game/`](game/): two players can play a whole game, and there is no computer rival, menu or sound yet. The rules are on their third set, tuned with computer players over more than 100,000 simulated games. I have not yet played the rules as they stand, and every number in them is a guess until I have.
 
 ## Read
 
@@ -15,6 +15,7 @@ A real-time strategy game for the **Atari 2600**, in the making. Two rival towns
 | [`MAKING-OF.md`](MAKING-OF.md) | How the game is being made, in order: what was tried, what was turned down and why |
 | [`BRIEF.md`](BRIEF.md) | The idea, what is settled and why, and the open questions |
 | [`model/README.md`](model/README.md) | The rules in Python, every number, and what the trials between computer players found |
+| [`game/`](game/) | The cartridge, being built in stages. Two players can play a whole game; no computer rival yet |
 | [`look-test/`](look-test/) | A ROM that only draws the board, made to see whether the picture can be read. `make run` plays it in Stella |
 | [`colour-test/`](colour-test/) | The same in colour: 10 lots by 8, the full width of the screen, a letter for each lot |
 | [`colour-test/TECHNIQUE.md`](colour-test/TECHNIQUE.md) | How the colour screen is drawn, its limits, and how to change it for another board |

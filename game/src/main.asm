@@ -13,6 +13,7 @@ SLICES          = 16            ; 32K. Each slice is 2K; the last is the kit's f
 SL_MENU         = 0             ; room 0, where the kit starts: the game
 SL_LANDS        = 1             ; three slices of lands, 85 in each
 SL_DRAW         = 4             ; drawing a lot and the bars
+SL_MONTH        = 5             ; the month's sums
 
 KIT_NO_MULTIPLY     = 1         ; parts of the kit this cartridge does not use
 KIT_NO_CELLS        = 1
@@ -47,6 +48,8 @@ G0W             = $F400
 G_LOT           = 0             ; where in it: the lots (see play.inc)
 G_EXT           = 80            ;   months safe from being taken, months rallied
 G_LAND          = 160           ;   the land under each
+MS_MONEY        = 3             ; the passes of the month's sums that hold pbuf (month.inc)
+MS_PAY          = 4
 NLOTS           = 80
 
 COL_WEST        = $1C           ; yellow
@@ -108,8 +111,14 @@ ZPEND   = PLAYZP_END
         include "bars.inc"
         ECHO "slice 4, drawing:", [$F800 - *]d, "bytes free"
 
-        org [SL_DRAW + 1] * $800
+        org SL_MONTH * $800
         rorg $F000
-        ds (SLICES - SL_DRAW - 2) * $800, $FF
+        include "month.inc"
+        include "months.inc"
+        ECHO "slice 5, the month:", [$F800 - *]d, "bytes free"
+
+        org [SL_MONTH + 1] * $800
+        rorg $F000
+        ds (SLICES - SL_MONTH - 2) * $800, $FF
 
         include "kit_fixed.inc"

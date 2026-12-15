@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 
 ## Where the project is
 
-*County Seat* is a brief, the rules written in Python with computer players that test them, two look tests (ROMs that only draw the board), a web page and one painting. There is no game cartridge, no sound and no manual yet.
+*County Seat* is a brief, the rules written in Python with computer players that test them, two look tests (ROMs that only draw the board), a first build of the cartridge for two players, a web page and one painting. There is no computer rival in the cartridge, no sound and no manual yet.
 
 ## What generative AI models did
 
@@ -17,6 +17,7 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 - **Pictures.** The painting at the top of the web page was made by a generative image model. [`art/README.md`](art/README.md) has the prompt. The board on the web page is drawn from a game in the Python model by [`tools/make_site_board.py`](tools/make_site_board.py).
 - **Site.** Built the web page in [`site/`](site/).
 - **Code.** Wrote the 6507 assembly of the look tests in [`look-test/`](look-test/) and [`colour-test/`](colour-test/), the second with a display routine of its own, and the Python tool that turns a game from the model into the tables it shows.
+- **The cartridge.** Wrote the 6507 assembly of the game in [`game/`](game/), the tool that makes its tables from the Python model, and the test that plays the cartridge and the model side by side.
 - **Pictures in the look tests.** The colour test's letters and shapes were drawn as text by a model too. The pictures of a house, a shop, works and a hall at each size, and of wood, water and a crossroads, were drawn as text by a model.
 - **The game cartridge, sound, manual.** None yet.
 
@@ -34,13 +35,14 @@ The Python language the model is written in, the [dasm](https://dasm-assembler.g
 
 ## How the work is checked
 
-- I play every game here: in the Stella emulator, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those. County Seat has no cartridge yet, so none of that has happened for it. So far I have watched the computer players play the first rules, on 2026-12-14, and what I saw led to the second rules. I have not yet played the rules as they now stand.
+- I play every game here: in the Stella emulator, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those. County Seat's cartridge is a first build for two players, made on 2026-12-15. So far I have watched the computer players play the first rules, on 2026-12-14, and what I saw led to the second rules. I have not yet played the rules as they now stand.
 - I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
 - The Python model has 33 checks: each rule on its own, that a game plays again exactly from its number and the lots marked, that the computer players beat a careless one, and that the harder rival beats the easier.
 - Tournaments play every pair of the three computer plans on 100 lands, each side once. Nothing is trusted on fewer, after a result seen on 20 lands turned out not to hold on 100.
 - 23 breeding runs, about 5,000 games each, bred stronger players under each set of rules tried and measured how often the town ahead a third of the way through went on to win.
 
 - The look test is run in a cycle-exact model of the 6507 with a script at the joystick, beside the same pictures in Python. Its 33 checks compare the whole board with the model dot for dot, show each of the 65 pictures a lot can have, and require every frame to be 262 TV lines. The colour test has 29 checks of the same kind, and one frame from a second emulator is compared with the model block for block. I have not yet looked at either in Stella or on a console.
+- The cartridge in [`game/`](game/) is driven by scripts at both joysticks in the same model of the 6507, and the Python model is given the same moves. Over three whole games, 496 months, every lot and both towns' money, halls and people were the same after each month. No game that ended with a hall falling has been compared yet.
 - The web page was opened in Chrome with no window by a script ([`tools/check_page.py`](tools/check_page.py)), which saved pictures of the top of the page and of two sections. A model looked at the pictures. I have not yet said whether I like the painting.
 
 What these cannot say is whether the game is fun, or what a person will find that the computer players do not. Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/county-seat/issues) or send a pull request.

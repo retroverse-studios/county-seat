@@ -8,8 +8,12 @@
 ;                bits 2-3 its kind: 0 house, 1 shop, 2 works, 3 hall
 ;                bits 4-5 its owner: 0 nobody, 1 west, 2 east
 ;                bit 6    cut off from its hall
-;   byte 80+n    bits 0-1 months it cannot be taken; bits 2-3 months rallied
-;   byte 160+n   the land: 0 plain, 1 wood, 2 water, 3 a crossroads
+;   byte 80+n    bits 0-1 months it cannot be taken; bits 2-3 months rallied;
+;                bit 7 the lot must be drawn again
+;   byte 160+n   bits 0-1 the land: 0 plain, 1 wood, 2 water, 3 a crossroads;
+;                bit 7 the lot is at the right edge, bit 6 at the left
+; While the month's sums are being done (month.inc), bit 7 of byte n is
+; theirs: first "joined to a hall", then "taken".
 ;
 ; The picture is 768 bytes in another bank that ColKernel, in the fixed
 ; slice, reads line by line. LotDraw, in a slice of its own (draw.inc),
@@ -19,6 +23,8 @@ LOAD_TICKS      = 34            ; reading 4 bytes of the land
 START_TICKS     = 20
 DRAW_TICKS      = 46            ; drawing one lot
 HUD_TICKS       = 20            ; one band of the bars
+SCAN_TICKS      = 20            ; looking for a lot to draw again
+MONTH_TICKS     = 8             ; the least a piece of the month's sums is given
 START_MONEY     = 12
 WATER           = 2
 HALL            = 3
@@ -34,15 +40,19 @@ PlayInit
         sta LN
         sta QN
         sta SND
+        lda #$C0                ; fire held through a RESET marks nothing
         sta PB
-        lda #$80                ; fire held through a RESET marks nothing
-        sta FH
+        sta PB+1
+        lda #$FF
+        sta PEND
+        sta PEND+1
         lda #NLOTS              ; nothing to draw yet
         sta DP
         lda #HUD_BANDS
         sta HUDN
         lda #1
         sta RPT
+        sta RPT+1
         sta BLINK
         ldx LANDN               ; where the land is: 85 to a slice, 24 bytes each
         dex
@@ -80,6 +90,8 @@ PlayInit
         rts
 
 ; Called twice a frame. A = 0 the first time: read the controls then.
+; What time is left goes, in this order, to lots waiting to be drawn, to
+; the month's sums, to the bars, and to finding lots that changed.
         SUBROUTINE
 PlayWork
         cmp #0
@@ -88,11 +100,11 @@ PlayWork
         lda GS
         cmp #2
         bne .units
-        jsr PlayInput
+        jsr PlayInputs
         jsr PlayTick
 .units  lda GS
         cmp #2
-        beq .draw
+        bcs .draw
         cmp #1
         beq .start
         TIME_LEFT LOAD_TICKS
@@ -103,8 +115,13 @@ PlayWork
         bcc .wait
         jsr GameStart
 .wait   rts
-.draw   lda QN                  ; lots that changed come first
-        beq .hud
+.draw   lda MS
+        cmp #MS_MONEY           ; these two passes of the sums keep counts in pbuf,
+        beq .month              ; so nothing is drawn until they are done
+        cmp #MS_PAY
+        beq .month
+        lda QN                  ; lots that changed come first
+        beq .sums
         TIME_LEFT DRAW_TICKS
         bcc .out
         dec QN
@@ -113,25 +130,40 @@ PlayWork
         sta PP
         FAR SL_DRAW, LotDraw
         jmp .draw
+.sums   lda MS
+        beq .hud
+.month  TIME_LEFT MONTH_TICKS
+        bcc .out
+        FAR SL_MONTH, MonthStep
+        bcc .out                ; out of time
+        lda MS
+        bne .draw               ; a pass done: on to the next
+        jsr Waiting             ; the month is over: the marks that waited for it
+        jmp .draw
 .out    rts
 .hud    lda HUDN                ; then the bars
         cmp #HUD_BANDS
-        bcs .full
+        bcs .scan
         TIME_LEFT HUD_TICKS
         bcc .out
         FAR SL_DRAW, HudBand
         inc HUDN
         jmp .draw
-.full   lda DP                  ; then the whole board, if it is being drawn
-        cmp #NLOTS
+.scan   ldx DP                  ; then any lot marked to be drawn again
+        cpx #NLOTS
         bcs .out
-        TIME_LEFT DRAW_TICKS
+        TIME_LEFT SCAN_TICKS
         bcc .out
-        lda DP
-        sta PP
-        FAR SL_DRAW, LotDraw
+        jsr Dirty
+        bcc .none
+        stx DP
         inc DP
+        txa
+        jsr Queue
         jmp .draw
+.none   lda #NLOTS
+        sta DP
+        rts
 
 ; LandLoad: four bytes of the land, 16 lots, from ROM to the game's RAM.
 ; Each lot starts as nobody's.
@@ -155,7 +187,20 @@ LandLoad
         tax
         lda SV
         and #$03
-        jsr Wr0
+        ldy PP                  ; the lot's column: mark the two edges
+        pha
+        lda ColOf,y
+        beq .ledge
+        cmp #9
+        bne .mid
+        pla
+        ora #$80
+        bne .land
+.ledge  pla
+        ora #$40
+        bne .land
+.mid    pla
+.land   jsr Wr0
         ldx PP
         lda #0
         jsr Wr0
@@ -163,7 +208,7 @@ LandLoad
         clc
         adc #G_EXT
         tax
-        lda #0
+        lda #$80                ; to be drawn
         jsr Wr0
         lsr SV
         lsr SV
@@ -210,6 +255,12 @@ GameStart
         ldx PL
         dex
         bpl .town
+        lda #0
+        sta MS
+        sta MI
+        sta TICK
+        sta SHORT
+        sta FR                  ; nothing shown yet
         lda LANDN               ; the dice: Dice(land + 77), which starts at twice that and one
         asl
         sta DICE
@@ -252,13 +303,17 @@ PlaySwitches
         ldy #0
         lda #0
         sta COLUBK
-        lda DP
-        cmp #NLOTS
-        bcc .dark
         lda GS
         cmp #2
         bcc .dark
-        lda SWCHB
+        bne .lit                ; over: stay lit
+        lda FR                  ; the first picture of a game: dark until it is whole
+        bne .lit
+        lda DP
+        cmp #NLOTS
+        bcc .dark
+        inc FR
+.lit    lda SWCHB
         and #$08
         beq .bw
         ldx #COL_WEST
@@ -275,7 +330,19 @@ PlaySwitches
         sta colN
         stx hudW
         sty hudE
+        lda GS                  ; over: the time bar is whole, in the winner's colour.
+        cmp #3                  ; A draw leaves it white
+        bne .not0
+        stx colN
+.not0   cmp #4
+        bne .not1
+        sty colN
+.not1   lda FR
+        beq .frame0
         inc FR
+        bne .frame0
+        inc FR                  ; never 0 again: 0 is "nothing shown yet"
+.frame0
         lda #RAM_DL
         bit SWCHB               ; left difficulty at A: a filled picture. Every other frame
         bvc .bank               ; the towns' lines change over, so a picture is lit on
@@ -289,7 +356,8 @@ PlaySwitches
 .bank   sta dlbank
         rts
 
-; The cursor blinks, and a sound ends.
+; Every frame of play: the cursors blink, a sound ends, and when a month
+; of frames has gone by the month's sums start.
         SUBROUTINE
 PlayTick
         inc BLINK
@@ -298,12 +366,22 @@ PlayTick
         bne .snd
         lda CUR
         jsr Queue
+        lda CUR+1
+        jsr Queue
 .snd    lda SND
-        beq .out
+        beq .time
         dec SND
-        bne .out
+        bne .time
         lda #0
         sta AUDV0
+.time   inc TICK
+        lda TICK
+        cmp #MONTH_FRAMES
+        bcc .out
+        lda MS                  ; (the last month's sums are never still going)
+        bne .out
+        sta TICK
+        inc MS
 .out    rts
 
 ; Queue: draw lot A again soon. More than the queue holds are let go.
@@ -315,67 +393,116 @@ Queue   ldx QN
         inc QN
 .no     rts
 
-; The first player's controls. The stick moves the cursor. Fire pressed and
+; The two players' controls. The stick moves the cursor. Fire pressed and
 ; let go marks the lot. Fire held with left or right chooses the tool, and
-; then letting go marks nothing.
+; then letting go marks nothing. The first player's are as the kit read
+; them; the second's are read here, into the same form.
         SUBROUTINE
-PlayInput
+PlayInputs
+        lda joy
+        sta IJ
+        lda joyNew
+        sta IN
         lda btn
-        eor #$FF
-        and PB
-        tax                     ; bit 7: fire was let go this frame
-        lda btn
-        sta PB
-        bmi .fire
-        txa
-        bpl .stick
-        bit FH
-        bmi .stick
+        sta IB
         ldx #0
-        jmp Mark
-.fire   lda btnNew
-        bpl .held
+        jsr PlayInput
+        lda SWCHA
+        eor #$FF
+        asl
+        asl
+        asl
+        asl
+        sta IJ
+        lda PJ1
+        eor #$FF
+        and IJ
+        sta IN
+        lda IJ
+        sta PJ1
+        lda INPT5
+        eor #$FF
+        sta IB
+        ldx #1
+; PlayInput: town X's stick is IJ, what of it is newly pushed IN, and fire
+; is bit 7 of IB.
+PlayInput
+        stx PL
+        lda PB,x
+        sta TMPX                ; fire as it was
+        bit IB
+        bmi .fire
         lda #0
-        sta FH
-.held   lda joyNew
+        sta PB,x
+        bit TMPX
+        bpl .stick              ; it was not held
+        bvs .stick              ; it was, and chose a tool
+        lda CUR,x               ; fire let go: mark
+        ldy MS
+        beq .now
+        sta PEND,x              ; the month's sums are being done: when they end
+        rts
+.now    sta ML
+        jmp Mark
+.fire   lda TMPX
+        ora #$80
+        sta PB,x
+        lda IN
         and #$C0
         beq .done
-        ldx TOOL
+        ldy TOOL,x
         asl                     ; carry: right
         bcc .left
-        inx
-        inx
-.left   dex
-        txa
+        iny
+        iny
+.left   dey
+        tya
         and #$03
-        sta TOOL
-        lda #$80
-        sta FH
+        sta TOOL,x
+        lda PB,x
+        ora #$40
+        sta PB,x
         lda #0
         sta HUDN
         jmp Tap
-.stick  lda joy
+.stick  lda IJ
         bne .push
         lda #1                  ; nothing pushed
-        sta RPT
+        sta RPT,x
 .done   rts
-.push   lda joyNew
+.push   lda IN
         bne .first
-        dec RPT                 ; held: move again after a wait
+        dec RPT,x               ; held: move again after a wait
         bne .done
         lda #6
         bne .move
 .first  lda #16
-.move   sta RPT
-        lda CUR
+.move   sta RPT,x
+        lda CUR,x
         jsr Queue               ; where the cursor was
-        lda joy
-        ldx #0
+        ldx PL
+        lda IJ
         jsr MoveCur
-        lda #1                  ; show the cursor at once where it lands
+        lda #1                  ; show the cursors at once
         sta BLINK
-        lda CUR
+        lda CUR,x
         jmp Queue
+
+; Waiting: the month's sums are done. Each town's mark that waited for
+; them is made now, the first town's first.
+        SUBROUTINE
+Waiting ldx #0
+        jsr .one
+        ldx #1
+.one    lda PEND,x
+        bmi .none
+        sta ML
+        lda #$FF
+        sta PEND,x
+        lda GS                  ; unless the game ended
+        cmp #2
+        beq Mark
+.none   rts
 
 ; MoveCur: town X's cursor one lot, by the stick in A: bit 7 right, 6 left,
 ; 5 down, 4 up. Game.act. Keeps X.
@@ -412,12 +539,10 @@ MoveCur sta TMP
 .nu     sty CUR,x
         rts
 
-; Mark: town X marks the lot under its cursor for its tool, if it can be
-; done and paid for. Game.mark.
+; Mark: town X marks lot ML for its tool, if it can be done and paid for.
+; Game.mark.
         SUBROUTINE
 Mark    stx PL
-        lda CUR,x
-        sta ML
         lda TOOL,x
         sta MK
         jsr Price
@@ -438,7 +563,30 @@ Mark    stx PL
         ora #$0C
         jsr Wr0
         jmp .show
-.new    lda MK                  ; the lot is this town's, of this kind, and bare
+.new    lda SV                  ; a building of its own comes down: its people go
+        and #$30
+        beq .bare
+        lda SV
+        and #$03
+        beq .bare
+        tay                     ; a house holds as many as its size
+        lda SV
+        and #$0C
+        beq .house
+        ldy #0
+.house  lda LD
+        cmp #3
+        bne .lose
+        tya                     ; and a crossroads counts 4 while it is built on
+        clc
+        adc #R_PRIZE_PEOPLE
+        tay
+.lose   sty TMP
+        lda PEOPLE,x
+        sec
+        sbc TMP
+        sta PEOPLE,x
+.bare   lda MK                  ; the lot is this town's, of this kind, and bare
         asl
         asl
         ora OwnerOf,x
@@ -483,6 +631,7 @@ Price   lda ML
         adc #G_LAND
         tax
         jsr Rd0
+        and #$03
         sta LD
         cmp #WATER
         beq .none

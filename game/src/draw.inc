@@ -12,6 +12,7 @@ LotDraw ldx PP
         adc #G_LAND
         tax
         jsr Rd0
+        and #$03
         sta LD
         ldx #15
         lda #0
@@ -88,10 +89,19 @@ LotDraw ldx PP
 .cur    lda BLINK
         and #$10
         bne .put
+        ldy #0                  ; the cursors' bars: the first town's whole, the second's broken
         lda CUR
         cmp PP
-        bne .put
-        lda #%1111              ; the cursor's bars
+        bne .cur2
+        ldy #%1111
+.cur2   lda CUR+1
+        cmp PP
+        bne .bars
+        tya
+        ora #%0101
+        tay
+.bars   tya
+        beq .put
         jsr Place
         sta pbuf+7
 .put    lda #RAM_DL

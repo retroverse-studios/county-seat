@@ -28,17 +28,78 @@ RAM_G = 3
 
 
 class Cart(Lab):
+    """The cartridge, and beside it the model, kept in step: when the
+    cartridge marks a lot or finishes a month's sums, so does the model."""
+
+    def __init__(self, rom, sym):
+        super().__init__(rom, sym)
+        self.model = None
+        self.pending = [None, None]     # marks made while the sums were being done
+        self.sums_began = 0
+        self.sums_frames = []           # how many frames each month's sums took
+        self.bad = 0                    # months after which the cartridge was not the model
+        self.first_bad = ""
+        self.months = 0
+        self.marked = 0
+
+    def follow(self, g):
+        self.model = g
+        self.pending = [None, None]
+
     def zp(self, name, i=0):
         return (self.sym[name] & 0x7F) + i
 
     def poke(self, name, value, i=0):
         self.m.ram[self.zp(name, i)] = value
 
+    def frame(self, stick="", fire=False, reset=False, select=False, stick1="", fire1=False, left_a=False):
+        g = self.model
+        playing = g is not None and self.z("GS") == 2
+        if playing:
+            sums = self.z("MS")
+            let_go = [(k, self.z("CUR", k)) for k, now in ((0, fire), (1, fire1))
+                      if self.z("PB", k) & 0xC0 == 0x80 and not now]
+        lines = self.run.frame(stick=stick, fire=fire, reset=reset, select=select,
+                               stick1=stick1, fire1=fire1, left_a=left_a)
+        if lines != 262:
+            self.bad_frames.append((self.n, lines))
+        self.n += 1
+        if not playing:
+            return
+        sides = gen.sides(g)
+        for k, lot in let_go:
+            if sums:
+                self.pending[k] = lot
+            else:
+                self.marked += g.mark(sides[k], lot, g.tool[sides[k]])
+        if not sums and self.z("MS"):
+            self.sums_began = self.n
+        if sums and not self.z("MS"):           # the month's sums are done
+            self.sums_frames.append(self.n - self.sums_began + 1)
+            g.pass_month()
+            for k in (0, 1):
+                if self.pending[k] is not None:
+                    self.marked += g.mark(sides[k], self.pending[k], g.tool[sides[k]])
+                    self.pending[k] = None
+            self.months += 1
+            cart, model = self.state(), model_state(g)
+            for k in ("cursor", "tool"):        # a move may be half made when the month ends
+                del cart[k], model[k]
+            if cart != model:
+                self.bad += 1
+                self.first_bad = self.first_bad or "month %d: %s" % (g.month, differ(cart, model))
+
+    def calm(self):
+        """Run until no month's sums are being done."""
+        while self.z("GS") == 2 and self.z("MS"):
+            self.frame()
+
     def settle(self, most=600):
-        """Run until the game is on and nothing waits to be drawn."""
+        """Run until the game is on, no sums are being done and nothing waits to be drawn."""
         for _ in range(most):
             self.frame()
-            if self.z("GS") == 2 and self.z("DP") == 80 and self.z("HUDN") == 14 and not self.z("QN"):
+            if (self.z("GS") >= 2 and not self.z("MS") and self.z("DP") == 80 and self.z("HUDN") == 14
+                    and not self.z("QN")):
                 return True
         return False
 
@@ -46,19 +107,35 @@ class Cart(Lab):
         return list(self.m.e3ram[RAM_G][base:base + n])
 
     def start(self, land):
-        """RESET on this land."""
+        """RESET on this land. -> the model of the same game."""
+        self.model = None
         self.poke("LANDN", land)
         self.press(reset=True)
-        return self.settle()
+        ok = self.settle()
+        self.follow(G.Game(land))
+        return self.model if ok else None
 
     def state(self):
-        return {"lots": self.g(0), "ext": self.g(80),
-                "cursor": self.z("CUR"), "tool": self.z("TOOL"),
+        return {"lots": self.g(0), "ext": [e & 0x7F for e in self.g(80)],
+                "cursor": (self.z("CUR"), self.z("CUR", 1)), "tool": (self.z("TOOL"), self.z("TOOL", 1)),
                 "money": (self.z("MONEY"), self.z("MONEY", 1)),
-                "halls": (self.z("HALLS"), self.z("HALLS", 1))}
+                "halls": (self.z("HALLS"), self.z("HALLS", 1)),
+                "people": (self.z("PEOPLE"), self.z("PEOPLE", 1)),
+                "month": self.z("MONTH"), "over": self.z("GS") - 2}
+
+    def redraw(self):
+        """Mark every lot to be drawn again, and the bars."""
+        self.calm()
+        for i in range(80):
+            self.m.e3ram[RAM_G][80 + i] |= 0x80
+        self.poke("DP", 0)
+        self.poke("HUDN", 0)
+        return self.settle()
 
     def give(self, g):
         """Put the model's position into the cartridge, and draw it."""
+        self.calm()
+        self.follow(g)
         self.m.e3ram[RAM_G][0:80] = bytes(gen.lot_bytes(g))
         self.m.e3ram[RAM_G][80:160] = bytes(gen.ext_bytes(g))
         for i, p in enumerate(gen.sides(g)):
@@ -67,21 +144,28 @@ class Cart(Lab):
             self.poke("CUR", g.cursor[p], i)
             self.poke("TOOL", g.tool[p], i)
             self.poke("PEOPLE", g.people(p), i)
-        self.poke("DP", 0)
-        self.poke("HUDN", 0)
-        return self.settle()
+        self.poke("DICE", g.dice.state & 0xFF)
+        self.poke("DICE", g.dice.state >> 8, 1)
+        self.poke("MONTH", g.month)
+        self.poke("TBAR", gen.time_blocks(g.month, g.rules["months"]))
+        self.poke("TICK", 0)
+        return self.redraw()
 
     def picture_bad(self, g):
         """Bytes of the two copies of the picture that differ from the model's."""
-        shown = [(g.cursor[gen.sides(g)[0]], gen.CAP1)] if not self.z("BLINK") & 0x10 else []
+        a, b = gen.sides(g)
+        shown = [(g.cursor[a], gen.CAP1), (g.cursor[b], gen.CAP2)] if not self.z("BLINK") & 0x10 else []
         bad = 0
         for bank, over in ((1, False), (2, True)):
             want = gen.display_list(g, shown, over)
-            bad += sum(1 for a, b in zip(self.m.e3ram[bank][:768], want) if a != b)
+            bad += sum(1 for x, y in zip(self.m.e3ram[bank][:768], want) if x != y)
         return bad
 
     def bars(self):
         return [[self.m.e3ram[1][0x300 + 16 * j + k] for j in range(6)] for k in range(14)]
+
+    def bars_bad(self, g):
+        return self.bars() != gen.hud(g, gen.time_blocks(g.month, g.rules["months"]) if g.winner is None else 20)
 
     def tool_step(self, way):
         """Fire held, the stick left or right, fire let go."""
@@ -110,10 +194,47 @@ def differ(a, b):
 
 
 def model_state(g):
+    a, b = gen.sides(g)
+    over = 0 if g.winner is None else {a: 1, b: 2, G.NOBODY: 3}[g.winner]
     return {"lots": gen.lot_bytes(g), "ext": gen.ext_bytes(g),
-            "cursor": g.cursor[gen.sides(g)[0]], "tool": g.tool[gen.sides(g)[0]],
-            "money": tuple(g.money[p] for p in gen.sides(g)),
-            "halls": tuple(len(g.halls(p)) for p in gen.sides(g))}
+            "cursor": (g.cursor[a], g.cursor[b]), "tool": (g.tool[a], g.tool[b]),
+            "money": (g.money[a], g.money[b]),
+            "halls": (len(g.halls(a)), len(g.halls(b))),
+            "people": (g.people(a), g.people(b)),
+            "month": g.month, "over": over}
+
+
+SCRIPT = {"T": [("", True)] * 2 + [("R", True)] * 2 + [("", True)] + [("", False)] * 10,
+          "F": [("", True)] * 2 + [("", False)] * 13, None: [("", False)] * 15}
+for way in "UDLR":
+    SCRIPT[way] = [(way, False)] * 3 + [("", False)] * 12
+
+
+def play(lab, g, players, months, look_every=10):
+    """Two of the model's players play the cartridge, with a stick each: one
+    move a quarter of a second, as they play the model. -> bytes of picture
+    and bars found wrong on the way."""
+    sides = gen.sides(g)
+    wrong, looked = 0, 0
+    while g.winner is None and g.month < months:
+        moves = []
+        for side in sides:
+            move = players[side].choose(g, side)
+            if move not in (None, "F"):
+                g.act(side, move)           # a fire is the model's when the cartridge makes the mark
+            moves.append(SCRIPT[move])
+        g.tick += 1
+        for f in range(15):
+            lab.frame(stick=moves[0][f][0], fire=moves[0][f][1], stick1=moves[1][f][0], fire1=moves[1][f][1])
+        if (lab.state()["cursor"], lab.state()["tool"]) != (model_state(g)["cursor"], model_state(g)["tool"]):
+            lab.bad += 1
+            lab.first_bad = lab.first_bad or "month %d: the cursors or tools differ" % g.month
+        if g.month >= looked + look_every and not lab.z("MS"):
+            looked = g.month
+            lab.settle()
+            wrong += lab.picture_bad(g) + lab.bars_bad(g)
+    lab.settle()
+    return wrong + lab.picture_bad(g) + lab.bars_bad(g)
 
 
 def midgame(land, months):
@@ -140,52 +261,54 @@ def main():
     lab = Cart(ROM, SYM)
     ok = lab.settle()
     g = G.Game(1)
+    lab.follow(g)
     r.append((ok and lab.z("LANDN") == 1, "power on: land 1, drawn after %d frames" % lab.n))
-    r.append((lab.g(160) == g.land, "the land in RAM is the model's"))
-    r.append((lab.state() == model_state(g), "the towns start as the model's do: halls, cursor, money"))
+    r.append((lab.g(160) == gen.land_ram(g.land), "the land in RAM is the model's"))
+    r.append((lab.state() == model_state(g), "the towns start as the model's do: halls, cursors, money"))
     dice = G.Dice(1 + 77).state
     r.append((lab.z("DICE") + 256 * lab.z("DICE", 1) == dice, "the dice start where the model's do"))
     r.append((lab.picture_bad(g) == 0, "both copies of the picture are the model's"))
-    r.append((lab.bars() == gen.hud(g), "the bars are the model's"))
-    lab.frames(20)
-    lab.settle()
-    seen = {bool(lab.z("BLINK") & 0x10)}
-    blink_ok = lab.picture_bad(g) == 0
-    lab.frames(16)
-    lab.settle()
-    seen.add(bool(lab.z("BLINK") & 0x10))
-    r.append((blink_ok and lab.picture_bad(g) == 0 and len(seen) == 2,
-              "the cursor's bars come and go, and the picture is right both ways"))
+    r.append((not lab.bars_bad(g), "the bars are the model's"))
+    seen, blink_bad = set(), 0
+    for _ in range(4):
+        lab.frames(9)
+        lab.settle()
+        seen.add(bool(lab.z("BLINK") & 0x10))
+        blink_bad += lab.picture_bad(g)
+    r.append((blink_bad == 0 and len(seen) == 2,
+              "the cursors' bars come and go, and the picture is right both ways"))
 
     # Other lands: the ends of each slice of them, SELECT, and round to 1.
     bad = []
     for n in (2, 85, 86, 170, 171, 255, 137):
-        ok = lab.start(n)
-        g = G.Game(n)
-        if not ok or lab.g(160) != g.land or lab.state() != model_state(g) or lab.picture_bad(g):
+        g = lab.start(n)
+        if g is None or lab.g(160) != gen.land_ram(g.land) or lab.state() != model_state(g) or lab.picture_bad(g):
             bad.append(n)
     r.append((not bad, "lands 2, 85, 86, 137, 170, 171 and 255 load as the model's (wrong: %s)" % bad))
     lab.start(254)
+    lab.model = None
     lab.press(select=True)
     a = lab.settle() and lab.z("LANDN") == 255
     lab.press(select=True)
-    b = lab.settle() and lab.z("LANDN") == 1 and lab.g(160) == G.Game(1).land
+    b = lab.settle() and lab.z("LANDN") == 1 and lab.g(160) == gen.land_ram(G.Game(1).land)
     r.append((a and b, "SELECT is the next land, and after 255 comes 1"))
 
-    # The stick: a walk all over the land, against the model's cursor.
-    lab.start(3)
-    g = G.Game(3)
+    # The sticks: a walk all over the land, against the model's cursors.
+    g = lab.start(3)
+    a, b = gen.sides(g)
     rnd = random.Random(5)
     bad = 0
-    for i in range(160):
-        way = rnd.choice("UDLR") if i >= 40 else "L" * 12 + "U" * 9 + "R" * 11 + "D" * 8
-        way = way[i] if i < 40 else way
-        lab.press(stick=way)
-        g.act(gen.sides(g)[0], way)
-        bad += lab.z("CUR") != g.cursor[gen.sides(g)[0]]
+    for i in range(120):
+        way = ("L" * 12 + "U" * 9 + "R" * 11 + "D" * 8)[i] if i < 40 else rnd.choice("UDLR")
+        way1 = rnd.choice("UDLR")
+        for f in range(6):
+            lab.frame(stick=way if f < 3 else "", stick1=way1 if f < 3 else "")
+        g.act(a, way)
+        g.act(b, way1)
+        bad += lab.state()["cursor"] != model_state(g)["cursor"]
     lab.settle()
     r.append((bad == 0 and lab.picture_bad(g) == 0,
-              "160 pushes of the stick: the cursor is where the model's is, and stops at the edges"))
+              "120 pushes of each stick: both cursors are where the model's are, and stop at the edges"))
     for _ in range(9):
         lab.press(stick="L")
     row = lab.z("CUR") // 10
@@ -198,41 +321,8 @@ def main():
     r.append((few in (1, 2) and lab.z("CUR") == row * 10 + 9,
               "a held stick moves once, waits, then moves again and again to the edge"))
 
-    # Marking from the first position: only beside the hall, and money runs out.
-    lab.start(1)
-    g = G.Game(1)
-    rnd = random.Random(11)
-    bad, done, first = 0, 0, ""
-    for i in range(120):
-        k = rnd.random()
-        if i % 6 == 0:                      # back to the hall, or beside it
-            g.cursor[gen.sides(g)[0]] = rnd.choice([g.home[gen.sides(g)[0]]] + G.BESIDE[g.home[gen.sides(g)[0]]])
-            lab.poke("CUR", g.cursor[gen.sides(g)[0]])
-        if i % 40 == 39:                    # and its first money again
-            g.money[gen.sides(g)[0]] = 12
-            lab.poke("MONEY", 12)
-        if k < 0.5:
-            way = rnd.choice("UDLR")
-            lab.press(stick=way)
-            g.act(gen.sides(g)[0], way)
-        elif k < 0.65:
-            way = rnd.choice("LR")
-            lab.tool_step(way)
-            g.tool[gen.sides(g)[0]] = (g.tool[gen.sides(g)[0]] + (1 if way == "R" else -1)) % 4
-        else:
-            lab.fire()
-            done += g.mark(gen.sides(g)[0], g.cursor[gen.sides(g)[0]], g.tool[gen.sides(g)[0]])
-        if lab.state() != model_state(g):
-            bad += 1
-            first = first or "move %d: %s" % (i, differ(lab.state(), model_state(g)))
-    lab.poke("DP", 0)
-    lab.poke("HUDN", 0)
-    lab.settle()
-    r.append((bad == 0 and done >= 3, "a new game: 120 moves, tools and fires, %d lots marked, all as the model. %s"
-              % (done, first)))
-    r.append((lab.picture_bad(g) == 0 and lab.bars() == gen.hud(g), "and the picture and the bars after them"))
-
-    # Marking in the middle of a game: every rule of what may be marked.
+    # Marking in the middle of a game, the first player's stick: every rule
+    # of what may be marked. The months go by meanwhile, in both.
     seen = {}
     bad = pic_bad = 0
     steps, first = 0, ""
@@ -241,60 +331,78 @@ def main():
         assert g.winner is None
         lab.start(land)
         lab.give(g)
+        a, b = gen.sides(g)
         rnd = random.Random(land)
-        for i in range(260):
-            if i % 4 == 0:                  # put the cursor somewhere: half the time on a lot of the town's
-                mine = [j for j in range(80) if g.owner[j] == gen.sides(g)[0]]
-                near = [j for j in range(80) if g.owner[j] == G.NOBODY and g.reaches(gen.sides(g)[0], j)]
+        for i in range(200):
+            if g.winner is not None:
+                break
+            lab.calm()
+            if i % 4 == 0:                  # put the cursor somewhere likely
+                mine = [j for j in range(80) if g.owner[j] == a]
+                near = [j for j in range(80) if g.owner[j] == G.NOBODY and g.reaches(a, j)]
                 k = rnd.random()
                 spot = (rnd.choice(mine) if mine and k < 0.4 else rnd.choice(near) if near and k < 0.8
                         else rnd.randrange(80))
-                g.cursor[gen.sides(g)[0]] = spot
+                g.cursor[a] = spot
                 lab.poke("CUR", spot)
             if i % 9 == 0:                  # and give it money, or take it away
-                g.money[gen.sides(g)[0]] = rnd.choice((0, 2, 4, 9, 30, 60, 99))
-                lab.poke("MONEY", g.money[gen.sides(g)[0]])
+                g.money[a] = rnd.choice((0, 2, 4, 9, 30, 60, 99))
+                lab.poke("MONEY", g.money[a])
             k = rnd.random()
             if k < 0.25:
                 way = rnd.choice("UDLR")
                 lab.press(stick=way)
-                g.act(gen.sides(g)[0], way)
+                g.act(a, way)
             elif k < 0.5:
                 way = rnd.choice("LR")
                 lab.tool_step(way)
-                g.tool[gen.sides(g)[0]] = (g.tool[gen.sides(g)[0]] + (1 if way == "R" else -1)) % 4
+                g.tool[a] = (g.tool[a] + (1 if way == "R" else -1)) % 4
             else:
-                i0, kind = g.cursor[gen.sides(g)[0]], g.tool[gen.sides(g)[0]]
+                i0, kind = g.cursor[a], g.tool[a]
                 was = (g.owner[i0], g.kind[i0], g.size[i0])
-                cost = g.price(gen.sides(g)[0], i0, kind)
-                did = g.mark(gen.sides(g)[0], i0, kind)
-                what = ("refused: no such mark" if cost is None else "refused: no money" if not did
+                cost = g.price(a, i0, kind)
+                what = ("refused: no such mark" if cost is None else "refused: no money" if cost > g.money[a]
                         else "a hall founded" if kind == G.HALL
-                        else "a rally" if was[0] == gen.sides(g)[0] and was[1] == kind
-                        else "a lot rebuilt as another kind" if was[0] == gen.sides(g)[0]
+                        else "a rally" if was[0] == a and was[1] == kind
+                        else "a lot rebuilt as another kind" if was[0] == a
                         else "wood cleared" if g.land[i0] == G.WOOD else "new ground")
-                seen[what] = seen.get(what, 0) + 1
+                if not lab.z("MS"):         # (one made during the sums may meet a changed land)
+                    seen[what] = seen.get(what, 0) + 1
                 lab.fire()
             steps += 1
+            lab.calm()
             if lab.state() != model_state(g):
                 bad += 1
                 first = first or "land %d move %d: %s" % (land, i, differ(lab.state(), model_state(g)))
-        for i, p in enumerate(gen.sides(g)):    # the cartridge counts people at the month's end,
-            lab.poke("PEOPLE", g.people(p), i)  # and no month passes here
-        lab.poke("DP", 0)
-        lab.poke("HUDN", 0)
-        lab.settle()
-        pic_bad += lab.picture_bad(g) + (lab.bars() != gen.hud(g))
+        lab.redraw()
+        pic_bad += lab.picture_bad(g) + lab.bars_bad(g)
     kinds = ("new ground", "wood cleared", "a lot rebuilt as another kind", "a rally", "a hall founded",
              "refused: no money", "refused: no such mark")
     r.append((bad == 0 and all(seen.get(k) for k in kinds),
-              "4 games part played, %d moves: every lot, the money and the halls as the model after each. " % steps
-              + first + " " + ", ".join("%s %d" % (k, seen.get(k, 0)) for k in kinds)))
+              "4 games part played, %d moves: every lot, the money, the halls and the people as the model "
+              "after each. " % steps + first + " " + ", ".join("%s %d" % (k, seen.get(k, 0)) for k in kinds)))
     r.append((pic_bad == 0, "and the picture and the bars at the end of each"))
 
-    # The bars, one at a time.
+    # Whole games, a model player on each stick.
+    for land, west, east in ((1, "spread", "hold"), (9, "bank", "spread"), (40, "hold", "bank")):
+        g = lab.start(land)
+        before = lab.months, lab.bad
+        players = {G.WEST: rivals.make(west, land), G.EAST: rivals.make(east, land + 5000)}
+        wrong = play(lab, g, players, g.rules["months"])
+        same = lab.state() == model_state(g)
+        r.append((lab.bad == before[1] and wrong == 0 and same and g.winner is not None,
+                  "land %d, %s against %s, to the end: %d months, each as the model's; the picture and bars "
+                  "every 10; ended by %s, the same winner. %s"
+                  % (land, west, east, lab.months - before[0], g.how, lab.first_bad)))
+    r.append((lab.bad == 0, "in all, %d months of sums compared, %d lots marked" % (lab.months, lab.marked)))
+    r.append((True, "a month's sums took %d to %d frames" % (min(lab.sums_frames), max(lab.sums_frames))))
+
+    # The bars, one at a time. No month is let start.
+    lab.start(1)
+    lab.model = None
     bad = 0
     for money in range(0, 100):
+        lab.poke("TICK", 0)
         lab.poke("MONEY", money)
         lab.poke("MONEY", 99 - money, 1)
         lab.poke("TOOL", money % 4)
@@ -312,13 +420,14 @@ def main():
     # The filled picture: the two copies turn about, the bars keep their colours.
     banks, cols = set(), set()
     for _ in range(8):
-        lab.run.frame(left_a=True)
-        lab.n += 1
+        lab.poke("TICK", 0)
+        lab.frame(left_a=True)
         banks.add(lab.z("dlbank"))
         cols.add((lab.z("colW"), lab.z("hudW")))
     r.append((banks == {1, 2} and len(cols) == 2 and len({c[1] for c in cols}) == 1,
               "left difficulty at A: the two copies of the picture take turns, the bars' colours stay"))
 
+    r.append((not lab.m.timer_overruns, "no work ran past the end of its time (%d times)" % len(lab.m.timer_overruns)))
     lab.finish(r)
     report(r)
 

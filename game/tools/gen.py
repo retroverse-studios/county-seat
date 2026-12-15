@@ -68,6 +68,11 @@ def money_blocks(money):
     return blocks
 
 
+def time_blocks(month, months):
+    """Blocks of the time bar left, each way from the middle, of 20."""
+    return round(20 * (1 - month / months))
+
+
 def mid(k):
     """A bar of k blocks each way from the middle: the six playfield bytes."""
     return colour.pf_bytes("." * (20 - k) + "#" * (2 * k) + "." * (20 - k))
@@ -89,8 +94,15 @@ def lot_bytes(g):
 
 
 def ext_bytes(g):
-    """And the second: months safe from being taken, months rallied."""
+    """And the second: months safe from being taken, months rallied. (Bit 7
+    of it in the cartridge says the lot must be drawn again.)"""
     return [g.cool[i] | (g.rallied[i] << 2) for i in range(LOTS)]
+
+
+def land_ram(land):
+    """The land as the cartridge's RAM has it: bit 7 on a lot at the right
+    edge and bit 6 on one at the left."""
+    return [k | (0x80 if i % W == W - 1 else 0x40 if i % W == 0 else 0) for i, k in enumerate(land)]
 
 
 def display_list(g, cursors=(), over=False):
@@ -161,6 +173,14 @@ def write(gen):
     with open(os.path.join(gen, "prices.inc"), "w") as f:
         f.write("; Made by tools/gen.py: what a house, a shop, works and a hall cost.\n")
         f.write("PriceOf .byte %s\n" % ", ".join(str(p) for p in PRICES))
+    with open(os.path.join(gen, "months.inc"), "w") as f:
+        r = G.RULES
+        f.write("; Made by tools/gen.py: numbers of the rules, and the time bar month by month.\n")
+        f.write("MONTHS = %d\nTOWN_FREE = %d\nMONTH_FRAMES = %d\n" % (r["months"], r["town_free"], 15 * r["ticks_a_month"]))
+        for name in ("hall_income", "prize_money", "shop_most", "shop_houses", "town_shift", "build_chance",
+                     "grow_chance", "rally", "works_bonus", "hall_guard", "cool", "prize_people", "max_money"):
+            f.write("R_%s = %d\n" % (name.upper(), r[name]))
+        rows(f, "TimeBlocks", [time_blocks(m, r["months"]) for m in range(r["months"] + 1)])
     with open(os.path.join(gen, "bars.inc"), "w") as f:
         f.write("; Made by tools/gen.py: the bars under and over the board.\n")
         rows(f, "MoneyBlocks", [money_blocks(m) for m in range(31)])
