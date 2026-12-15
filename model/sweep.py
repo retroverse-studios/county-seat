@@ -17,8 +17,9 @@ its fault, will be judged wrongly here. Take the best few to evolve.py.
 For each change:
   mirror games  each player against itself, both sides, on --lands lands.
                 These say whether an early lead decides the game.
-  cross games   every pair of the four different plans (spread, hold, bank,
-                one bred), both sides. These say whether one plan is best.
+  cross games   every pair of the three hand-written plans, both sides.
+                These say whether one plan is best. The bred players are
+                left out: they beat the hand-written ones under any rules.
 
 What is printed, and what we want:
   1/3    of games with a leader a third of the way in, the share that leader
@@ -99,13 +100,13 @@ def trial(pool, rules, bred, lands):
     everyone = PLANS + bred
     mirror = [(p, p, land, side, rules) for p in everyone
               for land in range(1, lands + 1) for side in (WEST, EAST)]
-    four = PLANS + bred[:1]
+    four = PLANS
     pairs = list(itertools.combinations(range(len(four)), 2))
     cross = [(four[a], four[b], land, side, rules) for a, b in pairs
-             for land in range(101, 101 + lands) for side in (WEST, EAST)]
+             for land in range(101, 101 + 2 * lands) for side in (WEST, EAST)]
     results = pool.map(match, mirror + cross, chunksize=8)
     m = average(results[:len(mirror)])
-    per = 2 * lands
+    per = 4 * lands
     gaps = []
     for i in range(len(pairs)):
         won = 100 * sum(s for s, _ in results[len(mirror) + i * per:len(mirror) + (i + 1) * per]) / per

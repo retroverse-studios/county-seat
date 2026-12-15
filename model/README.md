@@ -177,6 +177,19 @@ A narrower land leaves less room to come back, and the early leader wins more of
 
 It uses the same six players every time: the three hand-written plans and three bred on the land 10 lots wide (`bred.json`). They are not bred again for each change, so it is a rough guide. A change that looks good here is then bred for with `evolve.py`, more than once.
 
+The first sweep, 600 games a change, with the rules as they are at 74 (ahead at 1/3 wins) and 84 (at 2/3):
+
+| Change | 1/3 | 2/3 | Then bred for |
+| --- | --- | --- | --- |
+| No upkeep (`town_upkeep=0`) | 62 | 80 | Two runs: 75, 73, 68, 68. The gain went when the players adapted |
+| 4 minutes (`months=120`) | 65 | 85 | Not yet |
+| Upkeep from 16 lots (`town_free=16`) | 71 | 85 | One run: 65, 62, with a hall taken in 17 to 25 games in 100 |
+| 3 shops pay (`shop_most=3`) | 72 | 92 | No better than 4 |
+| No ring (`ring=0`) | 82 | 94 | |
+| No newcomers (`newcomers=0`) | 87 | 95 | |
+
+A figure here is good to about 5 either way. The sweep is right about what is plainly bad, and it was wrong about its best find: players that are not bred for a rule do not show what the rule does once someone plays to it.
+
 ## What the tournament says
 
 `python3 tourney.py --plans --games 100`, on 2026-12-14, under the rules as they stand. The three hand-written players, every pair on 100 lands, each side once. Games won, as a percentage; the row beat the column.
