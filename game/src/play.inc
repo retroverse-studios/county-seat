@@ -139,6 +139,7 @@ PlayWork
         lda MS
         bne .draw               ; a pass done: on to the next
         jsr Waiting             ; the month is over: the marks that waited for it
+        jsr Idle
         jmp .draw
 .out    rts
 .hud    lda HUDN                ; then the bars
@@ -166,7 +167,15 @@ PlayWork
         rts
 .words  lda GS                  ; and last, when the game is over, who won
         cmp #3
-        bcc .done
+        bcs .won
+        bit SWCHB               ; or, while it is on, the computer rival thinks
+        bmi .done
+        lda AS
+        cmp #3
+        bcs .done
+        FAR SL_RIVAL, RivalStep
+        rts
+.won
         lda MI
         cmp #BANNER_STEPS
         bcs .done
@@ -289,7 +298,10 @@ GameStart
         inc DICE+1
 .nc     lda #20
         sta TBAR
-        inc GS
+        bit SWCHB
+        bmi .people
+        FAR SL_RIVAL, RivalInit
+.people inc GS
         rts
 HomeLot .byte $1F, $2F          ; west's and east's: a hall, size 3
 OwnerOf .byte $10, $20
@@ -423,7 +435,10 @@ PlayInputs
         sta IB
         ldx #0
         jsr PlayInput
-        lda SWCHA
+        bit SWCHB               ; the right difficulty switch at B: the computer has the second town
+        bmi .two
+        jmp Hand
+.two    lda SWCHA
         eor #$FF
         asl
         asl
@@ -524,6 +539,92 @@ Wake    lda BLINK
         sta HUDN
 .shown  rts
 
+; Idle: the land or the money has changed. If the computer rival has no
+; target, it chooses again; one it has, it keeps until it has made the mark
+; or the mark cannot be made. Rethink: it chooses again whatever.
+        SUBROUTINE
+Idle    lda AS
+        cmp #3
+        beq .out
+Rethink bit SWCHB
+        bmi .out
+        lda #1
+        sta AS
+        lda #0
+        sta AI
+.out    rts
+
+; Hand: the computer rival's stick. Every so many frames, while it has a
+; target: one lot nearer it, across first; or one tool nearer the one it
+; wants; or, there with the tool and the money, the mark. Rival.choose.
+        SUBROUTINE
+Hand    lda AS
+        cmp #3
+        bne .out
+        lda MS
+        bne .out                ; not while the month's sums are done
+        dec ATICK
+        bne .out
+        ldx #R_LEVEL
+        jsr Rd0
+        tay
+        lda HandWait,y
+        sta ATICK
+        ldx #R_TLOT
+        jsr Rd0
+        sta ML
+        inx
+        jsr Rd0
+        sta MK
+        ldy CUR+1
+        cpy ML
+        beq .there
+        ldx ML
+        lda ColOf,x
+        cmp ColOf,y
+        beq .row
+        lda #$80
+        bcs .move
+        lda #$40
+        bne .move
+.row    lda #$20
+        cpy ML
+        bcc .move
+        lda #$10
+.move   pha
+        tya
+        jsr Queue
+        pla
+        ldx #1
+        jsr MoveCur
+        lda CUR+1
+        jmp Queue
+.there  lda TOOL+1
+        cmp MK
+        beq .fire
+        clc
+        adc #1
+        and #$03
+        sta TOOL+1
+        lda #0
+        sta HUDN
+.out    rts
+.fire   lda #1
+        sta PL
+        jsr Price
+        bcc Rethink             ; it cannot be done now
+        lda MONEY+1
+        cmp COST
+        bcc .out                ; it waits for the money
+        ldx #R_FIRED
+        lda ML
+        jsr Wr0
+        lda #4                  ; the target is spent
+        sta AS
+        ldx #1
+        jmp Mark
+HandWait .byte 45, 30, 15       ; easy, normal, hard: frames to a move
+
 ; Waiting: the month's sums are done. Each town's mark that waited for
 ; them is made now, the first town's first.
         SUBROUTINE
@@ -582,11 +683,12 @@ Mark    stx PL
         lda TOOL,x
         sta MK
         jsr Price
-        bcc No
-        ldx PL
+        bcs .can
+.no     jmp No
+.can    ldx PL
         lda MONEY,x
         cmp COST
-        bcc No
+        bcc .no
         sbc COST
         sta MONEY,x
         lda MF
@@ -637,7 +739,8 @@ Mark    stx PL
         bne .show
         ldx PL
         inc HALLS,x
-.show   lda ML
+.show   jsr Idle
+        lda ML
         jsr Queue
         lda #0
         sta HUDN

@@ -14,6 +14,8 @@ SL_MENU         = 0             ; room 0, where the kit starts: the game
 SL_LANDS        = 1             ; three slices of lands, 85 in each
 SL_DRAW         = 4             ; drawing a lot and the bars
 SL_MONTH        = 5             ; the month's sums
+SL_RIVAL        = 6             ; the computer rival's choosing
+RIVAL_LEVEL     = 1             ; 0 easy, 1 normal, 2 hard, until there is a menu to choose it
 
 KIT_NO_MULTIPLY     = 1         ; parts of the kit this cartridge does not use
 KIT_NO_CELLS        = 1
@@ -120,8 +122,14 @@ ZPEND   = PLAYZP_END
         include "months.inc"
         ECHO "slice 5, the month:", [$F800 - *]d, "bytes free"
 
-        org [SL_MONTH + 1] * $800
+        org SL_RIVAL * $800
         rorg $F000
-        ds (SLICES - SL_MONTH - 2) * $800, $FF
+        include "rival.inc"
+        include "grid6.inc"
+        ECHO "slice 6, the rival:", [$F800 - *]d, "bytes free"
+
+        org [SL_RIVAL + 1] * $800
+        rorg $F000
+        ds (SLICES - SL_RIVAL - 2) * $800, $FF
 
         include "kit_fixed.inc"

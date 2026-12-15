@@ -197,6 +197,20 @@ When the test first played a whole game on the cartridge beside the Python versi
 
 Then I played it, and asked for three things. The pointer on the tools was a block in the player's colour; I wanted it white, the width of the picture and flashing, like the cursor on the board, and then a line over and under as the cursor has, broken for the second player as their cursor is. And I asked whether the end of a game could declare a winner over the middle of the board. It now says PLAYER 1 WINS, PLAYER 2 WINS or DRAW in the winner's colour. That change left four bits set that no television shows, and the test caught them: the picture's bytes no longer matched in the next game.
 
+### The computer rival
+
+The rival in the Python version could not go into the cartridge as it was: it chooses with fractions and Python's random numbers. So it was written again in whole numbers, first in Python (`model/cart_rival.py`), then in the cartridge, and the test gives both the same positions and expects the same choice.
+
+What went wrong:
+
+- The first scoring code took longer than a frame allows and the picture stopped. I measured each part in the test's emulator and set its limits from the measurements. A lot on the border is now scored in two halves.
+- There was no memory left. The rival uses the second stick's memory, which is idle when the computer plays.
+- Rolling its chance as the game's dice do took too long. Its chance is one turn of the shift register, changed in the Python version too so the two still agree.
+- In whole games the easy rival marked 10 lots in 150 months. It chose a new target every month and its slow hand never arrived. It now keeps a target until the mark is made, and marks 52 to 117 lots a game.
+- That last change made the three levels too alike. Still to tune.
+
+Until there is an options screen, the right difficulty switch chooses between the computer and a second player.
+
 ## How the work is checked
 
 I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
@@ -219,7 +233,7 @@ Mistakes may remain. If you find one, please [open an issue](https://github.com/
 
 ## What is still open
 
-The cartridge plays a whole game for two players; the computer rival, the menu and the sounds are not built. The look is chosen: the colour screen in [`colour-test/`](colour-test/). On the land 10 lots wide the early leader still wins about 7 games in 10 between equal players, more than I wanted. Sound, music, a warning in the last 30 seconds and fog against the computer are ideas, not built. How the cartridge shows which shops are paying is not decided. Whether five minutes is the right length, and whether the easy, normal and hard rivals are right for a person, need playing. The open questions are listed in [`BRIEF.md`](BRIEF.md), and the rules and every number are in [`model/README.md`](model/README.md).
+The cartridge plays a whole game for two players or against a computer rival; the menu and the sounds are not built. The look is chosen: the colour screen in [`colour-test/`](colour-test/). On the land 10 lots wide the early leader still wins about 7 games in 10 between equal players, more than I wanted. Sound, music, a warning in the last 30 seconds and fog against the computer are ideas, not built. How the cartridge shows which shops are paying is not decided. Whether five minutes is the right length, and whether the easy, normal and hard rivals are right for a person, need playing. The open questions are listed in [`BRIEF.md`](BRIEF.md), and the rules and every number are in [`model/README.md`](model/README.md).
 
 ## Log
 

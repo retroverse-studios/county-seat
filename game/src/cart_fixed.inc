@@ -181,6 +181,35 @@ Wr0     ldy #RAM_G
         sta G0W,x
         bne GBack               ; always: Y is not 0
 
+; RvIn, RvOut: what the computer rival's scoring keeps from one call to
+; the next (rival.inc), from the game's RAM to the variables and back.
+        SUBROUTINE
+RvIn    ldy #RAM_G
+        sty $3E
+        ldx #4
+.a      lda G0+R_LEVEL,x
+        sta PP,x
+        dex
+        bpl .a
+        ldx #2
+.b      lda G0+R_BEST,x
+        sta ML,x
+        dex
+        bpl .b
+        bmi GBack
+RvOut   ldy #RAM_G
+        sty $3E
+        ldx #2
+.c      lda ML,x
+        sta G0W+R_BEST,x
+        dex
+        bpl .c
+        lda MW
+        sta G0W+R_DICE
+        lda ME
+        sta G0W+R_DICE+1
+        jmp GBack
+
 ; WrH: A to byte X of the bars. Keeps X, loses Y.
 WrH     ldy #RAM_DL
         sty $3E
@@ -227,6 +256,8 @@ Ring    ldy #RAM_G
         ldy #7
 .n      lda #0
         sta pbuf,y
+        lda #$20                ; (beyond the land's edge counts as water)
+        sta pbuf+8,y
         lda RingEdge,y
         and pkeep
         bne .next

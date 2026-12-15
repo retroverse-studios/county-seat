@@ -46,6 +46,13 @@ MK      ds 1                    ; and the kind
 MF      ds 1                    ; 1: the mark is a rally
 COST    ds 1
 
+; The computer rival, when it plays the second town, keeps its own in what
+; the second stick would use.
+AS      = PB+1                  ; 1 and 2 it is choosing a target (rival.inc), 3 it has one,
+                                ;   4 there is nothing it wants
+AI      = PJ1                   ; the lot its choosing has reached
+ATICK   = RPT+1                 ; frames until it next moves its hand
+
 ; Scratch with names. None of it lasts from one call of Work to the next.
 IJ      = pbuf+13               ; a player's stick this frame, as the kit keeps it
 IN      = pbuf+14               ;   pushed this frame and not last

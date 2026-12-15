@@ -206,19 +206,17 @@ About seven positions in ten are settled whatever the dice do, and the dice turn
 
 Michael's decision, 2026-12-15: both are kept, as game variations. The standard game is the rules as they are. The second, `boom` here (the name is a working one), has upkeep from 16 lots. `VARIATIONS` in `game.py` holds them, and the cartridge will offer the choice on its options menu.
 
-**The rival the cartridge will have** (`python3 cart_rival.py`)
+**The rival the cartridge has** (`python3 cart_rival.py`)
 
-The three plans choose with Python's random numbers, which a 2600 cannot copy. `cart_rival.py` is the same good sense in whole numbers, with chance from a shift register, written so the cartridge's rival can make exactly its choices and be checked against it. Games won in 100 against the three plans at their hardest, 50 lands, a side each:
+The three plans choose with Python's random numbers, which a 2600 cannot copy. `cart_rival.py` is the same good sense in whole numbers, with chance from one turn of a shift register, and it keeps a target until the mark is made. The cartridge's rival is tested to make exactly its choices. Games won in 100 against the three plans at their hardest, 50 lands, a side each:
 
 | The cartridge's rival | v spread | v hold | v bank |
 | --- | --- | --- | --- |
-| Hard, playing spread | 59 | 49 | 38 |
-| Hard, playing hold | 42 | 43 | 40 |
-| Hard, playing bank | 47 | 54 | 48 |
-| Normal, the three plans | 22 to 26 | 20 to 41 | 16 to 31 |
-| Easy, the three plans | 2 to 17 | 20 to 29 | 6 to 22 |
+| Hard | 31 to 42 | 39 to 48 | 31 to 37 |
+| Normal | 27 to 37 | 31 to 45 | 25 to 33 |
+| Easy | 6 to 25 | 29 to 33 | 10 to 33 |
 
-So the hard one is about level with the Python plans, and the two lower levels are clearly easier.
+The three levels are closer together than they should be: hard and normal differ by about 5 games in 100. That is still to tune.
 
 **Players that choose by chance** (`python3 random_play.py`, 200 games a pairing). One mashes the stick. One makes any move the rules allow, on any lot. Against the three plans and a bred player, the first won at most 1 game in 100 and the second at most 2. So a plan matters, which is the least a strategy game must show.
 

@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(ROOT, "kit", "tools"))
 import gen                                  # noqa: E402
 from labtest import Lab, report             # noqa: E402
 import rivals                               # noqa: E402
+import cart_rival                           # noqa: E402
 
 G = gen.G
 WEST, EAST = G.WEST, G.EAST
@@ -41,6 +42,9 @@ class Cart(Lab):
         self.first_bad = ""
         self.months = 0
         self.marked = 0
+        self.two = True                 # the right difficulty switch at A: two players
+        self.rival_marks = 0            # lots the cartridge's own rival marked
+        self.rival_refused = 0          #   and marks of its that the model would not have
 
     def follow(self, g):
         self.model = g
@@ -60,7 +64,7 @@ class Cart(Lab):
             let_go = [(k, self.z("CUR", k)) for k, now in ((0, fire), (1, fire1))
                       if self.z("PB", k) & 0xC0 == 0x80 and not now]
         lines = self.run.frame(stick=stick, fire=fire, reset=reset, select=select,
-                               stick1=stick1, fire1=fire1, left_a=left_a)
+                               stick1=stick1, fire1=fire1, left_a=left_a, right_a=self.two)
         if lines != 262:
             self.bad_frames.append((self.n, lines))
         self.n += 1
@@ -72,6 +76,16 @@ class Cart(Lab):
                 self.pending[k] = lot
             else:
                 self.marked += g.mark(sides[k], lot, g.tool[sides[k]])
+        if not self.two:                        # the cartridge's rival marked a lot
+            lot = self.rv("R_FIRED")
+            if lot != 0xFF:
+                self.rv("R_FIRED", 0xFF)
+                it = sides[1]
+                g.cursor[it], g.tool[it] = lot, self.z("TOOL", 1)
+                ok = g.mark(it, lot, g.tool[it])
+                self.marked += ok
+                self.rival_marks += ok
+                self.rival_refused += not ok
         if not sums and self.z("MS"):
             self.sums_began = self.n
         if sums and not self.z("MS"):           # the month's sums are done
@@ -88,6 +102,12 @@ class Cart(Lab):
             if cart != model:
                 self.bad += 1
                 self.first_bad = self.first_bad or "month %d: %s" % (g.month, differ(cart, model))
+
+    def rv(self, name, value=None):
+        """One of the computer rival's bytes in the game's RAM."""
+        if value is None:
+            return self.m.e3ram[RAM_G][self.sym[name]]
+        self.m.e3ram[RAM_G][self.sym[name]] = value
 
     def calm(self):
         """Run until no month's sums are being done."""
@@ -240,6 +260,61 @@ def play(lab, g, players, months, look_every=10):
             wrong += lab.picture_bad(g) + lab.bars_bad(g)
     lab.settle()
     return wrong + lab.picture_bad(g) + lab.bars_bad(g)
+
+
+PLANS = list(cart_rival.NUMBERS)
+LEVELS = ["easy", "normal", "hard"]
+
+
+def rival_choice(lab, g, plan, level, seed):
+    """The cartridge's rival chooses on the position it has been given.
+    -> (its target, the model rival's, the two shift registers the same, frames it took)."""
+    it = gen.sides(g)[1]
+    rv = cart_rival.CartRival(plan, seed, level)
+    lab.rv("R_PLAN", PLANS.index(plan))
+    lab.rv("R_LEVEL", LEVELS.index(level))
+    lab.rv("R_DICE", rv.dice.state & 0xFF)
+    lab.m.e3ram[RAM_G][lab.sym["R_DICE"] + 1] = rv.dice.state >> 8
+    lab.poke("AS", 1)
+    lab.poke("AI", 0)
+    lab.poke("ATICK", 250)              # its hand keeps still
+    lab.poke("TICK", 0)                 # and no month starts
+    want = rv.pick(g, it)
+    frames = 0
+    while lab.z("AS") < 3 and frames < 110:
+        lab.frame()
+        frames += 1
+    got = (lab.rv("R_TLOT"), lab.rv("R_TKIND")) if lab.z("AS") == 3 else None
+    dice = lab.rv("R_DICE") | lab.m.e3ram[RAM_G][lab.sym["R_DICE"] + 1] << 8
+    return got, want, dice == rv.dice.state, frames
+
+
+def play_rival(lab, g, plan, months, look_every=10):
+    """One of the model's players on the first stick against the cartridge's
+    own rival. -> bytes of picture and bars found wrong on the way."""
+    me, it = gen.sides(g)
+    player = rivals.make(plan, 1)
+
+    def look():
+        lab.settle()
+        g.cursor[it], g.tool[it] = lab.z("CUR", 1), lab.z("TOOL", 1)
+        return lab.picture_bad(g) + lab.bars_bad(g)
+
+    wrong, looked = 0, 0
+    while g.winner is None and g.month < months:
+        move = player.choose(g, me)
+        if move not in (None, "F"):
+            g.act(me, move)
+        g.tick += 1
+        for f in range(15):
+            lab.frame(stick=SCRIPT[move][f][0], fire=SCRIPT[move][f][1])
+        if (lab.z("CUR"), lab.z("TOOL")) != (g.cursor[me], g.tool[me]):
+            lab.bad += 1
+            lab.first_bad = lab.first_bad or "month %d: the first cursor or tool differs" % g.month
+        if g.month >= looked + look_every and not lab.z("MS"):
+            looked = g.month
+            wrong += look()
+    return wrong + look()
 
 
 def midgame(land, months):
@@ -399,6 +474,52 @@ def main():
                   "land %d, %s against %s, to the end: %d months, each as the model's; the picture and bars "
                   "every 10; ended by %s, the same winner. %s"
                   % (land, west, east, lab.months - before[0], g.how, lab.first_bad)))
+    # The computer rival. Its choice, on positions given to it, against the
+    # model's rival (../model/cart_rival.py) with the same shift register.
+    lab.two = False
+    n, bad, first, took = 0, 0, "", []
+    for k, (land, months) in enumerate(((1, 5), (1, 30), (9, 60), (40, 90), (3, 20), (7, 45), (12, 70),
+                                        (20, 110), (33, 15), (50, 55), (77, 80), (101, 35))):
+        g = midgame(land, months)
+        if g.winner is not None:
+            continue
+        lab.start(land)
+        lab.give(g)
+        it = gen.sides(g)[1]
+        for j, money in enumerate((g.money[it], 25, 70)):
+            g.money[it] = money
+            lab.poke("MONEY", money, 1)
+            plan, level = PLANS[(k + j) % 3], LEVELS[(k // 3 + j) % 3]
+            got, want, dice, frames = rival_choice(lab, g, plan, level, land)
+            n += 1
+            took.append(frames)
+            if got != want or not dice:
+                bad += 1
+                first = first or "land %d month %d, %s %s, money %d: the cartridge %s, the model %s" \
+                    % (land, g.month, plan, level, money, got, want)
+    r.append((bad == 0 and n >= 30, "the computer rival, given %d positions, chose the lot and the kind the "
+              "model's rival chose, with its shift register left the same. %s" % (n, first)))
+    r.append((max(took) < 60, "it took %d to %d frames to choose" % (min(took), max(took))))
+
+    # Whole games against it: a model player on the first stick.
+    for land, plan, level in ((2, "spread", 1), (3, "bank", 2), (13, "hold", 0)):
+        g = lab.start(land)
+        lab.rv("R_LEVEL", level)
+        before = lab.months, lab.bad, lab.rival_marks
+        wrong = play_rival(lab, g, plan, g.rules["months"])
+        g.cursor[gen.sides(g)[1]], g.tool[gen.sides(g)[1]] = lab.z("CUR", 1), lab.z("TOOL", 1)
+        same = lab.state() == model_state(g)
+        marks = lab.rival_marks - before[2]
+        won = "nobody" if g.winner == G.NOBODY else "the rival" if g.winner == gen.sides(g)[1] else "the model's player"
+        r.append((lab.bad == before[1] and wrong == 0 and same and g.winner is not None and marks >= 20,
+                  "land %d, the model's %s against the cartridge's rival (%s, playing %s), to the end: %d months, "
+                  "each as the model's; the rival marked %d lots; ended by %s, %s won. %s"
+                  % (land, plan, LEVELS[level], PLANS[land % 3], lab.months - before[0], marks, g.how, won,
+                     lab.first_bad)))
+    r.append((lab.rival_refused == 0, "every mark the rival made was one the model allows (%d were not)"
+              % lab.rival_refused))
+    lab.two = True
+
     r.append((lab.bad == 0, "in all, %d months of sums compared, %d lots marked" % (lab.months, lab.marked)))
     r.append((True, "a month's sums took %d to %d frames" % (min(lab.sums_frames), max(lab.sums_frames))))
 

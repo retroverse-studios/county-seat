@@ -211,6 +211,10 @@ def write(gen):
         f.write("ColRev  .byte %s\n" % dotbytes([0x80 * v for v in colour.COL_REV]))
         f.write("ColHigh .byte %s\n" % dotbytes([0x80 * v for v in colour.COL_HIGH]))
         f.write("ColKeep .byte %s\n" % dotbytes([0x0F if v else 0xF0 for v in colour.COL_HIGH]))
+    with open(os.path.join(gen, "grid6.inc"), "w") as f:
+        f.write("; Made by tools/gen.py: a lot's column and row, again, for the rival's slice.\n")
+        rows(f, "ColOf6", [i % W for i in range(LOTS)], 10)
+        rows(f, "RowOf6", [i // W for i in range(LOTS)], 10)
     with open(os.path.join(gen, "grid.inc"), "w") as f:
         f.write("; Made by tools/gen.py: a lot's column and row.\n")
         rows(f, "ColOf", [i % W for i in range(LOTS)], 10)

@@ -13,11 +13,12 @@ In Stella, F2 is RESET (Fn+F2 on a Mac laptop) and F1 is SELECT.
 
 ## What it does so far
 
-Two players, a stick each. There is no computer rival yet, no menu and almost no sound.
+One player against the computer, or two players with a stick each. There is no menu yet and almost no sound.
 
 | Control | What it does |
 | --- | --- |
 | Stick | Moves your cursor a lot at a time |
+| Right difficulty switch | B: the computer plays the second town. A: two players |
 | Fire, pressed and let go | Marks the lot for the tool the pointer is on |
 | Fire held, with left or right | Chooses the tool: house, shop, works, hall |
 | RESET | The same land again |
@@ -50,11 +51,12 @@ The second picture is from a build that ends after four months, made to look at 
 `make test` drives the cartridge with the sticks and buttons in a cycle-exact model of the console's processor, gives the Python version the same moves, and compares the cartridge's memory with it.
 
 - The 255 lands in the ROM are the Python version's.
-- Three whole games, a computer player from the Python version on each stick: after every month, every lot, both towns' money, halls and people were the same, and the same town won. Two ran the 150 months to the clock and one ended in month 58 when a hall fell. 404 months and 666 marked lots in all.
+- The computer rival, given 36 positions, chose the lot and the kind that its Python version chose. Three whole games were played against it, one at each level, with a computer player from the Python version on the first stick: every month agreed, and every mark it made was one the rules allow.
+- Three whole games, a computer player from the Python version on each stick: after every month, every lot, both towns' money, halls and people were the same, and the same town won. Two ran the 150 months to the clock and one ended in month 58 when a hall fell. 946 months and 1,274 marked lots in all, with the games against the rival.
 - 665 moves in four part-played games covered each kind of mark and each kind of refusal.
 - The picture's bytes and the bars' bytes were compared with the Python version at the start, every ten months, and at the end, with the words that say who won.
-- All 50,348 frames were 262 lines, and no work ran past its time.
+- All 117,793 frames were 262 lines, and no work ran past its time.
 
 Not checked: a drawn game. The picture was compared as bytes in memory; two frames from a second emulator were looked at. The second emulator reports one frame of 260 lines at frame 51 of every ROM built on the kit, whatever the ROM is doing; the first reports none.
 
-Still to build: the computer rival, the menu (one or two players, the two game variations, fog), the sounds, and the warning in the last 30 seconds.
+Still to build: the menu (one or two players, the two game variations, fog), the sounds, and the warning in the last 30 seconds.

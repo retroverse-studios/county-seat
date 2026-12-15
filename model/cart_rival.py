@@ -9,12 +9,14 @@ that the cartridge's rival can be written to make exactly these choices and
 be checked against this file.
 
 What is different from a plan in rivals.py:
-  - a score is capped at 55, times 4, plus a little chance: one byte from
-    the shift register, of which the hard rival keeps 1 bit, the normal 4
-    and the easy 5. The first best score wins.
+  - a score is capped at 55, times 4, plus a little chance: the shift
+    register is turned once, and of its low byte the hard rival keeps 1
+    bit, the normal 4 and the easy 5. The first best score wins.
   - it does not hold back from works when its town is losing money. Works
     cost nothing a month under the rules as they are.
   - it does not look a step ahead.
+  - it keeps a target until the mark is made or cannot be made, where a
+    plan chooses afresh every month. A slow hand gets there that way.
 """
 from game import EAST, LOTS, TOOLS, WATER, WEST, Dice
 from rivals import Bank, Hold, Plan, Spread
@@ -35,6 +37,21 @@ class CartRival(Plan):
             setattr(self, k, getattr(NUMBERS[plan], k))
         self.dice = Dice(seed + 300)
 
+    def turn(self):
+        """One turn of the shift register, where the game's dice take eight:
+        the cartridge has not the time for more. -> its low byte."""
+        d = self.dice
+        low = d.state & 1
+        d.state >>= 1
+        if low:
+            d.state ^= 0xB400
+        return d.state & 0xFF
+
+    def choose(self, game, side):
+        if self.target is not None:
+            self.chosen = game.month        # kept from month to month
+        return super().choose(game, side)
+
     def look(self, game, side):
         super().look(game, side)
         self.spare = 99
@@ -51,7 +68,7 @@ class CartRival(Plan):
                 score = self.score(game, side, lot, kind)
                 if score <= 0:
                     continue
-                value = min(score, CAP) * 4 + (self.dice.byte() & self.mask)
+                value = min(score, CAP) * 4 + (self.turn() & self.mask)
                 if value > best:
                     best, choice = value, (lot, kind)
         return choice

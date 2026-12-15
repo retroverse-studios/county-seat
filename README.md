@@ -15,7 +15,7 @@ A real-time strategy game for the **Atari 2600**, in the making. Two rival towns
 | [`MAKING-OF.md`](MAKING-OF.md) | How the game is being made, in order: what was tried, what was turned down and why |
 | [`BRIEF.md`](BRIEF.md) | The idea, what is settled and why, and the open questions |
 | [`model/README.md`](model/README.md) | The rules in Python, every number, and what the trials between computer players found |
-| [`game/`](game/) | The cartridge, being built in stages. Two players can play a whole game; no computer rival yet |
+| [`game/`](game/) | The cartridge, being built in stages. One player against a computer rival, or two players, can play a whole game |
 | [`look-test/`](look-test/) | A ROM that only draws the board, made to see whether the picture can be read. `make run` plays it in Stella |
 | [`colour-test/`](colour-test/) | The same in colour: 10 lots by 8, the full width of the screen, a letter for each lot |
 | [`colour-test/TECHNIQUE.md`](colour-test/TECHNIQUE.md) | How the colour screen is drawn, its limits, and how to change it for another board |
