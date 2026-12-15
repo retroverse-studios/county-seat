@@ -47,7 +47,7 @@ There is no text. Five things are shown, in the two towns' colours: the western 
 - **Who is ahead.** The top bar starts in the middle and grows towards the side of the town with more people, a block for every 2 people of lead.
 - **Money.** A bar for each town, growing from the screen's edge towards the middle, a block for $1, up to $14. The three bumps above and below it are at $3, $5 and $8: the prices of a house, a shop and works. A bar that reaches a bump can pay for that building.
 - **What fire builds.** The picture beside the middle, one for each town.
-- **Time left.** The bottom bar, which shrinks to the middle.
+- **Time left.** The bottom bar, in white, which shrinks to the middle.
 
 In this test the bars do not change: they are the sample game's numbers. Earlier versions had two lines of text here, with the lot's grid name, kind, size and owner; the picture already says those.
 
@@ -91,4 +91,4 @@ The model's land is 12 lots wide unless `COUNTY_SEAT_W` says otherwise; `tools/c
 
 ## What has been checked
 
-`make test` passes: 28 checks, 3,472 frames, every one 262 lines. The 768 bytes the display routine reads are the model's, and each of the 65 pictures a lot can have was put in each of the ten columns and on a crossroads. The filled choice is checked only as far as the two copies of the bytes and the two colours taking turns; no picture of it has been compared. The kit's 6507 draws no picture, so `make shot` plays the ROM in the atari-2600 checker's emulator and compares one frame with the model: all 128 lines of the board and the 32 of the bars match, block for block. The letters were compared the same way before the pictures were added. That emulator reports a single frame of the wrong length at start-up, which the kit's own does not. Nobody has looked at it in Stella, in the browser or on a console.
+`make test` passes: 29 checks, 3,472 frames, every one 262 lines. The 768 bytes the display routine reads are the model's, and each of the 65 pictures a lot can have was put in each of the ten columns and on a crossroads. The filled choice is checked only as far as the two copies of the bytes and the two colours taking turns; no picture of it has been compared. The kit's 6507 draws no picture, so `make shot` plays the ROM in the atari-2600 checker's emulator and compares one frame with the model: all 128 lines of the board and the 32 of the bars match, block for block. The letters were compared the same way before the pictures were added. That emulator reports a single frame of the wrong length at start-up, which the kit's own does not. Nobody has looked at it in Stella, in the browser or on a console.

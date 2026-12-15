@@ -97,6 +97,8 @@ BoardSwitches
 .set    stx colW
         sty colE
         sta colN
+        stx hudW
+        sty hudE
         lda SWCHB               ; right difficulty: B is pictures, A is letters.
         and #$80                ; When it changes the whole board is drawn again
         cmp MODE

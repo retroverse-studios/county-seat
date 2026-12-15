@@ -214,6 +214,7 @@ def hud_numbers():
             "lead": lead, "time": left}
 
 
+HUD_WHITE = 8           # the band before the time bar: from there on both halves are white
 MONEY_MOST = 14         # blocks: $1 a block
 PRICES = (3, 5, 8)      # a notch at each: a house, a shop, works
 
@@ -266,7 +267,8 @@ def hud_screen():
     """32 lines of 40: ' ', W or E."""
     out = []
     for lines, blocks in hud_bands():
-        line = "".join(("W" if i < 20 else "E") if c == "#" else " " for i, c in enumerate(blocks))
+        white = len(out) > 20                  # the time bar is white
+        line = "".join(("N" if white else "W" if i < 20 else "E") if c == "#" else " " for i, c in enumerate(blocks))
         out += [line] * lines
     out.append(" " * 40)
     assert len(out) == 32
@@ -321,6 +323,8 @@ def write(gen):
     with open(os.path.join(gen, "hud.inc"), "w") as f:
         f.write("; Made by tools/colour.py: the bars under the board, from the sample game.\n")
         f.write("HUD_BANDS = %d\n" % len(bands))
+        f.write("HUD_WHITE = %d                   ; the dark band before the white bar\n" % HUD_WHITE)
+        assert bands[HUD_WHITE] == (2, "." * 40)
         f.write("HudLines .byte %s\n" % ", ".join(str(n) for n, _ in bands))
         data = [pf_bytes(b) for _, b in bands]
         for i, name in enumerate("ABCDEF"):

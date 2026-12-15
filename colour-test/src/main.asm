@@ -47,6 +47,9 @@ rp      ds 2
 colW    ds 1                    ; this frame's colours. 0 while the board is being laid out
 colE    ds 1
 colN    ds 1
+hudW    ds 1                    ; the bars' colours: the towns', never changed over
+hudE    ds 1
+hudstop ds 1
         include "rooms/board_zp.inc"
 BOARDZP_END
         IF BOARDZP_END > $F4

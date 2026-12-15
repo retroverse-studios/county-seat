@@ -153,6 +153,7 @@ def main():
               + (f"; {wrong} are not" if wrong else "")))
 
     # left difficulty at A: the towns' lines change over every frame
+    hud = set()
     seen = set()
     for _ in range(8):
         lines_ = lab.run.frame(left_a=True)
@@ -160,7 +161,9 @@ def main():
         if lines_ != 262:
             lab.bad_frames.append((lab.n, lines_))
         seen.add((lab.z("dlbank"), lab.z("colW"), lab.z("colE")))
+        hud.add((lab.z("hudW"), lab.z("hudE")))
     r.append((seen == {(1, 0x1C, 0x98), (2, 0x98, 0x1C)}, "left difficulty at A: the two copies and the two colours take turns"))
+    r.append((hud == {(0x1C, 0x98)}, "and the bars under the board keep their colours"))
     lab.frames(4)
     r.append((lab.z("dlbank") == 1 and lab.z("colW") == 0x1C, "and at B the first copy is shown every frame"))
 
