@@ -33,6 +33,10 @@ I asked whether my city builder could become a game of rivals, quick to play, ag
 
 I am a long-time watcher of the 2600 scene who makes things with AI. I am not an expert on this machine or on game design. The people credited in [`PRIOR-ART.md`](PRIOR-ART.md) are.
 
+## The song
+
+*Count Them Up*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the comic in the box, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://github.com/retroverse-studios/third-voice/blob/main/MAKING-OF.md) is told in the Third Voice project, which keeps a song for each game.
+
 ## What AI did not make
 
 The Python language the model is written in, the [dasm](https://dasm-assembler.github.io/) assembler and the [Stella](https://stella-emu.github.io/) emulator, and the image model and the programs that run it, which other people made. The games this one learns from, and the writing on balance that was read, credited with their makers in [`PRIOR-ART.md`](PRIOR-ART.md). No code, text, names, maps or artwork is taken from any of them. *Lot & Block*, whose lots this game borrows, and the lab kit under the look test are this studio's own, made the same way as this game; the kit's fine picture comes from B3/S23, and both stand on methods the 2600 scene's programmers worked out.
