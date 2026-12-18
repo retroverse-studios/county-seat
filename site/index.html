@@ -16,99 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Spectral:ital,wght@0,400;0,700;1,400&display=swap">
-<style>
-:root { --dusk:#1d1a12; --card:#2a2518; --line:#54482c; --ink:#f3e6c4; --soft:#c4b48c;
-        --red:#d9553f; --blue:#5b9be0; --gold:#e8c35a;
-        --disp:'Rye', Georgia, serif; --body:'Spectral', Georgia, serif; }
-* { box-sizing:border-box; }
-html { scroll-behavior:smooth; }
-body { margin:0; background:var(--dusk); color:var(--ink); font:400 1.1rem/1.65 var(--body); }
-a { color:var(--gold); }
-.wrap { max-width:1000px; margin:0 auto; padding:0 1.25rem; }
-img { max-width:100%; display:block; }
-
-.bar { position:sticky; top:0; z-index:5; background:rgba(29,26,18,.94); border-bottom:1px solid var(--line); }
-.bar .wrap { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-top:.55rem; padding-bottom:.55rem; flex-wrap:wrap; }
-.brand { font:400 1.2rem/1 var(--disp); color:var(--ink); text-decoration:none; letter-spacing:.04em; }
-nav { display:flex; gap:1.1rem; flex-wrap:wrap; }
-nav a { color:var(--soft); text-decoration:none; font-weight:700; font-size:.95rem; }
-nav a:hover { color:var(--ink); }
-
-.hero { position:relative; min-height:min(78vh,640px); display:flex; align-items:flex-end;
-        background:#1d1a12 url(assets/hero.jpg) center/cover no-repeat; }
-.hero::before { content:""; position:absolute; inset:0;
-        background:linear-gradient(180deg, rgba(29,26,18,.05) 0%, rgba(29,26,18,.5) 55%, var(--dusk) 100%); }
-.hero .wrap { position:relative; width:100%; padding-top:6rem; padding-bottom:2.2rem; }
-.stamp { display:inline-block; border:2px solid var(--gold); color:var(--gold); padding:.2rem .8rem;
-         font:700 .85rem/1.3 var(--body); letter-spacing:.18em; text-transform:uppercase; background:rgba(29,26,18,.8); }
-h1 { font:400 clamp(2.6rem, 9vw, 5.6rem)/1 var(--disp); margin:.6rem 0 .5rem; color:var(--ink);
-     text-shadow:0 3px 0 #000, 0 0 26px rgba(0,0,0,.6); }
-.lede { max-width:40rem; font-size:1.25rem; font-weight:700; text-shadow:0 1px 6px #000; margin:0; }
-.buttons { display:flex; gap:.8rem; flex-wrap:wrap; margin-top:1.2rem; }
-.btn { font:700 1rem/1 var(--body); padding:.7rem 1.1rem; border:2px solid var(--line); background:var(--card);
-       color:var(--ink); text-decoration:none; display:inline-block; }
-.btn:hover { border-color:var(--gold); }
-.btn.go { background:var(--gold); border-color:var(--gold); color:#1d1700; }
-
-section { padding:3rem 0 0; scroll-margin-top:3rem; }
-h2 { font:400 1.75rem/1.2 var(--disp); margin:0 0 .3rem; }
-h2::before { content:""; display:inline-block; width:.75rem; height:.75rem; background:var(--red); margin-right:.25rem; }
-h2::after { content:""; display:inline-block; width:.75rem; height:.75rem; background:var(--blue); margin-left:.7rem; }
-.sub { color:var(--soft); margin:.2rem 0 1.3rem; max-width:44rem; }
-
-.two { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:1.6rem; align-items:start; }
-.three { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
-.four { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; }
-@media (max-width:820px) { .two, .three, .four { grid-template-columns:1fr !important; } }
-.card { background:var(--card); border:1px solid var(--line); padding:1.1rem 1.2rem; }
-.card b { display:block; font:400 1.15rem/1.25 var(--disp); color:var(--gold); margin-bottom:.25rem; }
-.card em { display:block; font-style:normal; font-size:.85rem; letter-spacing:.12em; text-transform:uppercase; color:var(--soft); margin-bottom:.4rem; }
-.card p { margin:0; font-size:1rem; }
-
-/* one moment of a game from the Python model: 12 lots by 8 */
-.board { display:grid; grid-template-columns:repeat(12, 1fr); gap:3px; background:#0f0d08; padding:6px; border:3px solid var(--line); }
-.board span { aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;
-              font:700 clamp(.6rem, 1.7vw, .95rem)/1 ui-monospace, Menlo, monospace; color:#1b1408; }
-.board .open { background:#3a331f; } .board .wood { background:#3f5a2c; } .board .water { background:#27435c; }
-.board .cross { background:#3a331f; outline:2px solid var(--gold); outline-offset:-4px; }
-.board .r { background:var(--red); } .board .b { background:var(--blue); }
-.board .z2 { opacity:.82; } .board .z1 { opacity:.62; } .board .z0 { opacity:.38; }
-.key { font-size:.92rem; color:var(--soft); margin-top:.6rem; }
-.key i { font-style:normal; display:inline-block; width:.8rem; height:.8rem; vertical-align:-.05rem; margin:0 .25rem 0 .7rem; }
-.key i:first-child { margin-left:0; }
-
-table.plain { border-collapse:collapse; width:100%; font-size:1rem; max-width:46rem; }
-table.plain th, table.plain td { text-align:left; padding:.4rem .8rem .4rem 0; border-bottom:1px solid var(--line); vertical-align:top; }
-table.plain th { color:var(--soft); font-weight:700; }
-.steps { padding-left:1.2rem; max-width:46rem; } .steps li { margin:.45rem 0; }
-.prose p { max-width:46rem; }
-pre { background:#0f0d08; border:1px solid var(--line); padding:.9rem 1rem; overflow-x:auto; font:400 .92rem/1.5 ui-monospace, Menlo, monospace; max-width:46rem; }
-
-.player { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:1.5rem; align-items:start; }
-@media (max-width:820px) { .player, .shots { grid-template-columns:1fr !important; } }
-.screen { position:relative; background:#000; border:3px solid var(--line); overflow:hidden; aspect-ratio:4/3; outline:none; }
-.screen:focus { border-color:var(--gold); }
-.screen canvas { width:100%; height:100%; display:block; }
-.cover { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
-         gap:.7rem; padding:1.2rem; text-align:center;
-         background:#000 url(assets/title.png) center/contain no-repeat; image-rendering:pixelated; }
-.cover[hidden] { display:none; }
-.small { font-size:.95rem; color:var(--soft); }
-.cover .small { background:rgba(0,0,0,.75); padding:.1rem .5rem; color:var(--ink); }
-table.controls { border-collapse:collapse; width:100%; font-size:.98rem; }
-table.controls td { padding:.3rem .5rem .3rem 0; border-bottom:1px solid var(--line); vertical-align:top; }
-table.controls td:first-child { white-space:nowrap; font-weight:700; }
-kbd { background:#120f09; border:1px solid var(--line); padding:0 .35rem; font:700 .85rem var(--body); }
-.switches { display:flex; gap:.5rem; flex-wrap:wrap; }
-.switches .btn { padding:.5rem .75rem; font-size:.92rem; }
-h3 { font:400 1.2rem/1.2 var(--disp); color:var(--gold); margin:1.2rem 0 .4rem; }
-h3:first-child { margin-top:0; }
-.shots { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1.4rem; }
-.shots figure { margin:0; }
-.shots img { width:100%; image-rendering:pixelated; border:3px solid var(--line); }
-.shots figcaption { font-size:.9rem; color:var(--soft); margin-top:.4rem; }
-footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2.5rem; color:var(--soft); font-size:.95rem; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -175,7 +83,7 @@ footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2
       </div>
       <h3>The game</h3>
       <p class="small">You are the yellow town. Mark empty lots beside your hall or your houses, and the town builds on them. The town with more people when the white bar at the top runs out wins. <a href="manual.html">The manual</a> has the prices, the border and a way to start.</p>
-      <p class="small">The ROM is 32K, cartridge type 3E, and plays in Stella. It uses up to 16K of the cartridge's RAM for the Turning Point Replay, and does without the replayed boards on a cartridge that has less. <a href="https://github.com/retroverse-studios/county-seat/blob/main/game/README.md">The build's own page</a> says what was checked.</p>
+      <p class="small">The ROM is 32K, cartridge type 3E, and plays in Stella. It uses up to 16K of the cartridge's RAM for the Turning Point Replay, and does without the replayed boards on a cartridge that has less. <a href="cartridge.html">The build's own page</a> says what was checked.</p>
     </div>
   </div>
   <div class="shots">
@@ -222,7 +130,7 @@ footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2
     <a class="btn" href="tabletop/lands.pdf">The ten lands</a>
     <a class="btn" href="tabletop/pieces.pdf">Counters to cut out</a>
   </div>
-  <p class="small" style="margin-top:1rem">For a 3D printer: <a href="tabletop/house.stl">house</a>, <a href="tabletop/shop.stl">shop</a>, <a href="tabletop/works.stl">works</a>, <a href="tabletop/hall.stl">hall</a>, <a href="tabletop/storey.stl">storey</a>, <a href="tabletop/marker.stl">marker</a>, <a href="tabletop/tile.stl">tile</a>, and the board <a href="tabletop/board.stl">whole</a> (262 mm wide), in <a href="tabletop/board-half.stl">halves</a> or in <a href="tabletop/board-quarter.stl">quarters</a>. <a href="https://github.com/retroverse-studios/county-seat/blob/main/tabletop/README.md">How it was made and checked</a>.</p>
+  <p class="small" style="margin-top:1rem">For a 3D printer: <a href="tabletop/house.stl">house</a>, <a href="tabletop/shop.stl">shop</a>, <a href="tabletop/works.stl">works</a>, <a href="tabletop/hall.stl">hall</a>, <a href="tabletop/storey.stl">storey</a>, <a href="tabletop/marker.stl">marker</a>, <a href="tabletop/tile.stl">tile</a>, and the board <a href="tabletop/board.stl">whole</a> (262 mm wide), in <a href="tabletop/board-half.stl">halves</a> or in <a href="tabletop/board-quarter.stl">quarters</a>. <a href="tabletop-set.html">How it was made and checked</a>.</p>
 </section>
 
 <section id="game">
@@ -277,7 +185,7 @@ footer { margin-top:3.5rem; border-top:1px solid var(--line); padding:1.6rem 0 2
 cd county-seat/model
 python3 play.py                      you against the computer
 python3 play.py --watch spread bank  two computer players</pre>
-  <p><a href="https://github.com/retroverse-studios/county-seat/blob/main/model/README.md">The model's own page</a> has the rules in full, every number, and what was tried and left out.</p>
+  <p><a href="model.html">The model's own page</a> has the rules in full, every number, and what was tried and left out.</p>
   </div>
 </section>
 
@@ -323,7 +231,7 @@ And we'll count it again in ten years, you and me</p></details>
 
 <section id="made" class="prose">
   <h2>How it is made</h2>
-  <p>County Seat is made with the help of generative AI models, under the direction of Michael Borck. The models drafted the brief, wrote the rules in Python, the computer players, the checks and this page, and a generative image model painted the picture at the top, the one on the box and the comic's. Michael chose what the game is and which way to go at each turn, and checks the work by playing it. He does not review the code line by line; automated checks do that job. <a href="https://github.com/retroverse-studios/county-seat/blob/main/AI-USE.md">AI-USE.md</a> says which parts the models made and how the work is checked.</p>
+  <p>County Seat is made with the help of generative AI models, under the direction of Michael Borck. The models drafted the brief, wrote the rules in Python, the computer players, the checks and this page, and a generative image model painted the picture at the top, the one on the box and the comic's. Michael chose what the game is and which way to go at each turn, and checks the work by playing it. He does not review the code line by line; automated checks do that job. <a href="ai-use.html">How AI is used</a> says which parts the models made and how the work is checked.</p>
   <p>The game did not come from one request. So far:</p>
   <ol class="steps">
     <li><b>A question first.</b> Whether a strategy game in real time could work with one stick and one button. The answer was a game with no soldiers.</li>
@@ -336,15 +244,15 @@ And we'll count it again in ten years, you and me</p></details>
     <li><b>The Turning Point Replay.</b> The cartridge keeps who is ahead each month and the whole board every fifth month. After the card it says when the game turned, then shows up to five of those boards.</li>
     <li><b>Still to come.</b> A choice of game length, closer levels for the rival, and more play.</li>
   </ol>
-  <p><a href="https://github.com/retroverse-studios/county-seat/blob/main/MAKING-OF.md">MAKING-OF.md</a> tells it in order, with what was turned down and why, and says what that account was written from. It is added to as the game changes.</p>
-  <p>The game learns from the strategy games that came before it, among them <em>Utopia</em> by Don Daglow, <em>Cytron Masters</em> by Dan Bunten and <em>The Ancient Art of War</em> by Dave and Barry Murry. No code, names, maps, rules tables or artwork come from them. <a href="https://github.com/retroverse-studios/county-seat/blob/main/PRIOR-ART.md">The prior-art list</a> has the details.</p>
+  <p><a href="making-of.html">How it was made</a> tells it in order, with what was turned down and why, and says what that account was written from. It is added to as the game changes.</p>
+  <p>The game learns from the strategy games that came before it, among them <em>Utopia</em> by Don Daglow, <em>Cytron Masters</em> by Dan Bunten and <em>The Ancient Art of War</em> by Dave and Barry Murry. No code, names, maps, rules tables or artwork come from them. <a href="prior-art.html">The prior-art list</a> has the details.</p>
   <p>The browser player is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner, MIT licence. The code is under the MIT licence and the documents and pictures under CC BY-NC-SA 4.0. There will be no ARM chip in the cartridge.</p>
 </section>
 
 </div>
 
 <footer><div class="wrap">
-  County Seat is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> game for the Atari 2600, made with the help of generative AI models: <a href="https://github.com/retroverse-studios/county-seat/blob/main/AI-USE.md">how</a>.
+  County Seat is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> game for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
   See also <a href="https://worlds.retroverse.studio/">Cartridge Worlds</a> and the book <a href="https://michael-borck.github.io/design-the-game-direct-ai/"><em>Design the Game, Direct the AI</em></a>.
   Atari and Atari 2600 are trademarks of their owner, which has no part in this.
 </div></footer>

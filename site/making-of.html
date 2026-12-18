@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How County Seat is being made · County Seat</title>
+<meta name="description" content="County Seat is a real-time strategy game for the Atari 2600. Two rival towns grow towards each other on one screen, and where they meet the stronger takes lots from the weaker. It is not finished.…">
+<meta property="og:title" content="How County Seat is being made · County Seat">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#1d1a12">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Spectral:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-making-of">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">County Seat</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="manual.html">Manual</a>
+    <a href="./#print">To print</a>
+    <a href="./#tabletop">On the table</a>
+    <a href="making-of.html">How it was made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">County Seat, for the Atari 2600</p>
+  <h1>How County Seat is being made</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap has-toc">
+  <nav class="toc" aria-label="Contents"><ol><li class="l2"><a href="#what-this-page-was-written-from">What this page was written from</a></li><li class="l2"><a href="#could-this-work-at-all">Could this work at all?</a></li><li class="l2"><a href="#decisions-and-what-was-turned-down">Decisions, and what was turned down</a></li><li class="l2"><a href="#the-first-rules-and-watching-them-fail">The first rules, and watching them fail</a></li><li class="l2"><a href="#the-second-rules">The second rules</a></li><li class="l2"><a href="#a-wrong-turn-town-charters">A wrong turn: town charters</a></li><li class="l2"><a href="#does-the-simulation-play-like-a-person">Does the simulation play like a person?</a></li><li class="l2"><a href="#rules-for-the-town-behind">Rules for the town behind</a></li><li class="l2"><a href="#shops">Shops</a></li><li class="l2"><a href="#the-screen">The screen</a></li><li class="l2"><a href="#a-smaller-land-and-the-rules-again">A smaller land, and the rules again</a></li><li class="l2"><a href="#the-cartridge">The cartridge</a></li><li class="l2"><a href="#how-the-work-is-checked">How the work is checked</a></li><li class="l2"><a href="#what-is-still-open">What is still open</a></li><li class="l2"><a href="#log">Log</a></li></ol></nav>
+  <article class="doc">
+<p><em>County Seat</em> is a real-time strategy game for the Atari 2600. Two rival towns grow towards each other on one screen, and where they meet the stronger takes lots from the weaker. It is not finished. There is no cartridge yet: so far there is a brief, the rules in Python with computer players that test them, and a web page. This page tells the story as far as 14 December 2026, and it gets a new entry each time the game changes.</p>
+<p>Generative AI models wrote the brief, the Python code and the checks under my direction. The game did not come from one request. So far it has been a conversation about whether the idea could work on this console at all, three sets of rules, a wrong turn that was built and then removed, a second opinion, and more than 100,000 games played between computer players to find rules that hold together.</p>
+<p>The models make this possible because I cannot write 6507 assembly, the language the Atari 2600 runs, and I am still learning how games are designed. I still have to decide what the game is, choose between the options, and say when something feels wrong.</p>
+<p>The plan for every game here has the same steps, and they go round more than once:</p>
+<ol type="1">
+<li>A brief: what the game is, and what it is not.</li>
+<li>The rules in Python, which is quick to change, with computer players.</li>
+<li>Trials between those players, and changes to the rules, until the numbers hold.</li>
+<li>A cartridge build, checked against the Python version.</li>
+<li>I play it, on an emulator and then on a real console.</li>
+<li>Back to the Python version when playing shows something the numbers did not.</li>
+</ol>
+<p>County Seat is at step 3, with two look tests for step 4 made early: ROMs that only draw the board, to find out what can be read on this console. The second one settled the screen, and sent the rules back for more trials.</p>
+<h2 id="what-this-page-was-written-from">What this page was written from</h2>
+<p>I did not put the folder under git until the end of the first day, so the first commit holds everything on this page and the history shows none of the steps. That was poor practice, and I have done the same with other games.</p>
+<p>What does exist is the record of the working session, which keeps every request I sent and every reply. This page was written from that. In the session I sent about 27 requests. The longest was some 2,300 characters and asked about a dozen things at once, and another carried the second model's advice, about 29,000 characters of it.</p>
+<p>The session was long enough that the model's working memory was cut down to a summary part way through, which the tools call compaction. The record on disk is whole. But the model wrote this page from that summary and from the later half of the session, and checked details of the first half against the record where it could, not all of them. The numbers on this page come from the model's own trial results. The earlier trials, before the mistake in the computer players was found, were not run again.</p>
+<p>So the order of events and the decisions are right as far as I can tell, and my own words are in the record. Small details of the first half may be off.</p>
+<p><a href="ai-use.html"><code>AI-USE.md</code></a> says who did which part.</p>
+<h2 id="could-this-work-at-all">Could this work at all?</h2>
+<p>The first thing I asked was a question, not for a game. I have a city builder, <em>Lot &amp; Block</em>. Could its land hold two rivals, first me against the computer and then two people, with strategies to choose between, and still be quick to play?</p>
+<p>A strategy game in real time usually has soldiers to pick and send. The 2600 has one stick and one button for each player, and can draw two detailed figures on a line. So the answer we reached was a game with no soldiers. The lots are the army. You choose what to build and where, the town builds by itself, and the border does the fighting.</p>
+<p>The name came from a list of six. In the American West, rival towns fought to be named the seat of their county, and the town with more people had the stronger claim. That gave the game its way of winning as well as its name.</p>
+<h2 id="decisions-and-what-was-turned-down">Decisions, and what was turned down</h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Turned down</th>
+<th>Chosen</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who do you command?</td>
+<td>Soldiers you pick and send</td>
+<td>Nobody. You mark lots and the border fights</td>
+<td>One stick and one button</td>
+</tr>
+<tr>
+<td>How big is the land?</td>
+<td>A scrolling map, or rooms</td>
+<td>One screen, 12 lots by 8</td>
+<td>Two players share one television and must both see everything</td>
+</tr>
+<tr>
+<td>Who wins?</td>
+<td>The town with more lots</td>
+<td>The town with more people, or the one that takes the rival's last hall</td>
+<td>With "most lots" every plan grew the same town</td>
+</tr>
+<tr>
+<td>Where do the towns start?</td>
+<td>Opposite corners, every game</td>
+<td>Places drawn by chance, apart, on land that is fair to both</td>
+<td>I did not want the same opening each time. Across a river is far enough</td>
+</tr>
+<tr>
+<td>What breaks a line?</td>
+<td>Works as the one strong kind</td>
+<td>Kinds that beat each other: works beat houses, houses beat shops, shops beat works</td>
+<td>My idea, after watching a line of houses that could not be broken</td>
+</tr>
+<tr>
+<td>One hall or two?</td>
+<td>One hall, lose it and lose</td>
+<td>A second hall you may found where you choose, weaker at first</td>
+<td>A way back for a town that is losing</td>
+</tr>
+<tr>
+<td>A way to play, chosen before the game?</td>
+<td>Town charters: farm, mill, market</td>
+<td>None</td>
+<td>See "A wrong turn" below</td>
+</tr>
+<tr>
+<td>What does money buy late on?</td>
+<td>A bigger lot, for good</td>
+<td>A rally: a lot is stronger for six seconds, then it fades</td>
+<td>Buying size fed the town that was already ahead</td>
+</tr>
+<tr>
+<td>How many shops?</td>
+<td>As many as you like, all paying</td>
+<td>Any number, but four at most pay, and each needs three houses</td>
+<td>See "Shops" below</td>
+</tr>
+<tr>
+<td>How even should a game be?</td>
+<td>A lead that means nothing until the end</td>
+<td>A lead at one third is worth having; a lead at two thirds usually holds</td>
+<td>I did not want a game that flips all the time</td>
+</tr>
+<tr>
+<td>An ARM chip?</td>
+<td>Yes</td>
+<td>No</td>
+<td>The console's own processor does all the work, as in every cartridge here</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-first-rules-and-watching-them-fail">The first rules, and watching them fail</h2>
+<p>The first Python version had halls in opposite corners and three computer players, each with a plan: spread (houses first), hold (works where the towns meet) and bank (shops first, then spend). A tournament played every pair.</p>
+<p>I watched two of them play, and what I saw matched the numbers. The border stopped moving after about a minute and a half of five. Both towns ended with money they could not use. One plan beat another in 96 games in 100.</p>
+<p>I answered with a long list of questions, because I did not understand the rule that decides when a lot changes hands. Could kinds of lot beat each other in a ring? Could a town be cut off from its supplies? Were there things on the land worth fighting for? Why always the same corners? Most of the second set of rules came out of that list.</p>
+<h2 id="the-second-rules">The second rules</h2>
+<table>
+<thead>
+<tr>
+<th>What I asked or saw</th>
+<th>The rule that was added</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A line of houses cannot be broken</td>
+<td>A lot's strength is its size. Each kind counts double against the kind it beats</td>
+</tr>
+<tr>
+<td>Is there a supply line to cut?</td>
+<td>A lot with no chain of its town's lots back to a hall has no strength and earns nothing</td>
+</tr>
+<tr>
+<td>Is there anything to hold?</td>
+<td>Three crossroads, on ground as far from one hall as the other</td>
+</tr>
+<tr>
+<td>Always the same corners</td>
+<td>Halls put down by chance, on land checked to be fair</td>
+</tr>
+<tr>
+<td>Can I found a new town hall?</td>
+<td>A second hall, weak for half a minute</td>
+</tr>
+<tr>
+<td>Money piles up</td>
+<td>Counting showed a town earned four times what one cursor could spend. A shop now pays $1 whatever its size</td>
+</tr>
+<tr>
+<td>Can I watch the battle again?</td>
+<td>A game can be replayed exactly from its number and the lots marked, so R after a game shows the turning point</td>
+</tr>
+</tbody>
+</table>
+<p>The tournament then looked healthy: no plan beat another by more than 68 in 100, and half of all lot changes came in the second half of a game.</p>
+<h2 id="a-wrong-turn-town-charters">A wrong turn: town charters</h2>
+<p>There was still no ring of strategies, where each way to play beats one and loses to one. To get one, each town was given a charter chosen before the game: farm, mill or market. The numbers looked good. Mill beat farm in 70 games in 100, farm beat market in 62, market beat mill in 56.</p>
+<p>I was not happy with it, and said so before any number went against it. A choice made before the game locks you in. If you pick wrong, is the game decided at the start? I asked what we would do differently starting again, and how well-known strategy games keep their balance. The models read what designers have written about this, and the notes are in <a href="prior-art.html"><code>PRIOR-ART.md</code></a>.</p>
+<p>I then gave a summary of the game and its problems to a second AI model and asked what it thought. It said the same thing more bluntly: there were two rings stacked on each other, one on the board and one in a menu, and the one in the menu was the trouble.</p>
+<p>Then a mistake turned up in the computer players. They had been counting shop income wrongly since shops went to a flat $1. With that put right, the charter ring was gone: the three charters were nearly level. So the result I had doubted for design reasons was also not real. Charters were taken out.</p>
+<p>Another lesson from the same search: a set of numbers that looked like a ring on 20 lands was not one on 100. Nothing is trusted now on fewer than 100 lands.</p>
+<h2 id="does-the-simulation-play-like-a-person">Does the simulation play like a person?</h2>
+<p>I said that my playing one or two games would not settle anything, and that the real question was how close the computer players are to a person, who reacts to what the rival does.</p>
+<p>The hand-written players were guesses at good play. So a second kind was made. Sixteen players start with numbers drawn by chance, play each other, the better half are kept and varied, and this repeats for 25 rounds. What comes out is the best play that kind of player can find under the rules. They were also given one step of foresight: before a move, they ask what the next border step would bring.</p>
+<p>These bred players were set against each other as equals, and asked the question I cared about: of games with a leader a third of the way through, how often does that leader win?</p>
+<p>The answer was nearly nine in ten. I had the impression that a town which gets ahead early runs away with the game, and that the late game is dull. The lively late game in the earlier tournament had been partly weak play.</p>
+<h2 id="rules-for-the-town-behind">Rules for the town behind</h2>
+<p>A run of trials followed, each a change to one rule and a fresh set of bred players.</p>
+<table>
+<thead>
+<tr>
+<th>Tried</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simpler money: a town pays for its size, nothing buys size</td>
+<td>Simpler, and the runaway stayed</td>
+</tr>
+<tr>
+<td>A lot falls when attack only equals defence</td>
+<td>Nothing useful</td>
+</tr>
+<tr>
+<td>A taken lot is safe for two seconds, not six</td>
+<td>Twice the lot changes, and the leader still won</td>
+</tr>
+<tr>
+<td>Steeper cost for a big town</td>
+<td>Worse: both towns went poor and the border died</td>
+</tr>
+<tr>
+<td>One hall only</td>
+<td>Much worse. The second hall is a comeback rule, and it stayed</td>
+</tr>
+<tr>
+<td>More defence for the smaller town</td>
+<td>A little better</td>
+</tr>
+<tr>
+<td>A paid rally. I had asked whether money could buy strength on the border</td>
+<td>Better, with more halls falling</td>
+</tr>
+<tr>
+<td>The town with fewer people grows twice as fast</td>
+<td>The lead changed often, and the early leader still won</td>
+</tr>
+<tr>
+<td>Rally and faster growth together</td>
+<td>The early leader wins about two games in three</td>
+</tr>
+<tr>
+<td>Those two and the defence bonus</td>
+<td>Too far: the leader at two thirds won only 64 in 100</td>
+</tr>
+</tbody>
+</table>
+<p>Making the border busier did not help the town behind. A rule had to favour it. Two such rules together did what neither did alone, and a third was one too many.</p>
+<p>That last row mattered to me. I do not want a game that flips all the time. If you are ahead two thirds of the way through and you win, that is how it should be. The fault was a game settled a third of the way in.</p>
+<p>I also asked whether the rules of <em>Stake &amp; Claim</em>, my turn-based strategy game, could help. All three of the rules its own trials had added were already here.</p>
+<h2 id="shops">Shops</h2>
+<p>Fixing the runaway showed the next fault. The shop-heavy plan now beat the other two, sat on the most money a town may hold for half the game, and every bred player built a shop for every two or three lots.</p>
+<p>I asked what the goal would be before changing anything. It was this: no one way to play should be the answer every time.</p>
+<p>Three fixes were tried. Two made shops stronger. The one that worked: only a town's first four shops pay. I asked whether that just meant "build four shops as fast as you can", and whether shops should need houses. With three houses needed for each paying shop, the three plans are level (every pairing between 47 and 52 in 100), the lead changes eight times a game, and the town ahead at two thirds wins about four in five.</p>
+<p>A tournament table also seemed to show the western town losing more than its share. I asked if one side moved first. It did not. Each plan against itself on 600 lands gave 890 wins to the west and 871 to the east. The table had been counting a drawn game as a western loss.</p>
+<h2 id="the-screen">The screen</h2>
+<p>With the rules holding on paper, the next question was whether the land could be read on this console. A look test answers that: a ROM that only draws a board, with a cursor, and nothing of the game.</p>
+<p><strong>One colour first.</strong> The first test used the lab kit's fine picture: 12 lots by 8, each a small drawing 8 dots square, the western town light with dark buildings and the eastern town dark with light ones. It was the quickest to build. I asked whether we had wanted coloured squares, the whole screen and a single letter in each box, and whether that was too hard.</p>
+<p><strong>Colour.</strong> It was not too hard, but the console set the terms. Ten letters across fill the screen, not twelve, so the land became 10 lots by 8. The blocks the pictures are made of can have only one colour on a TV line, and two towns share a line, so the lines take turns: one draws the western town's lots in yellow, the next the eastern town's in blue. A coloured square behind each letter would have needed the letters to flicker, so the letters carry the colour themselves.</p>
+<p><strong>How the colour works, in short.</strong></p>
+<ul>
+<li>The whole board is the playfield: 40 chunky blocks across, with no sprites. A lot is 4 blocks wide and 16 TV lines tall.</li>
+<li>The playfield can show one colour on a TV line. So the lines take turns: a yellow line that draws only the first town's lots, then a blue line that draws only the second's. That is why every building is striped.</li>
+<li>The console shows the same 20 blocks on the left half and the right half unless the program changes them while the line is being drawn. The display routine changes them on every line, at fixed moments, and that takes nearly all the time a line has.</li>
+<li>The bars under the board use a console mode that colours the left half of a line one way and the right half another, which gives each town its own bars.</li>
+</ul>
+<p>Stake &amp; Claim's own colour test did it another way: it changed the background colour eight times along a line, for 8 wide squares. County Seat has 10 narrower lots on a line and there is not the time for ten changes and the rest of the line's work, so it could not borrow that. The full account, with the timings, is in <a href="colour-board.html"><code>colour-test/TECHNIQUE.md</code></a>.</p>
+<p>I looked at both in an emulator, and compared them over a night. The one-colour pictures are less abstract, and people read pictures faster than letters. But in the colour test I could see whose land was whose without looking for it, and that is what a game about a moving border needs. With the television set to black and white the colour test still read; the one-colour test looked washed out. I chose colour.</p>
+<p>Then a run of small changes, each from looking at the screen:</p>
+<table>
+<thead>
+<tr>
+<th>What I saw or asked</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The line under each letter looked like the bottom of a box</td>
+<td>It was a bar for the lot's size. Taken out</td>
+</tr>
+<tr>
+<td>Could the dark lines between the stripes be filled?</td>
+<td>A switch: every other frame the towns change lines, so a letter is lit on every line. It shimmers on some screens and is steady on mine</td>
+</tr>
+<tr>
+<td>The chunky shapes: pictures in place of letters?</td>
+<td>A house, a shop, works and a hall as pictures 3 blocks by 5 that grow through three sizes. Letters stay on a switch</td>
+</tr>
+<tr>
+<td>The two lines of text under the board were the weak part. How little can a player know and still decide?</td>
+<td>The text went. Bars took its place: time left, who is ahead, money</td>
+</tr>
+<tr>
+<td>With filled letters the bars turned white</td>
+<td>A fault: the bars used the two colours that were changing over every frame. They now have their own</td>
+</tr>
+<tr>
+<td>The time bar should look different, and sit at the top</td>
+<td>A thin white bar above the board that shrinks from both ends</td>
+</tr>
+<tr>
+<td>A bar for each town's people could not show a close game</td>
+<td>One bar from the middle towards whoever is ahead</td>
+</tr>
+<tr>
+<td>Could the bumps on the money bar be letters, as on Last Spur's compass?</td>
+<td>No: the console cannot repeat a letter closer than 16 dots and the bumps were 8 to 12 apart. The four buildings are drawn over the money bar, and the bar fills under each as the money reaches its price</td>
+</tr>
+<tr>
+<td>The mark for what the button builds looked like a second money bar</td>
+<td>A single block, pointing</td>
+</tr>
+<tr>
+<td>What if I cannot pay for it?</td>
+<td>Its picture is drawn broken, and the button will refuse with a low note</td>
+</tr>
+</tbody>
+</table>
+<p>Two frames one line too long came out of this, both caught by the check that counts the lines of every frame. Nothing here has run on a console.</p>
+<p>The method is written up in <a href="colour-board.html"><code>colour-test/TECHNIQUE.md</code></a>, so that Stake &amp; Claim can use it for its own board.</p>
+<h2 id="a-smaller-land-and-the-rules-again">A smaller land, and the rules again</h2>
+<p>All the tuning had been on a land 12 lots wide. I asked whether the new size changed the rules. It did. Bred again at 10 wide, the town ahead a third of the way in won about 75 games in 100, where it had been 62 to 66. A smaller land leaves less room to come back.</p>
+<p>One run said a stronger hall cured it. Two more runs of the same rule did not agree, and its average was a small gain. I took it anyway. That was the second time one good run had misled us, and it showed how far runs of the same rules differ: about 10 games in 100.</p>
+<p>I asked for a way to try a great many rule changes, a hundred games or so each, and wondered whether capping paying shops at three would suit the smaller land. The sweep tries about 40 changes with the same six players. It said three shops was no better than four, that the ring and the newcomers rule were both earning their place, and that removing the town's upkeep was the best change of all. Bred for, that last one was no better than before: players who had not been bred for the rule had not shown what happens when someone plays to it.</p>
+<p>So I asked how to mimic a player adapting, without the quarter of an hour a breeding run takes. The answer being tried is a league: the 53 players bred in earlier runs, under about 30 different sets of rules, all play under a new rule, and the three who do best are taken as the players who suit it. On the upkeep changes it agreed with breeding, where the six fixed players had not.</p>
+<p>I also asked for players that choose by chance, in case chance turned out to be the best plan. My gut said it would not. One mashes the stick and one makes any move the rules allow. Against the planned players they won at most 2 games in 100.</p>
+<p>One rule change gave more late swings. I was torn: too many and the game feels random, but then there is always hope. I asked whether we could tell if the swings came from play. Two tests said they mostly do. A position at two thirds, finished 8 times with different dice, ended the same way every time in seven cases in ten. And a better player who was behind came back about three times as often as a weaker one. Since both sets of rules passed, I kept both: the steadier one as the standard game and the other as a variation to choose, as 2600 cartridges have always offered.</p>
+<h2 id="the-cartridge">The cartridge</h2>
+<p>With the rules and the screen settled I said "let's go". The game is being built in stages, each one checked against the Python version before the next.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What it added</th>
+<th>What went wrong on the way</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>The land, the cursor, marking lots, the bars drawn from the game</td>
+<td>The code was 138 bytes too big for its 2K slice of ROM and was split in two. The first screenshot showed the yellow town, whose bars are on the left, starting on the right of the land. The Python version puts the halls down by chance; the cartridge now calls the left-hand town yellow</td>
+</tr>
+<tr>
+<td>2 and 3</td>
+<td>The month: money, growth, the border, the end of the game; and a second stick</td>
+<td>The sums for a month took half a second, and a lot marked in that time waits for them. Wasted time was cut and they now take 7 to 33 frames. The slowest part is the border</td>
+</tr>
+</tbody>
+</table>
+<p>Two shortcuts were taken. The Python version draws about 27 lands for each one that is fair enough to keep, so the cartridge carries 255 lands ready drawn. And the two-player game came before the computer rival, because the test needs two sticks to play a whole game.</p>
+<p>When the test first played a whole game on the cartridge beside the Python version, all 150 months agreed.</p>
+<p>Then I played it, and asked for three things. The pointer on the tools was a block in the player's colour; I wanted it white, the width of the picture and flashing, like the cursor on the board, and then a line over and under as the cursor has, broken for the second player as their cursor is. And I asked whether the end of a game could declare a winner over the middle of the board. It now says PLAYER 1 WINS, PLAYER 2 WINS or DRAW in the winner's colour. That change left four bits set that no television shows, and the test caught them: the picture's bytes no longer matched in the next game.</p>
+<h3 id="the-computer-rival">The computer rival</h3>
+<p>The rival in the Python version could not go into the cartridge as it was: it chooses with fractions and Python's random numbers. So it was written again in whole numbers, first in Python (<code>model/cart_rival.py</code>), then in the cartridge, and the test gives both the same positions and expects the same choice.</p>
+<p>What went wrong:</p>
+<ul>
+<li>The first scoring code took longer than a frame allows and the picture stopped. I measured each part in the test's emulator and set its limits from the measurements. A lot on the border is now scored in two halves.</li>
+<li>There was no memory left. The rival uses the second stick's memory, which is idle when the computer plays.</li>
+<li>Rolling its chance as the game's dice do took too long. Its chance is one turn of the shift register, changed in the Python version too so the two still agree.</li>
+<li>In whole games the easy rival marked 10 lots in 150 months. It chose a new target every month and its slow hand never arrived. It now keeps a target until the mark is made, and marks 52 to 117 lots a game.</li>
+<li>That last change made the three levels too alike. Still to tune.</li>
+</ul>
+<p>Until there is an options screen, the right difficulty switch chooses between the computer and a second player.</p>
+<h3 id="the-title-and-options">The title and options</h3>
+<p>The first options screen reused the board: block letters on the board's own lines, and the land chosen by number. I played it and asked for three changes.</p>
+<ul>
+<li><strong>The name bigger, with a gradient, as on Stake &amp; Claim.</strong> It is now big playfield blocks with a colour to each TV line, yellow for COUNTY and blue for SEAT.</li>
+<li><strong>Names for lands.</strong> Picking a number felt odd. I had all 255 lands measured and ten picked that differ most, named for what sets each apart, with RANDOM for any of the rest.</li>
+<li><strong>The sprite trick for the options</strong>, as Last Spur and Stake &amp; Claim use: the two sprites shown three times each make a line of small letters, twelve to a line. The block letters went.</li>
+<li><strong>Names for the two games.</strong> GAME A and GAME B meant nothing. They are LEAN YEARS and BOOM YEARS.</li>
+<li><strong>A settings page</strong>, since seven lines would not fit under the name: fog, sound, and a striped or filled picture. Fog is my idea of 2026-12-15: you see that the rival holds a lot, and not what is on it.</li>
+</ul>
+<p>What went wrong:</p>
+<ul>
+<li>The title's display routine made every frame one TV line too long, first on the title and then in the game. There is almost no spare time at the top of the picture, so the setting up moved to the work done before it.</li>
+<li>That fix froze the picture at power on: the first frames are drawn before the game's own code has run. The display routine now resets its own flag.</li>
+<li>SELECT in a game opened the options and, with the same press, stepped down a line.</li>
+<li>At the start of a game the rival's level was written over part of its chance register, and its tests had not noticed because they set the level themselves.</li>
+<li>A fault that had been there since the bars were made: the widest bar could take a little longer to draw than the time kept for it. The test for work running late caught it in a game against the hard rival.</li>
+</ul>
+<h3 id="sound">Sound</h3>
+<p>I thought the game was finished, and the sound was still a tap and one low note. Added on 2026-12-15: a tune on the title, sounds for taking and losing a lot and for a hall falling, a few notes at the end, the clock's tick that I asked for on the first day, and a time bar that flashes red in the last 30 seconds.</p>
+<ul>
+<li>The memory was already full, so the sounds keep almost nothing. One byte holds which sound is playing and how much of it is left; the tick and the red flash are worked out from the clock the game already keeps.</li>
+<li>The 2600 cannot play every note. The tune uses only notes a table says are in tune, which is why it has no F or low G in the melody.</li>
+<li>The computer's own marks made the tap too. They are silent now: the tap is for your button, and in fog it would have told you when the rival built.</li>
+<li>A program checks which numbers reach the sound chip. Whether it sounds good is for my ears.</li>
+</ul>
+<h3 id="the-report-card">The report card</h3>
+<p>I asked whether the end could say why a game was won, with a report card. It can: the cartridge now counts the lots each town takes from the other, and at the end counts houses, shops and crossroads. I chose words over letter grades, and said three felt almost too few, so there are four: STRONG, GOOD, FAIR, WEAK.</p>
+<ul>
+<li>Twelve letters fit on a line, so the subjects had to be five letters or fewer: HOMES, TRADE, FIGHT, ROADS.</li>
+<li>The first place the new counts were kept was already in use: the check of which lots are joined to a hall keeps its list there. The counts came out as 79 and 12, which are the two halls' lots. The test that compares the card with the Python version caught it.</li>
+<li>Calling the sound routine every frame broke the loading of the land, because both used the same pointer. Every cursor started in the wrong place. The same test caught that too.</li>
+<li>A "rival went broke" reason was dropped: in 40 games between computer players no town was short of money for more than four months.</li>
+<li>The bands for HOMES are the quarters of those 40 games, and are first guesses.</li>
+</ul>
+<h3 id="the-turning-point-replay">The Turning Point Replay</h3>
+<p>I asked for the turning point of a game with commentary, and then a slideshow. The cartridge now keeps the lead in people every month and the whole board every fifth month, in RAM the 3E board has spare. After the card comes a page that says when the game turned and who took the lead, and then up to five kept boards round that month, one for each press of fire.</p>
+<ul>
+<li>There are no numbers in the cartridge's small letters, and the player never sees a month number anyway. So the page says EARLY ON, MIDWAY or LATE ON, and the time bar on each old board shows when.</li>
+<li>The Python version's rule for the turning point missed a change of lead when the towns were level for a month in between. The cartridge's rule, and the Python copy of it the tests use, look back to the last month that was not level.</li>
+<li>When the lead never changes hands the page says PULLED AWAY, and gives the month the leader gained most in five. An earlier wording, NEVER BEHIND, read oddly beside a month.</li>
+<li>Keeping the lead took too long at first and three frames ran a line over. It now waits its turn with the other work that is given what time a frame has left.</li>
+<li>The lead was first read a moment too late, after the marks that had waited for the month's end were built. It is now kept at the moment the sums end.</li>
+<li>Two variable bytes the build reported as free were the bottom of the stack. Using them gave leads of 63 from nowhere. What is kept went into the cartridge's RAM.</li>
+<li>The report card as first published moved the first player's cursor: the line lit on the card is kept in the same byte. The new check that the game comes back as it ended caught it.</li>
+<li>Money is not kept, so the money bars are empty on an old board.</li>
+<li>On 2026-12-15 I named the pair, the turn and the game again, the Turning Point Replay, and asked for it to have its own place on the page. The cartridge's screen still says THE TURN: twelve letters fit on a line.</li>
+<li>Keeping the boards took the RAM used from 4K to 16K. I asked whether there should be two cartridges, one without the replay. Instead the one cartridge looks for the RAM in a game's first month and keeps no boards if it is missing. It has to look before keeping anything: on a board with fewer banks a kept board would be written over the game.</li>
+</ul>
+<h3 id="the-things-round-the-cartridge">The things round the cartridge</h3>
+<p>On 2026-12-15 I asked for a manual, a box and label, a board-game version like Stake &amp; Claim's, and four extras: a reference card, a poster of the lands, wallpapers and a pack-in comic.</p>
+<ul>
+<li>The box picture took three tries. One had a motor car in it and one showed a single town.</li>
+<li>The comic's pictures took sixteen paintings for twelve places. The first "surveyor's instrument" was a saxophone on a tripod, one prairie was a canyon, and the image model writes nonsense on any shop sign it paints. One sign still shows a little. No face is close, because the model cannot keep a face the same from picture to picture. The words are a draft.</li>
+<li>The board game cannot run in real time, so it takes turns. Its numbers are first guesses from 200 games between computer players, in which no hall ever fell.</li>
+<li>Making the board game showed that the model's own page gave a hall's defence wrongly: 2 for each size where the rules and the cartridge have 3.</li>
+</ul>
+<h2 id="how-the-work-is-checked">How the work is checked</h2>
+<p>I check the work by playing it. I do not review the code line by line; the automated checks below do that job.</p>
+<p>So far I have watched the computer players in the first rules, and that is what started the second. I have looked at both look tests in an emulator, and the changes to the screen above came from that. I played the first two-player build of the cartridge on 2026-12-15, and the changes to the tools' pointer, the end of the game and the title came from that. The build is in <a href="https://github.com/retroverse-studios/county-seat/tree/main/game"><code>game/</code></a>.</p>
+<!-- TODO Michael: what you noticed when you first played the current rules at the keyboard. Could you follow the border? Did the last minute matter? -->
+
+<p>What programs check:</p>
+<ul>
+<li>33 checks of the rules, run with one command. They cover each rule on its own, that a game replays exactly, and that the computer players beat a careless one.</li>
+<li>Tournaments between the three hand-written players on 100 lands.</li>
+<li>More than 30 breeding runs, each about 5,000 games, and a sweep of about 40 rule changes at 600 games each.</li>
+<li>The cartridge: scripts at both joysticks play it in a cycle-exact model of the console's processor while the Python version is given the same moves. Three whole games, 404 months, agreed lot for lot: two to the clock and one that ended when a hall fell.</li>
+<li>The colour look test: 29 checks in a cycle-exact model of the console's processor, every frame counted, and one frame from a second emulator compared with the Python model block for block.</li>
+</ul>
+<p>What the numbers cannot say is whether the game is fun, whether a person can follow a border where a lot changes hands every two seconds, or what a person will find that a player looking one step ahead does not.</p>
+<p>Mistakes may remain. If you find one, please <a href="https://github.com/retroverse-studios/county-seat/issues">open an issue</a> or send a pull request.</p>
+<h2 id="what-is-still-open">What is still open</h2>
+<p>The cartridge has a title and options and plays a whole game for two players or against a computer rival; a choice of game length is not built, and the rival's three levels are too alike. The look is chosen: the colour screen in <a href="https://github.com/retroverse-studios/county-seat/tree/main/colour-test"><code>colour-test/</code></a>. On the land 10 lots wide the early leader still wins about 7 games in 10 between equal players, more than I wanted. Sound, music, a warning in the last 30 seconds and fog against the computer are ideas, not built. How the cartridge shows which shops are paying is not decided. Whether five minutes is the right length, and whether the easy, normal and hard rivals are right for a person, need playing. The open questions are listed in <a href="brief.html"><code>BRIEF.md</code></a>, and the rules and every number are in <a href="model.html"><code>model/README.md</code></a>.</p>
+<h2 id="log">Log</h2>
+<p>New entries go here, newest last. Each says what changed and why.</p>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>14 Dec 2026</td>
+<td>Asked whether <em>Lot &amp; Block</em> could become a game of rivals. Chose no soldiers, one screen. Brief written. Named County Seat</td>
+</tr>
+<tr>
+<td>14 Dec 2026</td>
+<td>First Python version and tournament. I watched it: dull late game, money of no use</td>
+</tr>
+<tr>
+<td>14 Dec 2026</td>
+<td>Second rules, from my questions: kinds that beat each other, supply, crossroads, chance starts. Then a second hall, three game lengths and a replay</td>
+</tr>
+<tr>
+<td>14 Dec 2026</td>
+<td>Money: a town earned four times what it could spend. Flat pay for shops</td>
+</tr>
+<tr>
+<td>14 Dec 2026</td>
+<td>Town charters tried. I worried they lock a player in. Read how other strategy games keep balance</td>
+</tr>
+<tr>
+<td>14 Dec 2026</td>
+<td>A second AI model gave its opinion on a summary. Simpler rules suggested</td>
+</tr>
+<tr>
+<td>14 Dec 2026</td>
+<td>Players bred by self-play. The early leader won nearly nine games in ten. A mistake found in the computer players; the charter ring was not real. Charters removed</td>
+</tr>
+<tr>
+<td>14 Dec 2026</td>
+<td>Ten rule changes tried for the town behind. A paid rally and faster growth for the smaller town kept</td>
+</tr>
+<tr>
+<td>14 Dec 2026</td>
+<td>Shops too strong. Four at most pay, three houses each. The three plans level</td>
+</tr>
+<tr>
+<td>14 Dec 2026</td>
+<td>This page started, and the folder put under git</td>
+</tr>
+<tr>
+<td>14 Dec 2026</td>
+<td>A first look test: a ROM that draws the board in one colour, 96 lots of 8 dots by 8, checked dot for dot against the model. I have not yet looked at it</td>
+</tr>
+<tr>
+<td>14 Dec 2026</td>
+<td>I asked for colour, the whole screen and a single letter in each box. A second look test: 10 lots by 8, yellow and blue, the lines taking turns between the towns. A coloured square behind each letter would have needed flicker, so the letters themselves carry the colour. Then, the same day: the size bar out, filled letters on a switch, and chunky pictures beside the letters on another. Next day I chose colour, and asked for the text under the board to go: bars for who is ahead, money and time, and a picture for what fire builds</td>
+</tr>
+<tr>
+<td>15 Dec 2026</td>
+<td>The land became 10 lots wide to fit the colour screen. Bred again at that width, the early leader won about 75 games in 100, not 62 to 66. One run said a stronger hall fixed it (58 to 64); two repeats said 66 to 77. Adopted anyway as a small gain, and a tool written to try many rule changes quickly (<code>model/sweep.py</code>)</td>
+</tr>
+<tr>
+<td>15 Dec 2026</td>
+<td>Two game variations kept, not one set of rules: the steadier as standard</td>
+</tr>
+<tr>
+<td>15 Dec 2026</td>
+<td>The cartridge begun. Stage 1: lands, cursor, marks, bars. Stages 2 and 3: the month and a second stick. A whole game agrees with the Python version month by month</td>
+</tr>
+<tr>
+<td>14 Dec 2026</td>
+<td>A web page, with a painting. Three paintings were made and one kept. The page says there is no cartridge yet</td>
+</tr>
+</tbody>
+</table>
+<p>The people who worked out how to make this console do these things are the experts here. I am a long-time watcher who makes things with AI. More of that work is at <a href="https://2600.retroverse.studio/">2600.retroverse.studio</a>, and the method is the subject of the book <a href="https://michael-borck.github.io/design-the-game-direct-ai/"><em>Design the Game, Direct the AI</em></a>.</p>
+
+  </article>
+</main>
+
+<footer><div class="wrap">
+  County Seat is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> game for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  This page is made from <code>MAKING-OF.md</code> in the <a href="https://github.com/retroverse-studios/county-seat">repository</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+</body>
+</html>

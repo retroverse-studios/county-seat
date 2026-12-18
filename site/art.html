@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Art: County Seat · County Seat</title>
+<meta name="description" content="The painting at the top of the web page, and the one on the box. Made with a generative image model: limn, through SwarmUI, with the SDXL model juggernautXL_v9. The model cannot spell, so the…">
+<meta property="og:title" content="Art: County Seat · County Seat">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#1d1a12">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Spectral:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-art">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">County Seat</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="manual.html">Manual</a>
+    <a href="./#print">To print</a>
+    <a href="./#tabletop">On the table</a>
+    <a href="making-of.html">How it was made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">County Seat, for the Atari 2600</p>
+  <h1>Art: County Seat</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap">
+  
+  <article class="doc">
+<p>The painting at the top of the web page, and the one on the box. Made with a generative image model: limn, through SwarmUI, with the SDXL model <code>juggernautXL_v9</code>. The model cannot spell, so the prompt asks for no lettering and all type is set afterwards. The method is Wake Diver's.</p>
+<pre><code>STYLE=&quot;1981 vintage video game box art, epic airbrushed painting, rich saturated gouache and airbrush, 1980s illustration, no text&quot;
+NEG=&quot;text, letters, numbers, words, typography, logo, watermark, signature, frame, border, photo, 3d render, anime, cartoon, blurry, people faces close up&quot;
+limn -m juggernautXL_v9 -s 1344x768 --seed SEED --negative &quot;$NEG&quot; -o hero-SEED.png &quot;$STYLE, two rival frontier prairie towns of the 1880s American West facing each other across a slow river seen from a hill above, the near town of wooden houses and shops with red roofs and a white courthouse with a clock tower, the far town with blue roofs and its own courthouse, a brick mill with a smokestack, a wooden bridge and a crossroads between them, surveyed square lots and fences, wheat fields, wide Kansas sky with towering clouds, golden evening light, long shadows&quot;</code></pre>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Size</th>
+<th>Seed</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hero.png</code></td>
+<td>1344x716</td>
+<td>42</td>
+<td>Prairie buildings with red roofs and blue roofs either side of a river, two brick smokestacks, a dirt road through wheat. The towns are mixed together more than facing each other. There is no courthouse, bridge or crossroads. The bottom 52 lines were cut off to remove a scribble like a signature in one corner</td>
+</tr>
+</tbody>
+</table>
+<p>| <code>box.png</code> | 896x1152 | 64 | The box and the cartridge's label. Same style line and negative; the prompt is below. A river valley with wooden buildings on both banks, blue roofs near and red roofs across, a dirt crossroads and a big sky. No courthouse, bridge or mill. <code>tools/compose_print.py</code> cuts 70 lines off the bottom to lose a scribble like a signature |</p>
+<pre><code>two rival frontier prairie towns of the 1880s American West seen from a hill above, a near town of wooden houses with warm yellow roofs around a white courthouse with a clock tower in the lower left, a far town with blue roofs and its own courthouse in the upper right, a slow river and a wooden bridge between them, a dirt crossroads, a brick mill with a tall smokestack, surveyed square lots with fences, wheat fields, the towns in the lower half and a huge golden evening sky with towering clouds above, long shadows</code></pre>
+<p>Seeds 7 and 19 were tried for the box and not kept: 7 has a motor car in it, and 19 is one town. <code>tools/compose_print.py</code> sets the type and makes the box, the labels and their PDFs in <code>site/print/</code>.</p>
+<p>Seeds 11 and 23 were also tried and not kept. Seed 11 is one farm town with a tall white tower and no river or second town. Seed 23 has a mill and a house with a blue roof, and telegraph poles with wires that look too modern.</p>
+<p><code>site/assets/hero.jpg</code> is the same picture saved as a JPEG.</p>
+<p><code>wallpaper.png</code> (1344x768, seed 64) is the wallpaper: wheat fields, farmhouses and a rider under a big sky. It is enlarged to 2560x1440, so it is soft.</p>
+<p><code>comic/01.png</code> to <code>12.png</code> (1344x768, seeds 101 to 112, with 01, 02, 04 and 10 painted again at seeds 201, 202, 204 and 210) are the comic's pictures, with the same style line; <code>COMIC.md</code> has the words and says what each picture shows. The second tries added <code>signs, signboards, canyon, cliffs, musical instrument</code> to the negative.</p>
+<p>Michael has not yet said whether he likes this picture. It is a first try for the web page.</p>
+<h2 id="the-colours">The colours</h2>
+<p>The web page's colours are a prairie at dusk: dark earth, cream, gold, and a red and a blue for the two towns. They are set in the style sheet in <code>site/index.html</code> and are not yet agreed. The look of the game itself is not chosen.</p>
+<p>Under CC BY-NC-SA 4.0 with the docs: <code>LICENSE-DOCS</code>.</p>
+
+  </article>
+</main>
+
+<footer><div class="wrap">
+  County Seat is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> game for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  This page is made from <code>art/README.md</code> in the <a href="https://github.com/retroverse-studios/county-seat">repository</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+</body>
+</html>

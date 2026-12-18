@@ -15,12 +15,12 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 - **A second opinion.** A summary of the game and its problems was given to a second AI model, whose advice changed the rules.
 - **Tests.** Wrote the 33 checks of the model.
 - **Pictures.** The painting at the top of the web page was made by a generative image model. [`art/README.md`](art/README.md) has the prompt. The board on the web page is drawn from a game in the Python model by [`tools/make_site_board.py`](tools/make_site_board.py).
-- **Site.** Built the web page in [`site/`](site/). Its browser player is the studio's wrapper round 6502.ts, an emulator by Christian Speckner (MIT), which AI did not make.
+- **Site.** Built the web page in [`site/`](site/), and the template in [`pages/`](pages/) that gives this repo's documents the page's look. Its browser player is the studio's wrapper round 6502.ts, an emulator by Christian Speckner (MIT), which AI did not make.
 - **Code.** Wrote the 6507 assembly of the look tests in [`look-test/`](look-test/) and [`colour-test/`](colour-test/), the second with a display routine of its own, and the Python tool that turns a game from the model into the tables it shows.
 - **The cartridge.** Wrote the 6507 assembly of the game in [`game/`](game/), the tool that makes its tables from the Python model, and the test that plays the cartridge and the model side by side.
 - **Pictures in the look tests.** The colour test's letters and shapes were drawn as text by a model too. The pictures of a house, a shop, works and a hall at each size, and of wood, water and a crossroads, were drawn as text by a model.
 - **Sound.** Wrote the title's tune, the game's eight sounds and the clock's tick, as numbers for the 2600's sound chip. The pitches come from a table of notes that are in tune on the console.
-- **The manual.** Wrote [`MANUAL.md`](MANUAL.md); `tools/make_manual_page.py` makes the web page's copy from it.
+- **The manual.** Wrote [`MANUAL.md`](MANUAL.md). The site's manual page and its PDF are made from it, with the other documents here, by the studio's [landing kit](https://github.com/retroverse-studios/landing-kit).
 - **The box and labels.** A generative image model painted the box picture, and `tools/compose_print.py` sets the type. See [`art/README.md`](art/README.md).
 - **The extras.** A quick-reference card, a poster of the ten named lands, two wallpapers and an eight-page comic, *The Count*. The models wrote the comic's words in [`COMIC.md`](COMIC.md), as a draft for Michael to change, and an image model painted its twelve pictures. `tools/make_extras.py` puts them together.
 - **The tabletop set.** Wrote the turn-based rules, the tool that draws the PDFs and the 3D pieces, and a trial of 200 games by computer players. See [`tabletop/README.md`](tabletop/README.md).
@@ -39,7 +39,7 @@ I am a long-time watcher of the 2600 scene who makes things with AI. I am not an
 
 ## What AI did not make
 
-The Python language the model is written in, the [dasm](https://dasm-assembler.github.io/) assembler and the [Stella](https://stella-emu.github.io/) emulator, and the image model and the programs that run it, which other people made. The games this one learns from, and the writing on balance that was read, credited with their makers in [`PRIOR-ART.md`](PRIOR-ART.md). No code, text, names, maps or artwork is taken from any of them. *Lot & Block*, whose lots this game borrows, and the lab kit under the look test are this studio's own, made the same way as this game; the kit's fine picture comes from B3/S23, and both stand on methods the 2600 scene's programmers worked out.
+The Python language the model is written in, the [dasm](https://dasm-assembler.github.io/) assembler and the [Stella](https://stella-emu.github.io/) emulator, [pandoc](https://pandoc.org/), which reads the documents for the site, and the image model and the programs that run it, which other people made. The games this one learns from, and the writing on balance that was read, credited with their makers in [`PRIOR-ART.md`](PRIOR-ART.md). No code, text, names, maps or artwork is taken from any of them. *Lot & Block*, whose lots this game borrows, and the lab kit under the look test are this studio's own, made the same way as this game; the kit's fine picture comes from B3/S23, and both stand on methods the 2600 scene's programmers worked out.
 
 ## How the work is checked
 

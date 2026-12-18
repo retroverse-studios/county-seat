@@ -36,6 +36,11 @@ The settings page:
 
 The ten lands: OLD COUNTY, OPEN PLAIN, DEEP WOODS, WETLANDS, GREAT LAKE, LONG WATER, THE PONDS, FAR TOWNS, NEIGHBOURS and CROSSROADS.
 
+<div class="pair">
+<img src="site/assets/title.png" alt="The title: COUNTY in yellow and SEAT in blue, and five lines of options in small letters">
+<img src="site/assets/settings.png" alt="The settings page: FOG ON, SOUND ON, STRIPED and BACK">
+</div>
+
 ## The controls
 
 | Control | What it does |

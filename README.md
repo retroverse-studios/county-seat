@@ -25,6 +25,7 @@ A real-time strategy game for the **Atari 2600**, in the making. Two rival towns
 | [`PRIOR-ART.md`](PRIOR-ART.md) | The games this one learns from, their makers, and the writing on balance that was read |
 | [`art/README.md`](art/README.md) | The painting and how it was made |
 | [`site/`](site/) | The web page, published to GitHub Pages. `python3 tools/check_page.py` opens it in Chrome with no window and saves a picture |
+| [`pages/`](pages/) | Which documents become pages of the site, and their template. `node ../landing-kit/pages.mjs` remakes them (the manual's PDF too) from the [landing kit](https://github.com/retroverse-studios/landing-kit) |
 | [`AI-USE.md`](AI-USE.md) | Which parts generative AI models made, what Michael did, and how the work is checked |
 
 ## Try it

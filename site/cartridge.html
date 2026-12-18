@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>County Seat: the cartridge · County Seat</title>
+<meta name="description" content="The game itself, being built in stages. Each stage is checked against the Python version in ../model/ before the next is started.">
+<meta property="og:title" content="County Seat: the cartridge · County Seat">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#1d1a12">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Spectral:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-cartridge">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">County Seat</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="manual.html">Manual</a>
+    <a href="./#print">To print</a>
+    <a href="./#tabletop">On the table</a>
+    <a href="making-of.html">How it was made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">County Seat, for the Atari 2600</p>
+  <h1>County Seat: the cartridge</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap has-toc">
+  <nav class="toc" aria-label="Contents"><ol><li class="l2"><a href="#what-it-does-so-far">What it does so far</a></li><li class="l2"><a href="#how-it-is-built">How it is built</a></li><li class="l2"><a href="#what-was-checked-and-what-was-not">What was checked, and what was not</a></li></ol></nav>
+  <article class="doc">
+<p>The game itself, being built in stages. Each stage is checked against the Python version in <a href="https://github.com/retroverse-studios/county-seat/tree/main/model"><code>../model/</code></a> before the next is started.</p>
+<pre><code>make          build build/countyseat.bin (32K, 3E)
+make run      play it in Stella
+make test     play it against the Python version (several minutes)
+make shot     a screenshot from a second emulator</code></pre>
+<p>In Stella, F2 is RESET (Fn+F2 on a Mac laptop) and F1 is SELECT.</p>
+<h2 id="what-it-does-so-far">What it does so far</h2>
+<p>One player against the computer, or two players with a stick each.</p>
+<p><img src="assets/pages/game-shots-title.png" alt="The title and options" /></p>
+<p><strong>The title and options.</strong> Stick up and down chooses a line, left and right changes it, fire or RESET starts the game. Fire on SETTINGS opens a second page.</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Choices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Players</td>
+<td>1 PLAYER against the computer, or 2 PLAYERS</td>
+</tr>
+<tr>
+<td>The computer rival</td>
+<td>EASY, NORMAL or HARD</td>
+</tr>
+<tr>
+<td>The years</td>
+<td>LEAN YEARS, or BOOM YEARS, in which a town may be bigger before it pays for its size, so there is more money about and more halls fall</td>
+</tr>
+<tr>
+<td>The land</td>
+<td>Ten lands with names, or RANDOM, which is any of the 255</td>
+</tr>
+<tr>
+<td>SETTINGS</td>
+<td>FOG OFF or ON, SOUND ON or OFF, the picture STRIPED or FILLED, and BACK</td>
+</tr>
+</tbody>
+</table>
+<p><img src="assets/pages/game-shots-settings.png" alt="The settings" /></p>
+<p><strong>Fog.</strong> In a one-player game, each of the rival's lots is drawn as a plain square, all but its halls, and its cursor is not shown. When the game ends every lot is shown as it is. Its money and its pointer under the board still show.</p>
+<p>The ten lands were picked for what sets each apart: OLD COUNTY (the first land), OPEN PLAIN (the least wood and water), DEEP WOODS (the most wood), WETLANDS (the most water), GREAT LAKE (one lake between the towns), LONG WATER (a water seven lots wide), THE PONDS (many small waters), FAR TOWNS (the halls as far apart as they get), NEIGHBOURS (as near), and CROSSROADS (the three crossroads midway between the towns).</p>
+<p><strong>The report card.</strong> After a game, fire shows why it was won (the hall, the crossroads, the land, or houses) and four marks for a town: HOMES, TRADE, FIGHT and ROADS, each STRONG, GOOD, FAIR or WEAK. Fire again shows the board. <a href="manual.html">The manual</a> has what each counts.</p>
+<p><strong>Turning Point Replay.</strong> Fire on the card shows a second page: when the lead in people last changed hands and who took it or, if it never did, when the leading town pulled away most. Fire again shows up to five of the boards the cartridge kept during the game, five months apart, round that month. Then the board as it ended.</p>
+<p><img src="assets/pages/game-shots-card.png" alt="The report card" /> <img src="assets/pages/game-shots-turn.png" alt="The turn" /> <img src="assets/pages/game-shots-again.png" alt="A board shown again" /></p>
+<p><strong>Sound.</strong> The title has a tune. In a game: a tap when you mark a lot, a low note when you cannot, a rising note when you take a lot and a falling one when you lose one (with two players, one sound for either), a rumble when a hall falls, and a few notes at the end, which go down if the computer won. The clock ticks as each month starts. In the last 30 seconds it ticks twice a month and the time bar flashes red; in the last 10 it ticks four times. The computer's own marks make no sound.</p>
+<p><strong>In the game.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stick</td>
+<td>Moves your cursor a lot at a time</td>
+</tr>
+<tr>
+<td>Fire, pressed and let go</td>
+<td>Marks the lot for the tool the pointer is on</td>
+</tr>
+<tr>
+<td>Fire held, with left or right</td>
+<td>Chooses the tool: house, shop, works, hall</td>
+</tr>
+<tr>
+<td>RESET</td>
+<td>The same game again, on the same land</td>
+</tr>
+<tr>
+<td>SELECT</td>
+<td>Back to the title and options</td>
+</tr>
+<tr>
+<td>TV type switch</td>
+<td>Colour, or black and white</td>
+</tr>
+<tr>
+<td>Left difficulty</td>
+<td>A: a filled picture, as the setting does (see the colour look test)</td>
+</tr>
+</tbody>
+</table>
+<p>The first player is yellow, with bars at the bottom left and a whole white cursor. The second is blue, with bars at the bottom right and a broken white cursor. Each player's pointer on the tools is drawn as their cursor is: a white line over the picture and one under it, whole or broken, flashing with the cursor. Yellow's hall is always the one further left.</p>
+<p>A month is two seconds. Each month the towns are paid, marked lots are built on and buildings grow, and lots change hands along the border. The game ends after 150 months, or when a town loses its last hall. Words then come up over the middle of the board, PLAYER 1 WINS, PLAYER 2 WINS or DRAW, in the winner's colour, and what was white turns that colour too.</p>
+<p><img src="assets/pages/game-shots-game.png" alt="A frame of the game" /></p>
+<p><img src="assets/pages/game-shots-end.png" alt="The end of a game" /></p>
+<p>The second picture is from a build that ends after four months, made to look at the words.</p>
+<h2 id="how-it-is-built">How it is built</h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The frame and the sticks</td>
+<td>The lab kit, <a href="https://github.com/retroverse-studios/county-seat/tree/main/kit"><code>../kit/</code></a></td>
+</tr>
+<tr>
+<td>The picture</td>
+<td>A display routine of its own, from the colour look test: <a href="colour-board.html"><code>../colour-test/TECHNIQUE.md</code></a></td>
+</tr>
+<tr>
+<td>The title</td>
+<td>Its own display routine: the name in playfield blocks with a colour to each TV line, and the options in small letters made of the two sprites, each shown three times, as Stake &amp; Claim's title does it</td>
+</tr>
+<tr>
+<td>The lands</td>
+<td>255 of them ready drawn in ROM, 24 bytes each. Land n is the Python version's land n. The Python version draws about 27 lands for each one it keeps, which a 2600 has no time for</td>
+</tr>
+<tr>
+<td>The game's memory</td>
+<td>1K of the cartridge's RAM: a byte for each lot, three times over</td>
+</tr>
+<tr>
+<td>What is kept for after the game</td>
+<td>12K more of the cartridge's RAM: the lead in people each month, and the board every fifth month, three boards to a 1K bank</td>
+</tr>
+<tr>
+<td>A month's sums</td>
+<td><code>src/month.inc</code>, done a piece at a time over 7 to 33 frames. A lot marked while they run is marked when they end</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-was-checked-and-what-was-not">What was checked, and what was not</h2>
+<p><code>make test</code> drives the cartridge with the sticks and buttons in a cycle-exact model of the console's processor, gives the Python version the same moves, and compares the cartridge's memory with it.</p>
+<ul>
+<li>The 255 lands in the ROM are the Python version's.</li>
+<li>The computer rival, given 36 positions, chose the lot and the kind that its Python version chose. Three whole games were played against it, one at each level, with a computer player from the Python version on the first stick: every month agreed, and every mark it made was one the rules allow.</li>
+<li>Three whole games, a computer player from the Python version on each stick: after every month, every lot, both towns' money, halls and people were the same, and the same town won. Two ran the 150 months to the clock and one ended in month 58 when a hall fell. 946 months and 1,274 marked lots in all, with the games against the rival.</li>
+<li>665 moves in four part-played games covered each kind of mark and each kind of refusal.</li>
+<li>The picture's bytes and the bars' bytes were compared with the Python version at the start, every ten months, and at the end, with the words that say who won.</li>
+<li>All 137,940 frames were 262 lines, and no work ran past its time.</li>
+</ul>
+<p>Not checked: a drawn game. The picture was compared as bytes in memory; two frames from a second emulator were looked at. The second emulator reports one frame of 260 lines at frame 51 of every ROM built on the kit, whatever the ROM is doing; the first reports none.</p>
+<p>The title and options are checked by what the cartridge holds (the line chosen, the words each line is to show, the land a game starts on) over 520 pushes of the stick, SELECT and fire, on both pages. Fog's picture is compared with the Python version's, byte for byte. Its picture is not compared by a program; one frame from a second emulator was looked at.</p>
+<p>The report card is checked after each of the six whole games: its five lines and the lots each town took are the Python version's. So are the lead kept for each month, the boards kept every fifth month, the second page's lines and the boards chosen to show again. Each board shown again is compared with the Python version's picture of that month, and the last with the game as it ended.</p>
+<p>The boards go in the 3E board's 1K RAM banks up to the sixteenth. In a game's first month the cartridge looks for them. If they are not there it keeps no boards, and the card and the turn still show. A test gives it a pretend cartridge with 8 banks to check that.</p>
+<p>Still to build: a choice of game length, and closer levels for the rival.</p>
+<p>The sounds are checked as numbers sent to the sound chip: each note of the title's tune, each sound's length and tone, the tick, and silence with SOUND OFF. A program cannot say how they sound.</p>
+
+  </article>
+</main>
+
+<footer><div class="wrap">
+  County Seat is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> game for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  This page is made from <code>game/README.md</code> in the <a href="https://github.com/retroverse-studios/county-seat">repository</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+</body>
+</html>

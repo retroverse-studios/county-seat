@@ -1,0 +1,60 @@
+{
+  "repo": "https://github.com/retroverse-studios/county-seat",
+  "pages": [
+    {
+      "from": "MANUAL.md",
+      "to": "manual.html",
+      "pdf": true,
+      "description": "The manual for County Seat, a real-time strategy game for the Atari 2600: how you win, the title and settings, the controls, what each building costs and how the border moves."
+    },
+    {
+      "from": "AI-USE.md",
+      "to": "ai-use.html"
+    },
+    {
+      "from": "MAKING-OF.md",
+      "to": "making-of.html",
+      "toc": 2
+    },
+    {
+      "from": "PRIOR-ART.md",
+      "to": "prior-art.html"
+    },
+    {
+      "from": "BRIEF.md",
+      "to": "brief.html",
+      "toc": 2
+    },
+    {
+      "from": "COMIC.md",
+      "to": "comic-script.html"
+    },
+    {
+      "from": "game/README.md",
+      "to": "cartridge.html",
+      "toc": 2
+    },
+    {
+      "from": "model/README.md",
+      "to": "model.html",
+      "toc": 2
+    },
+    {
+      "from": "tabletop/README.md",
+      "to": "tabletop-set.html"
+    },
+    {
+      "from": "colour-test/TECHNIQUE.md",
+      "to": "colour-board.html",
+      "toc": 2
+    },
+    {
+      "from": "art/README.md",
+      "to": "art.html"
+    },
+    {
+      "from": "colour-test/README.md",
+      "to": "colour-test.html"
+    }
+  ]
+}
