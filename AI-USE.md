@@ -35,7 +35,7 @@ I am a long-time watcher of the 2600 scene who makes things with AI. I am not an
 
 ## The song
 
-*Count Them Up*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the comic in the box, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://github.com/retroverse-studios/third-voice/blob/main/MAKING-OF.md) is told in the Third Voice project, which keeps a song for each game.
+*Count Them Up*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the comic in the box, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://third-voice.retroverse.studio/making-of.html) is told in the Third Voice project, which keeps a song for each game.
 
 ## What AI did not make
 
