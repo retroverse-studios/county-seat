@@ -55,6 +55,7 @@
     {
       "from": "colour-test/README.md",
       "to": "colour-test.html"
-    }
+    },
+    { "from": "LYRICS.md", "to": "lyrics.html" }
   ]
 }
