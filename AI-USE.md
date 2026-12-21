@@ -37,6 +37,10 @@ I am a long-time watcher of the 2600 scene who makes things with AI. I am not an
 
 *Count Them Up*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the comic in the box, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://third-voice.retroverse.studio/making-of.html) is told in the Third Voice project, which keeps a song for each game.
 
+## The trailer
+
+The trailer at the top of the game's page was made with [Trailerwright](https://github.com/retroverse-studios/trailerwright). The gameplay in it is recorded from the cartridge, played by a program. Generative AI models wrote the narration and made the paintings, the music and the voice. Michael Borck chose the style, watched the first versions of the studio's trailers and asked for changes. [How the trailers are made](https://trailerwright.retroverse.studio/making-trailers.html).
+
 ## What AI did not make
 
 The Python language the model is written in, the [dasm](https://dasm-assembler.github.io/) assembler and the [Stella](https://stella-emu.github.io/) emulator, [pandoc](https://pandoc.org/), which reads the documents for the site, and the image model and the programs that run it, which other people made. The games this one learns from, and the writing on balance that was read, credited with their makers in [`PRIOR-ART.md`](PRIOR-ART.md). No code, text, names, maps or artwork is taken from any of them. *Lot & Block*, whose lots this game borrows, and the lab kit under the look test are this studio's own, made the same way as this game; the kit's fine picture comes from B3/S23, and both stand on methods the 2600 scene's programmers worked out.
