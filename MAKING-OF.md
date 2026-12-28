@@ -318,5 +318,6 @@ New entries go here, newest last. Each says what changed and why.
 | 15 Dec 2026 | Two game variations kept, not one set of rules: the steadier as standard |
 | 15 Dec 2026 | The cartridge begun. Stage 1: lands, cursor, marks, bars. Stages 2 and 3: the month and a second stick. A whole game agrees with the Python version month by month |
 | 14 Dec 2026 | A web page, with a painting. Three paintings were made and one kept. The page says there is no cartridge yet |
+| 29 Dec 2026 | A report of each game, to analyse afterwards, on the studio's reports page. Simulated games first. The cartridge does not make the code yet. That story is in the [`reports` journal](https://github.com/retroverse-studios/reports/blob/main/JOURNAL.md) |
 
 The people who worked out how to make this console do these things are the experts here. I am a long-time watcher who makes things with AI. More of that work is at [2600.retroverse.studio](https://2600.retroverse.studio/), and the method is the subject of the book [*Design the Game, Direct the AI*](https://michael-borck.github.io/design-the-game-direct-ai/).
