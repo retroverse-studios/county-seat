@@ -22,6 +22,7 @@ and the last month of all if that is not one of them.
   2      the computer rival, 0 easy, 1 normal, 2 hard
   1      boom years?
   1      fog?
+  2      who conceded: 0 nobody, 1 the first town, 2 the second (edition 1 does not have this)
   8      how many months were played
   6      how many times the lead in people changed hands, 63 at most
   8      the month the game turned
@@ -66,8 +67,8 @@ from gen import G, LOTS, W
 
 GAME, MOST = "E", 183
 LETTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUV"
-EDITION = 1
-EDITIONS = {1: "acdd91d4fc3981d6"}
+EDITION = 2             # 2 has the same lands and rules as 1, and says who conceded
+EDITIONS = {1: "acdd91d4fc3981d6", 2: "acdd91d4fc3981d6"}
 SIZES, KINDS, TENS, TURN, REST = 1, 2, 4, 8, 16
 LEAVE = (0, SIZES, SIZES | KINDS, SIZES | KINDS | TENS, SIZES | KINDS | TENS | TURN, 31)
 
@@ -111,10 +112,12 @@ class Log:
             self.samples.append(self.sample())
 
 
-def play(g, west, east):
-    """A whole game between two players, followed. -> its Log"""
+def play(g, west, east, concedes=None):
+    """A whole game between two players, followed. -> its Log. concedes: (a month, and the side that concedes in it)."""
     log = Log(g)
     while g.winner is None:
+        if concedes and g.month == concedes[0]:
+            g.concede(concedes[1])
         month, flips = g.month, g.flips
         # A lot marked in the same tick never changes towns, so the owners before the month's sums are those after the marks.
         moves = west.choose(g, G.WEST), east.choose(g, G.EAST)
@@ -141,7 +144,8 @@ def facts(log, two=False, level=1, fog=False):
     month, lines, who, _ = gen.turn(g)
     signs = [v > 0 for v in lead if v]
     both = lambda d: [d[a], d[b]]                                                       # noqa: E731
-    return dict(land=g.seed, two=two, level=level, boom=g.rules["town_free"] != G.RULES["town_free"], fog=fog, month=g.month,
+    return dict(land=g.seed, two=two, level=level, boom=g.rules["town_free"] != G.RULES["town_free"], fog=fog,
+                gave={None: 0, a: 1, b: 2}[g.gave], month=g.month,
                 leads=sum(x != y for x, y in zip(signs, signs[1:])), turn=month, went=lines[3] == gen.LINE_TURN + 6, who=who,
                 full=both(g.full), cut=both(g.cut_months), marks=both(g.marks), samples=log.samples, terrain=g.land)
 
@@ -230,7 +234,7 @@ def tens(samples):
 
 def write(f, left_out):
     ss, land = f["samples"], f["terrain"]
-    out = f"{EDITION:03b}{left_out:05b}{f['land']:08b}{int(f['two'])}{f['level']:02b}{int(f['boom'])}{int(f['fog'])}{f['month']:08b}"
+    out = f"{EDITION:03b}{left_out:05b}{f['land']:08b}{int(f['two'])}{f['level']:02b}{int(f['boom'])}{int(f['fog'])}{f['gave']:02b}{f['month']:08b}"
     out += f"{min(63, f['leads']):06b}{f['turn']:08b}{int(f['went'])}{f['who']}"
     for name, bits in (("full", 8), ("cut", 7), ("marks", 8)):
         out += "".join(f"{min(2 ** bits - 1, v):0{bits}b}" for v in f[name])

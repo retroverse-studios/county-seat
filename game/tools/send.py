@@ -18,7 +18,7 @@ KIND = (7, "L")
 N = 45
 BLOCK, EC = 78, 20                              # two blocks, of so many bytes each and so many more to correct them
 DOT = 1                                         # the code's first square in the 48 dots
-WORDS = ("POINT YOUR PHONE AT THIS", "     FIRE: GO ON        ")
+WORDS = ("POINT YOUR PHONE AT THIS", "       FIRE: BACK       ")
 HEAD = 28                                       # the message's bytes before the count of letters
 
 

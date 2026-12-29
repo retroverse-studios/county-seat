@@ -627,7 +627,7 @@ Apply   TIME_LEFT 9
         sec
         rts
 
-; 8. A town with no hall left has lost; if both, or if the time is up, the
+; 8. A town that has conceded has lost. A town with no hall left has lost; if both, or if the time is up, the
 ; town with more people has won. GS: 3 the first town, 4 the second, 5 a draw.
         SUBROUTINE
 End     TIME_LEFT 24            ; time for the marks that waited, too
@@ -640,6 +640,17 @@ End     TIME_LEFT 24            ; time for the marks that waited, too
         ldx MONTH
         lda TimeBlocks,x
         sta TBAR
+        ldx #S_GAVE             ; a town that conceded has lost, whatever else there is
+        ldy #RAM_S
+        jsr RdB
+        sta TMP
+        lda #5
+        sec
+        sbc TMP                 ; 4 if it was the first, 3 the second
+        cmp #5
+        beq .fair
+        jmp .over
+.fair   ldx MONTH
         lda HALLS
         beq .gone0
         lda HALLS+1

@@ -263,7 +263,8 @@ class Game:
         self.tick = 0
         self.month = 0
         self.winner = None              # WEST, EAST, or NOBODY for a draw
-        self.how = None                 # "hall" or "count"
+        self.how = None                 # "hall", "count" or "conceded"
+        self.gave = None                # the side that has conceded
         self.flips = 0                  # lots that have changed hands
         self.late_flips = 0             # of those, in the second half of the game
         self.lead_changes = 0           # times the town with more people changed
@@ -364,6 +365,10 @@ class Game:
             self.owner[i], self.kind[i], self.size[i] = p, kind, 0
         self.log.append((self.tick, p, i, kind))
         return True
+
+    def concede(self, p):
+        """This side gives the game up. The month under way is the last."""
+        self.gave = p
 
     def shop_pay(self, p):
         """What a town's shops pay in a month."""
@@ -560,6 +565,9 @@ class Game:
 
         west, east = self.people(WEST), self.people(EAST)
         self.history.append((west, east))
+        if self.gave is not None:
+            self.winner, self.how = other(self.gave), "conceded"
+            return
         # A town with no hall left has lost. (Both at once: the people decide.)
         gone = [p for p in (WEST, EAST) if not self.halls(p)]
         if gone:

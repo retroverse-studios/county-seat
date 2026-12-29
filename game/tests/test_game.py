@@ -106,6 +106,9 @@ class Cart(Lab):
         if sums and not self.z("MS"):           # the month's sums are done
             self.sums_frames.append(self.n - self.sums_began + 1)
             was = list(g.owner)
+            gave = kept[self.sym["S_GAVE"]]
+            if gave:
+                g.concede(sides[gave - 1])
             g.pass_month()
             for o, n in zip(was, g.owner):
                 if o != n and o in sides and n in sides:
@@ -157,6 +160,27 @@ class Cart(Lab):
                     and not self.z("QN") and (self.z("GS") == 2 or self.z("MI") == 18)):
                 return True
         return False
+
+    def over_menu(self):
+        """From the words that say who won to the menu after a game."""
+        settle(self)
+        self.press(fire=True)
+        for _ in range(60):
+            if self.z("GS") == 7 and self.z("PB") == 0:
+                self.frames(2)
+                return True
+            self.frame()
+        return False
+
+    def choose(self, row):
+        """The stick to a line of that menu, 4 to 8, and fire."""
+        for _ in range(5):
+            if self.z("CUR") == row:
+                break
+            self.press(stick="D")
+            self.frames(2)
+        self.press(fire=True)
+        self.frames(3)
 
     def g(self, base, n=80):
         return list(self.m.e3ram[RAM_G][base:base + n])
@@ -591,13 +615,10 @@ def card_check(lab, g):
     words = "; ".join(" ".join(gen.CARD_LINES[n].split()) for n in lines + tlines[1:4])
     over = lab.z("GS")
     kept = lab.m.e3ram[gen.RAM_S]
-    settle(lab)
-    lab.press(fire=True)
-    for f in range(60):
-        if lab.z("GS") == 7:
-            break
-        lab.frame()
-    lab.frames(3)
+    came = lab.over_menu()
+    if not came or [lab.z("Q", k) // 5 for k in range(5)] != [gen.LINE_OVER + k for k in range(5)] or lab.z("CUR") != 4:
+        return "the menu did not come: %s" % [lab.z("Q", k) // 5 for k in range(5)], words
+    lab.choose(4)
     got = [lab.z("Q", k) // 5 for k in range(5)]
     counted = list(kept[0:2])
     if lab.z("GS") != 7:
@@ -621,6 +642,9 @@ def card_check(lab, g):
     lab.frames(15)                      # (the last board is kept in these)
     lab.press(fire=True)
     lab.frames(3)
+    if lab.z("GS") != 7 or lab.z("PB") or lab.z("CUR") != 4:
+        return "fire on the card did not bring the menu back", words
+    lab.choose(5)
     got = [lab.z("Q", k) // 5 for k in range(5)]
     shown = list(range(lab.z("RPT"), lab.z("RPT", 1) + 1)) if lab.z("RPT") else []
     if lab.z("GS") != 7 or got != tlines or lab.z("PEND", 1) != twho or shown != boards:
@@ -629,12 +653,22 @@ def card_check(lab, g):
     if kept_board(lab, gen.SNAP_LAST) != gen.lot_bytes(g):
         return "the last board was not kept", words
     # The report's QR code (test_report.py looks at that), and the game again.
-    lab.press(fire=True)
+    lab.press(stick="L")
+    lab.frames(3)
+    lab.choose(7)
     lab.frames(20)
     if lab.z("room") != 1:
         return "the QR code's screen did not come", words
     lab.press(fire=True)
-    lab.frames(2)
+    lab.frames(3)
+    if lab.z("room") or lab.z("GS") != 7 or lab.z("PB") or lab.z("CUR") != 7:
+        return "the menu did not come back from the QR code", words
+    lab.choose(4)
+    if [lab.z("Q", k) // 5 for k in range(5)] != lines or lab.z("PEND", 1) != who:
+        return "the card is not the same a second time", words
+    lab.press(fire=True)
+    lab.frames(3)
+    lab.choose(6)
     pictures, where = 0, []
     for n in boards:
         if not settle(lab) or lab.z("PJ1") != n:
@@ -701,23 +735,18 @@ def room_checks():
         settle(lab)
         over, lots = lab.z("GS"), lab.g(0)
         lab.press(fire=True)
-        for f in range(60):
-            if lab.z("GS") == 7:
-                break
-            lab.frame()
+        lab.frames(60)
         card = lab.z("GS") == 7
-        lab.press(fire=True)
-        lab.frames(3)
-        none = lab.z("GS") == 7 and lab.z("RPT") == 0
-        lab.press(fire=True)
-        lab.frames(3)
+        none = card and lab.z("RPT") == 0
+        lab.choose(7)
         none = none and lab.z("room") == 1
         lab.press(fire=True)
         lab.frames(3)
+        lab.choose(6)
         r.append((room == 2 and wrong == 0 and not first and months == 12 and over >= 3 and card and none
                   and lab.z("GS") == over and lab.z("PJ1") == 0 and lab.g(0) == lots,
-                  "with 8 RAM banks it finds none (%d) and keeps no board: 12 months as the model's, then the card, "
-                  "the turn, the QR code, and straight back to the board as it ended. %s" % (room, first)))
+                  "with 8 RAM banks it finds none (%d) and keeps no board: 12 months as the model's, then the menu, "
+                  "the QR code, and for a replay the board as it ended. %s" % (room, first)))
     return r
 
 

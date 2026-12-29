@@ -137,8 +137,8 @@ POINTER_BAND = 5        # the pointer: a white line over the picture of what fir
 POINTER_UNDER = 11      # and one under it, as the cursor on the board has
 POINTER = ("###.", "#.#.")      # the first player's whole, the second's broken, as their cursors are
 
-# The end of the game: two lines of words over the middle of the board, in
-# the winner's colour, between two white lines. The letters are the kit's.
+# The end of the game: two lines of words over the middle of the board, white,
+# between two lines of the winner's colour. The letters are the kit's.
 BANNERS = (("PLAYER 1", "WINS"), ("PLAYER 2", "WINS"), ("DRAW", ""))
 WHOLE = (0xF0, 0xFF, 0xFF, 0xF0, 0xFF, 0xFF)    # every block of a line lit: PF0 shows four bits only
 BANNER_ROW = 3          # the rows of lots the two lines take: this and the next
@@ -170,9 +170,13 @@ NAMED = (("OLD COUNTY", 1),     # the first land
          ("CROSSROADS", 8))     # the three crossroads midway between the towns
 MENU_LINES = ("1 PLAYER", "2 PLAYERS", "EASY", "NORMAL", "HARD", "LEAN YEARS", "BOOM YEARS") \
     + tuple(name for name, _ in NAMED) + ("RANDOM",) \
-    + ("SETTINGS", "FOG OFF", "FOG ON", "SOUND ON", "SOUND OFF", "STRIPED", "FILLED", "BACK")
+    + ("SETTINGS", "FOG OFF", "FOG ON", "SOUND ON", "SOUND OFF", "STRIPED", "FILLED", "BACK") \
+    + ("CONCEDE?", "DOWN: YES", "FIRE: NO") \
+    + ("REPORT CARD", "THE TURN", "REPLAY", "QR CODE", "NEW GAME")
 LINE_SETTINGS = 7 + len(NAMED) + 1      # and after it the settings page's lines, in pairs
 SET_FOG, SET_FILLED, SET_QUIET = 0x80, 0x40, 0x20   # the settings: bits of the byte the cartridge calls SHORT
+LINE_ASK = LINE_SETTINGS + 8            # and what is asked of a player who would concede
+LINE_OVER = LINE_ASK + 3                # and the menu after a game
 LINE_LAND = 7           # the first of the lands' lines
 OPT_TWO, OPT_B = 0x80, 0x40     # the options byte: two players, game B; bits 2 to 5 the land
                                 # chosen, 0 to 9 a named one and 10 any; its low two bits the level
@@ -246,7 +250,7 @@ def title_lines(words=("COUNTY", "SEAT")):
 
 # The report card, after a game: why it was won, and four marks for a town.
 # In a one-player game the town is the player's; with two, the winner's.
-CARD_REASONS = ("A DRAW", "WON BY HALL", "WON BY ROADS", "WON BY LAND", "WON BY HOMES")
+CARD_REASONS = ("A DRAW", "WON BY HALL", "WON BY ROADS", "WON BY LAND", "WON BY HOMES", "CONCEDED")
 CARD_SUBJECTS = ("HOMES", "TRADE", "FIGHT", "ROADS")
 CARD_MARKS = ("STRONG", "GOOD", "FAIR", "WEAK")
 CARD_TURN = ("THE TURN", "EARLY ON", "MIDWAY", "LATE ON", "PLAYER 1", "PLAYER 2", "WENT AHEAD", "PULLED AWAY",
@@ -256,7 +260,7 @@ LINE_TURN = len(CARD_LINES) - len(CARD_TURN)
 # The turning point. The cartridge keeps who is ahead, and by how many people, for every month, in a
 # byte, so a lead of more than 63 is kept as 63. Every fifth month it keeps the board as well.
 RAM_S, SNAP_BANK = 4, 5         # RAM banks: what is kept through a game, and the boards, three to a bank
-S_HIST = 28
+S_HIST = 30
 SNAP_LAST = 31                  # the board as the game ended
 LEAD_MOST = 63
 
@@ -314,7 +318,9 @@ def card(g, taken, two):
         reason = 0
     else:
         lost = 1 - won
-        if not g.halls(towns[lost]):
+        if g.how == "conceded":
+            reason = 5
+        elif not g.halls(towns[lost]):
             reason = 1
         elif roads[won] > roads[lost] and 4 * (roads[won] - roads[lost]) >= people[won] - people[lost]:
             reason = 2
@@ -341,15 +347,13 @@ def banner_over(dl, outcome, over=False):
         for j in range(6):
             for k in range(8):
                 text = banner_bytes(outcome, line, k)[j] if k < 5 else 0
-                towns = [text if outcome != 1 else 0, text if outcome != 0 else 0]
-                if over:
-                    towns.reverse()
+                towns = [text, text]            # white: the display routine colours both towns' lines so
                 if k == 5 and line == 1:
-                    towns[0] = WHOLE[j]         # the white line under the words
+                    towns[0] = WHOLE[j]         # the line under the words
                 y = (BANNER_ROW + line) * 8 + k
                 dl[j * 64 + y] = towns[0]
                 dl[(6 + j) * 64 + y] = towns[1]
-    for j in range(6):                          # and the white line over them
+    for j in range(6):                          # and the line over them
         dl[j * 64 + (BANNER_ROW - 1) * 8 + 5] = WHOLE[j]
     return dl
 
@@ -448,8 +452,8 @@ def write(gen):
 
     with open(os.path.join(gen, "menunum.inc"), "w") as f:
         f.write("; Made by tools/gen.py: numbers the title and options go by.\n")
-        f.write("LINE_LAND = %d\nLINE_NONE = %d\nLINE_SETTINGS = %d\nLANDS_NAMED = %d\nTITLE_LINES = %d\n"
-                % (LINE_LAND, LINE_NONE, LINE_SETTINGS, len(NAMED), TITLE_LINES))
+        f.write("LINE_ASK = %d\nLINE_OVER = %d\nLINE_LAND = %d\nLINE_NONE = %d\nLINE_SETTINGS = %d\nLANDS_NAMED = %d\nTITLE_LINES = %d\n"
+                % (LINE_ASK, LINE_OVER, LINE_LAND, LINE_NONE, LINE_SETTINGS, len(NAMED), TITLE_LINES))
         f.write("FOG_TILE = %d\n" % FOG_TILE)
         f.write("CARD_REASONS = %d\nCARD_FIGHT = %d\nCARD_H0 = %d\nCARD_H1 = %d\nCARD_H2 = %d\n"
                 % ((len(CARD_REASONS), CARD_FIGHT) + CARD_HOMES))

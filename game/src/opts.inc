@@ -240,7 +240,7 @@ RowsEnd .byte 9, 8              ; one past each page's last line
 SetBit  .byte $80, $20, $40     ; fog, sound off, a filled picture
 Times5
 I       SET 0
-        REPEAT 27
+        REPEAT LINE_NONE+1
         .byte I*5
 I       SET I+1
         REPEND

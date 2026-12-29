@@ -1,25 +1,29 @@
-; The report card, after a game. Fire, once the words that say who won are
-; up, counts the board (a few lots a frame), works out five lines of words
-; and shows them on a screen of their own (CardKernel); fire again goes
-; back to the board. tools/gen.py's card() is the same sums in Python.
+; After a game. Fire, once the words that say who won are up, counts the
+; board (a few lots a frame), works out the report card's five lines and the
+; turn's, and shows a menu: REPORT CARD, THE TURN, REPLAY, QR CODE and NEW
+; GAME. Up and down choose, and fire takes it; fire, or the stick to the
+; left, comes back to the menu, and from the menu left is the board again.
+; tools/gen.py's card() and turn() are the same sums in Python.
 ;
-;   why it was won: the last hall taken; or the crossroads (their people
+; The report card, on a screen of its own (CardKernel):
+;   why it was won: the other town conceded; or the last hall taken; or the crossroads (their people
 ;     were the whole margin); or the land (6 more lots taken than lost);
 ;     or, if none of those, houses
 ;   HOMES  the town's people
 ;   TRADE  shops with three houses each to buy from them, 4 at most
 ;   FIGHT  lots taken from the rival, against lots lost to it
 ;   ROADS  crossroads built on
+; It is the player's in a one-player game, and the winner's with two.
 ;
-; The card is the player's in a one-player game, and the winner's with two.
+; The turn: when the lead in people last changed hands and who took it or,
+; if it never did, when the town that led pulled away most in five months.
 ;
-; Fire on the card shows a second page, the turn: when the lead in people
-; last changed hands and who took it or, if it never did, when the town
-; that led pulled away most in five months. Fire again shows the report's QR
-; code, which is a screen of its own (code.inc). Fire again shows the game
-; again: up to five of the boards kept every fifth month (sound.inc's
+; The replay: up to five of the boards kept every fifth month (sound.inc's
 ; Recorder), round the turn, one for each press of fire, with the time bar
 ; and the lead as they were. Then the last board, and the words.
+;
+; The QR code is a screen of its own (code.inc). It needs the month of the
+; turn, which is why that is worked out before the menu comes.
 ;
 ; What all this counts is kept in variables the game has finished with:
 CH      = RPT                   ; each town's built houses
@@ -30,7 +34,8 @@ CWHO    = PEND+1                ; whose card it is
 CGS     = TICK                  ; while the card shows: how the game ended (GS)
 CFROM   = RPT                   ; once the card is worked out: the first board to show again, 0 none,
 CTO     = RPT+1                 ;   and the last
-CPAGE   = PB                    ;   1: the card's second page. 2: the QR code has been shown
+CPAGE   = PB                    ;   what is on show: 0 the menu, 1 the report card, 2 the turn,
+                                ;   3 the QR code has been. 9: the turn is still to be worked out
 CALL    = PB+1                  ;   1: every lot of the board is to be drawn
 SHOW    = PJ1                   ; the board being shown again, 0 none
         SUBROUTINE
@@ -40,8 +45,10 @@ AWr     ldy #RAM_S
         jmp WrB
 Over    lda GS
         cmp #7
-        bne .board
-        jmp CardInput
+        bcc .board
+        beq .card
+        rts                     ; (a player is asked whether to concede: concede.inc)
+.card   jmp CardInput
 .board  lda SHOW
         beq .plain
         jmp ShowStep
@@ -143,6 +150,13 @@ Over    lda GS
         ldy #0                  ; why
         cmp #2
         bcs .why
+        ldx #S_GAVE
+        jsr ARd
+        cmp #0
+        beq .fair
+        ldy #5
+        bne .why
+.fair   lda TMP
         tax
         eor #1
         tay
@@ -255,73 +269,105 @@ Over    lda GS
         ldx #S_CUR              ; (the line lit is kept where the first town's cursor is)
         lda CUR
         jsr AWr
-        lda #4                  ; the first line is the one lit
-        sta MROW
         lda #0
         sta CSCAN
+        lda #9
         sta CPAGE
         lda #7
         sta GS
+        lda #S_CARD
+KeepLines                       ; the five lines and whose they are, to RAM_S from A on
+        clc
+        adc #5
+        tax
+        lda CWHO
+        jsr AWr
+        ldy #4
+.k      dex
+        sty TMP
+        lda MTEXT,y
+        jsr AWr
+        ldy TMP
+        dey
+        bpl .k
         rts
 
-; CardInput: every frame the card shows.
+; CardInput: every frame the menu, the card or the turn shows.
         SUBROUTINE
 CardInput
-        ldx #<CardCol
-        ldy #>CardCol
+        lda CPAGE
+        cmp #9
+        bne .on
+        jmp TurnLines           ; the frame after the card's. The menu is the next
+.menu   sta MROW                ; the menu, with this line lit
         lda #0
-        sta TMP
-        lda SWCHB
-        and #$08
-        bne .col
-        ldx #<CardBW
-        ldy #>CardBW
-        lda #3
-        sta TMP
-.col    stx MCOL
-        sty MCOL+1
-        lda #$80|SL_CARD
-        sta hudstop
-        lda CGS                 ; the first line in the winner's colour, or white on the second page,
-        sec
-        sbc #3
-        ldx CPAGE
-        beq .won
-        lda #2
-.won    clc
-        adc TMP
-        tax
-        lda CardHue,x
-        sta MHI
-        lda CWHO                ; the marks in the colour of the town they are for
+        sta CPAGE
+        jmp .words
+.on     cmp #3
+        bcc .page
+        lda #7                  ; back from the QR code
+        bne .menu
+.page   tax
+        beq .choose
+        lda btnNew              ; the card or the turn: fire or left, the menu
+        bmi .back
+        bit joyNew
+        bvc .words
+.back   txa
         clc
-        adc TMP
-        tax
-        lda CardHue,x
-        sta MDIM
-        ldx CPAGE
-        cpx #2
-        beq .again
+        adc #3
+        bne .menu
+.choose bit joyNew
+        bvs .board
         lda btnNew
-        bpl .stay
-        lda CPAGE               ; fire: the second page,
-        bne .code
-        jmp TurnLines
-.code   lda #2                  ; or the report's QR code (code.inc), which comes back here,
+        bmi .fire
+        lda joyNew
+        and #$30
+        beq .words
+        and #$20
+        beq .up
+        inc MROW
+        lda MROW
+        cmp #9
+        bcc .words
+        lda #4
+        bne .row
+.up     dec MROW
+        lda MROW
+        cmp #4
+        bcs .words
+        lda #8
+.row    sta MROW
+.words  jmp MenuWords
+.fire   lda MROW
+        cmp #6
+        bcc .show
+        beq .again
+        cmp #7
+        beq .code
+        lda #6                  ; NEW GAME: the title, as MenuEnter has it
+        sta GS
+        lda #0
+        sta MSTEP
+        sta MPAGE
+        lda #4
+        sta MROW
+        rts
+.show   sbc #2                  ; (carry is clear) the card, 1, or the turn, 2
+        sta CPAGE
+        lda #4                  ; its first line is the one lit
+        sta MROW
+        bne .words
+.code   lda #3                  ; the report's QR code (code.inc), which comes back here
         sta CPAGE
         lda #0
         sta QST
         sta QI
         lda #ROOM_CODE
         sta room
-.stay   rts
-.again  lda #HUD_TOP            ; and then the board again
-        sta hudstop
-        lda CGS
-        sta GS
-        ldx #S_CUR
-        jsr ARd
-        sta CUR
+        rts
+.board  jmp .plain              ; the board as it ended, and the words
+.again  jsr .plain
         lda CFROM
         beq .stay               ; as it ended, if no other was kept
         lda #4                  ; or as it was: the bars are put by
@@ -344,11 +390,102 @@ CardInput
         sta CALL
         lda CFROM
         jmp ShowLoad
+.plain  lda #HUD_TOP
+        sta hudstop
+        lda CGS
+        sta GS
+        ldx #S_CUR
+        jsr ARd
+        sta CUR
+.stay   rts
+
+; MenuWords: the lines of what is on show, and their colours.
+        SUBROUTINE
+MenuWords
+        lda #0
+        sta SV                  ; 3 for a black and white set
+        lda SWCHB
+        and #$08
+        bne .tv
+        lda #3
+        sta SV
+.tv     ldx CPAGE
+        bne .kept
+        lda #$80|SL_TITLE       ; the menu: on the title's screen, in the title's colours
+        sta hudstop
+        ldy #4
+.line   lda OverWords,y
+        sta MTEXT,y
+        dey
+        bpl .line
+        lda #$0E
+        sta MHI
+        ldx #<TitleCol
+        ldy #>TitleCol
+        lda SV
+        beq .blue
+        ldx #<TitleBW
+        ldy #>TitleBW
+        lda #$06
+        bne .dim
+.blue   lda #$96
+.dim    sta MDIM
+        bne .col
+.kept   lda #$80|SL_CARD
+        sta hudstop
+        ldy #S_CARD             ; the card's five lines, or the turn's, and whose they are
+        dex
+        beq .from
+        ldy #S_TURN
+.from   sty TMPX
+        lda #5
+        sta TMP
+.read   lda TMPX
+        clc
+        adc TMP
+        tax
+        jsr ARd
+        ldx TMP
+        cpx #5
+        beq .who
+        sta MTEXT,x
+        jmp .next
+.who    sta CWHO
+.next   dec TMP
+        bpl .read
+        lda CGS                 ; the first line in the winner's colour, or white on the turn's page,
+        sec
+        sbc #3
+        ldx CPAGE
+        dex
+        beq .won
+        lda #2
+.won    clc
+        adc SV
+        tax
+        lda CardHue,x
+        sta MHI
+        lda CWHO                ; the marks in the colour of the town they are for
+        clc
+        adc SV
+        tax
+        lda CardHue,x
+        sta MDIM
+        ldx #<CardCol
+        ldy #>CardCol
+        lda SV
+        beq .col
+        ldx #<CardBW
+        ldy #>CardBW
+.col    stx MCOL
+        sty MCOL+1
+        rts
+OverWords .byte LINE_OVER*5, [LINE_OVER+1]*5, [LINE_OVER+2]*5, [LINE_OVER+3]*5, [LINE_OVER+4]*5
 CardHue .byte COL_WEST, COL_EAST, $0E, BW_WEST, BW_EAST, $0E
 SaveAt  .byte PEOPLE, PEOPLE+1, MONEY, MONEY+1, TBAR
 Eighty2 .byte 0, 80, 160
 
-; TurnLines: the second page's five lines, and which boards to show.
+; TurnLines: the turn's five lines, and which boards to show.
         SUBROUTINE
 TurnLines
         ldx #S_LAST             ; who led last: the second town if this is under 0
@@ -398,8 +535,6 @@ TurnLines
         tay
         lda CTimes5,y
         sta MTEXT+2
-        lda #1
-        sta CPAGE
         lda #0                  ; the boards: two each side of the one nearest the month
         sta CFROM
         ldx #S_ROOM
@@ -432,7 +567,12 @@ TurnLines
         cmp CTO
         bcs .none
         sta CTO
-.none   rts
+.none   lda #0                  ; the menu, from the next frame
+        sta CPAGE
+        lda #4
+        sta MROW
+        lda #S_TURN
+        jmp KeepLines
 Div5    ldy #0
 .five   cmp #5
         bcc .rem

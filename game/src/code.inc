@@ -2,7 +2,7 @@
 ; the report page. It is a room of the kit's (ROOM_CODE), so that it can have
 ; a display routine of its own, but the report card goes to it and comes back
 ; without the kit starting a room (card.inc). Fire, or the stick to the left,
-; goes on to the game shown again.
+; goes back to its menu.
 ;
 ; From our Please Go On. tools/send.py makes the same code in Python. What it
 ; says is packed by pack.inc and message.inc, in slices of their own. Then the
@@ -90,7 +90,7 @@ CdLeave lda #HUD_TOP
         lda #ROOM_PLAY
         sta room
         lda QK
-        beq .card               ; CardInput goes on to the game shown again
+        beq .card               ; CardInput shows the menu again
         FAR SL_MENU, MenuEnter
 .card   rts
 

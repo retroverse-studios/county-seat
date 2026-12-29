@@ -33,9 +33,13 @@ One player against the computer, or two players with a stick each.
 
 The ten lands were picked for what sets each apart: OLD COUNTY (the first land), OPEN PLAIN (the least wood and water), DEEP WOODS (the most wood), WETLANDS (the most water), GREAT LAKE (one lake between the towns), LONG WATER (a water seven lots wide), THE PONDS (many small waters), FAR TOWNS (the halls as far apart as they get), NEIGHBOURS (as near), and CROSSROADS (the three crossroads midway between the towns).
 
-**The report card.** After a game, fire shows why it was won (the hall, the crossroads, the land, or houses) and four marks for a town: HOMES, TRADE, FIGHT and ROADS, each STRONG, GOOD, FAIR or WEAK. Fire again shows the board. [The manual](../MANUAL.md) has what each counts.
+**Giving up.** Hold fire and pull the stick down for a second. The game stops and asks CONCEDE?, with the board hidden. Let go, and then down is yes and fire is no. With two players only the one who asked can answer, and the answers are in that town's colour. A game that was conceded goes to the other town, and has a report card, a replay and a QR code as any other has.
 
-**Turning Point Replay.** Fire on the card shows a second page: when the lead in people last changed hands and who took it or, if it never did, when the leading town pulled away most. Fire again shows the report's QR code, and then up to five of the boards the cartridge kept during the game, five months apart, round that month. Then the board as it ended.
+**After a game.** Fire brings a menu: REPORT CARD, THE TURN, REPLAY, QR CODE and NEW GAME. Up and down choose and fire takes it. Fire, or the stick to the left, comes back to the menu, and left from the menu is the board as it ended. NEW GAME is the title and options.
+
+**The report card.** It says why the game was won (the hall, the crossroads, the land, houses, or the other town conceded) and four marks for a town: HOMES, TRADE, FIGHT and ROADS, each STRONG, GOOD, FAIR or WEAK. [The manual](../MANUAL.md) has what each counts.
+
+**Turning Point Replay.** THE TURN says when the lead in people last changed hands and who took it or, if it never did, when the leading town pulled away most. REPLAY shows up to five of the boards the cartridge kept during the game, five months apart, round that month, one for each press of fire. Then the board as it ended.
 
 ![The report card](shots/card.png) ![The turn](shots/turn.png) ![A board shown again](shots/again.png)
 
@@ -50,6 +54,7 @@ The ten lands were picked for what sets each apart: OLD COUNTY (the first land),
 | Stick | Moves your cursor a lot at a time |
 | Fire, pressed and let go | Marks the lot for the tool the pointer is on |
 | Fire held, with left or right | Chooses the tool: house, shop, works, hall |
+| Fire held and the stick down, for a second | Asks whether you concede |
 | RESET | The same game again, on the same land |
 | SELECT | Back to the title and options |
 | TV type switch | Colour, or black and white |
@@ -57,7 +62,7 @@ The ten lands were picked for what sets each apart: OLD COUNTY (the first land),
 
 The first player is yellow, with bars at the bottom left and a whole white cursor. The second is blue, with bars at the bottom right and a broken white cursor. Each player's pointer on the tools is drawn as their cursor is: a white line over the picture and one under it, whole or broken, flashing with the cursor. Yellow's hall is always the one further left.
 
-A month is two seconds. Each month the towns are paid, marked lots are built on and buildings grow, and lots change hands along the border. The game ends after 150 months, or when a town loses its last hall. Words then come up over the middle of the board, PLAYER 1 WINS, PLAYER 2 WINS or DRAW, in the winner's colour, and what was white turns that colour too.
+A month is two seconds. Each month the towns are paid, marked lots are built on and buildings grow, and lots change hands along the border. The game ends after 150 months, or when a town loses its last hall. Words then come up over the middle of the board, PLAYER 1 WINS, PLAYER 2 WINS or DRAW, in white, and the time bar and the lines round the words turn the winner's colour.
 
 ![A frame of the game](shots/game.png)
 
@@ -98,6 +103,8 @@ The report card is checked after each of the six whole games: its five lines and
 The boards go in the 3E board's 1K RAM banks up to the sixteenth. In a game's first month the cartridge looks for them. If they are not there it keeps no boards, and the card and the turn still show. A test gives it a pretend cartridge with 8 banks to check that.
 
 The report is checked by `tests/test_report.py`. After five whole games what the cartridge kept is the model's, and its report and every square of its code are the ones the Python makes. So are those of 60 more games put into the cartridge's memory as they ended, 12 of them made up by chance to be as untidy as a game can be. The code's screen is left by fire, by the stick, by SELECT and by RESET at different moments. A code drawn by a second emulator was read by a QR reader, and its link opened the right game on the report page.
+
+Conceding is checked there too. Each player asks at nine moments of a month: it comes after a second and no sooner, waits, cannot be answered by the hold that asked or by the other player, and after "no" the game is as it was. Four conceded games, one of them against the rival, are followed through the card, the turn, the replay, the code and NEW GAME. The words over the last board are white on both kinds of picture, and the rest of the board keeps the towns' colours.
 
 Still to build: a choice of game length, and closer levels for the rival.
 

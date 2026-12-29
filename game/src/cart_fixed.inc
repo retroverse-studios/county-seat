@@ -48,9 +48,9 @@ ColKernel
         ldy #0
         jmp .band
 .board  sta WSYNC               ; the second dark line: the jump here leaves no time to start the board
-        lda dlbank
-        sta $3E
         ldy #0
+ColOn   lda dlbank
+        sta $3E
 .row    DLINE 0, 7, colN        ; the cursor's bar
         ldx #5
 .pair   DLINE 0, 0, colW        ; the picture: five rows of blocks
@@ -70,14 +70,14 @@ ColKernel
         iny
         iny
         iny
-        cpy #64
-        beq .end
-        jmp .row
+        lda #SL_DRAW            ; (there is no room here for the rest: RowEnd, in draw.inc, comes back
+        sta $3F                 ; to ColOn, or to ColEnd after the last row)
+        jmp RowEnd
 ; Under the board, 28 lines of bars where the kit would draw its text.
 ; The playfield is in score mode: its left half takes the western town's
 ; colour and its right half the eastern's. A band is the same six bytes for
 ; a number of lines. The first HUD_TOP bands are the ones above the board.
-.end    lda hudW
+ColEnd  lda hudW
         sta COLUP0
         lda hudE
         sta COLUP1

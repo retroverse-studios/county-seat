@@ -165,18 +165,8 @@ Banner  ldx #15
         sta prow
         lda #0
         sta pkeep
-        ldx #$FF
-        stx MW
-        stx ME
-        inx
         lda GS
-        cmp #3
-        bne .not1
-        stx ME                  ; the first town won: no lines of the second's colour
-.not1   cmp #4
-        bne .not2
-        stx MW
-.not2   sec
+        sec
         sbc #3
         asl
         adc TMP                 ; ending times 2, and the line
@@ -187,10 +177,7 @@ Banner  ldx #15
         tax
         ldy #0
 .k      lda BannerText,x
-        and MW
-        sta pbuf,y
-        lda BannerText,x
-        and ME
+        sta pbuf,y              ; on both towns' lines, which RowEnd makes white
         sta pbuf+8,y
         txa
         clc
@@ -227,6 +214,41 @@ Banner  ldx #15
         lda #RAM_DL2
         sta pbank
         jmp PutLot
+
+; RowEnd: the end of ColKernel's dark line after each row of lots: Y is the
+; next row's. The words that say who won are white, so the lines of the two
+; rows they take are, while they show, and the towns' colours after them.
+; There are 36 cycles for it.
+RowEnd  cpy #64
+        beq .last
+        cpy #BANNER_ROW*8
+        beq .words
+        cpy #[BANNER_ROW+2]*8
+        bne .on
+        lda hudW
+        ldx hudE
+        ldy dlbank              ; (in a filled picture's other frame they change places)
+        cpy #RAM_DL
+        beq .as
+        lda hudE
+        ldx hudW
+.as     sta colW
+        stx colE
+        ldy #[BANNER_ROW+2]*8
+.on     jmp ColOn
+.words  lda GS
+        cmp #3
+        bcc .on
+        lda SHOW                ; not over the game shown again,
+        bne .on
+        lda MI                  ; nor until they are all there
+        cmp #BANNER_STEPS
+        bne .on
+        lda #COL_MARK
+        sta colW
+        sta colE
+        bne .on
+.last   jmp ColEnd
 Thirty  .byte 0, 30, 60, 90, 120, 150
 Whole   .byte $F0, $FF, $FF, $F0, $FF, $FF      ; every block lit: PF0 shows only its high four bits
 BANNER_ROW = 3

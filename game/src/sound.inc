@@ -26,6 +26,8 @@ MPHASE  = TBAR                  ;   and frames, for the 16 of a step
 TICK_C  = 12
         SUBROUTINE
 SoundFrame
+        jmp Concede             ; (concede.inc: every frame of a game comes this way, and on to here.
+SoundOn                         ; It is no call, to spare the stack)
         ldx #0                  ; X and Y: the two volumes
         lda SND
         beq .ch1
@@ -145,7 +147,12 @@ S_LEADS = 20                    ;   and for the report (pack.inc): how many time
 S_FULL  = 21                    ;   each town's months that ended with all the money it may have,
 S_CUT   = 23                    ;   its lots cut off each month, added up, 255 at most,
 S_MARKS = 25                    ;   and the lots it marked, 255 at most;
-S_TMON  = 27                    ;   and the month of the turn, once the card has worked it out
+S_TMON  = 27                    ;   and the month of the turn, once the card has worked it out;
+S_HOLD  = 28                    ; and conceding (concede.inc): frames the ask has been held, or who asked,
+S_GAVE  = 29                    ;   and who conceded: 0 nobody, 1 the first town, 2 the second
+; (a month's lead each from S_HIST on, 151 of them)
+S_CARD  = 240                   ; the report card's five lines and whose it is (card.inc),
+S_TURN  = 246                   ;   and the turn's
 ; In the same bank, on pages of their own, for the report too:
 SP_PEO  = $F100                 ; each town's people every fifth month, by twos: 64 bytes,
 SP_TOOK = $F140                 ;   and the lots each had taken by then

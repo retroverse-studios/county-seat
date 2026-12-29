@@ -7,6 +7,7 @@ cartridge keeps for the report must be what the model says, its letters the
 ones report.pack makes, and every square of the code the one send.squares
 has. "made" is games put into the cartridge's RAM as they ended, long ones
 and strange ones too, and only the report and the code are compared.
+"ask" and "give" are a player giving up, and "white" the words over the last board.
 "ways" is the screen itself: in, and out of it at every moment, and what
 the beam draws. Every part measures the longest that each piece of the work
 took, against the time it is given.
@@ -80,24 +81,15 @@ def new_lab():
     return lab
 
 
-def to_turn(lab):
-    """From the words that say who won to the card's second page."""
-    T.settle(lab)
+def to_menu(lab):
+    """From the words that say who won to the menu after a game."""
     lab.frames(20)
-    lab.press(fire=True)
-    for _ in range(60):
-        if lab.z("GS") == 7:
-            break
-        lab.frame()
-    lab.frames(15)
-    lab.press(fire=True)
-    lab.frames(3)
-    return lab.z("GS") == 7 and lab.z("PB") == 1
+    return lab.over_menu()
 
 
 def to_code(lab, most=900):
-    """On to the code, until it is all there. -> the frames it took."""
-    lab.press(fire=True)
+    """From there to the code, until it is all there. -> the frames it took."""
+    lab.choose(7)
     for n in range(most):
         lab.frame()
         if lab.z("room") == ROOM_CODE and lab.z("QST") == lab.sym["QS_DONE"]:
@@ -191,7 +183,7 @@ def whole(land, west, east, opt, sets=0):
     kept = lab.m.e3ram[gen.RAM_S]
     fog = bool(sets & gen.SET_FOG) and not lab.two
     f = report.facts(log, lab.two, opt & 3, fog)
-    ok = to_turn(lab)
+    ok = to_menu(lab)
     at = lab.sym
     got = dict(leads=kept[at["S_LEADS"]], full=list(kept[at["S_FULL"]:][:2]), cut=list(kept[at["S_CUT"]:][:2]),
                marks=list(kept[at["S_MARKS"]:][:2]), turn=kept[at["S_TMON"]])
@@ -209,6 +201,8 @@ def whole(land, west, east, opt, sets=0):
     r.append((not bad, f"  its report, {len(link)} letters with {left} left out, and every square of the code, in {took} frames. {bad}"))
     before = lab.g(0)
     lab.press(fire=True)
+    lab.frames(3)
+    lab.choose(6)
     T.settle(lab)
     first = lab.z("PJ1")
     for _ in range(9):
@@ -257,7 +251,7 @@ def made(which):
     lab.start(2)
     lab.poke("MONTH", 149)
     lab.frames(200)
-    assert to_turn(lab)
+    assert to_menu(lab)
     r, seen, longest, most, bads = [], {}, 0, 0, []
     rnd = random.Random(which)
     names = list(cart_rival.NUMBERS)
@@ -284,13 +278,8 @@ def made(which):
             bads.append(f"game {k}, land {land}, {f['month']} months, left out {left}: {bad}")
         seen[left] = seen.get(left, 0) + 1
         longest, most = max(longest, took or 9999), max(most, len(link))
-        lab.press(fire=True)                # and back to the turn's page, for the next
-        lab.frames(2)
-        lab.poke("GS", 7)
-        lab.poke("PB", 1)
-        lab.poke("PJ1", 0)
-        lab.poke("COST", 0)
-        lab.frames(2)
+        lab.press(fire=True)                # and back to the menu, for the next
+        lab.frames(3)
     r.append((not bads, f"10 games made up here ({which}): each report and code is the one the Python makes; left out {dict(sorted(seen.items()))}, "
               f"{most} letters at most, {longest} frames at most. {bads[:3] or ''}"))
     return finish(lab, r)
@@ -308,22 +297,21 @@ def ways():
     over = lab.z("GS")
     for wait in (0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144):
         for how in (dict(fire=True), dict(stick="L")):
-            if not to_turn(lab):
-                bad.append((wait, "the turn's page did not come"))
-            lab.press(fire=True)
+            if not to_menu(lab):
+                bad.append((wait, "the menu did not come"))
+            lab.choose(7)
             lab.frames(wait)
             if lab.z("room") != ROOM_CODE:
                 bad.append((wait, "not the code's screen"))
             lab.press(**how)
             lab.frames(4)
-            if lab.z("room") or lab.z("GS") != over:
-                bad.append((wait, how, "not back in the game"))
-            for _ in range(9):
-                T.settle(lab)
-                if not lab.z("PJ1"):
-                    break
-                lab.press(fire=True)
-    r.append((not bad, f"fire, or the stick to the left, after twelve different waits: the game shown again each time {bad[:3] or ''}"))
+            if lab.z("room") or lab.z("GS") != 7 or lab.z("PB") or lab.z("CUR") != 7:
+                bad.append((wait, how, "not back at the menu"))
+            lab.press(stick="L")
+            lab.frames(3)
+            if lab.z("GS") != over:
+                bad.append((wait, how, "and left was not the board"))
+    r.append((not bad, f"fire, or the stick to the left, after twelve different waits: the menu each time, and left from there the board {bad[:3] or ''}"))
     for how, gs in ((dict(select=True), 6), (dict(reset=True), 2)):
         for wait in (1, 9, 200):
             if lab.z("GS") == 6:
@@ -332,8 +320,8 @@ def ways():
             if lab.z("GS") == 2:
                 lab.poke("MONTH", 149)
                 lab.frames(250)
-            ok = to_turn(lab)
-            lab.press(fire=True)
+            ok = to_menu(lab)
+            lab.choose(7)
             lab.frames(wait)
             lab.press(**how)
             lab.settle_menu() if gs == 6 else lab.settle()
@@ -343,7 +331,7 @@ def ways():
     # What the beam draws: the code's rows, two lines each, as send.py has them.
     lab.poke("MONTH", 149)
     lab.frames(250)
-    to_turn(lab)
+    to_menu(lab)
     low = deepest(lab)
     to_code(lab)
     lab.frames(2)
@@ -370,7 +358,7 @@ def ways():
     g = lab.start(2)
     lab.poke("MONTH", 149)
     lab.frames(250)
-    to_turn(lab)
+    to_menu(lab)
     took = to_code(lab)
     link = letters(lab)
     r.append((took is not None and not compare(lab, link) and int(report.LETTERS.index(link[1]) & 3) << 3 | report.LETTERS.index(link[2]) >> 2 == 31
@@ -379,7 +367,159 @@ def ways():
     return r
 
 
-PARTS = {"one": (whole, 1, "spread", "hold", gen.OPT_TWO), "two": (whole, 9, "bank", "spread", gen.OPT_TWO | gen.OPT_B),
+def both(k):
+    return dict(stick="D", fire=True) if k == 0 else dict(stick1="D", fire1=True)
+
+
+def ask(lab, k):
+    """Player k holds fire and pulls down until it is asked. -> the frames that took."""
+    for n in range(200):
+        if lab.z("GS") == 8:
+            return n
+        lab.frame(**both(k))
+    return None
+
+
+def twelve(lab, land):
+    """Twelve months of a game of two players."""
+    g = lab.start(land)
+    T.play(lab, g, {G.WEST: rivals.make("spread", land), G.EAST: rivals.make("hold", land + 5000)}, 12, 999)
+    lab.frames(3)
+    return g
+
+
+def asked(k):
+    """Asking to concede: by mistake, and no, at many moments of a month."""
+    bad, lab = [], new_lab()
+    low = deepest(lab)
+    twelve(lab, 2)
+    if lab.z("GS") == 2:
+        # Held for less than a second, or fire alone, or down alone: nothing.
+        for _ in range(45):
+            lab.frame(**both(k))
+        lab.frames(3)
+        for _ in range(150):
+            lab.frame(**({"fire": True} if k == 0 else {"fire1": True}))
+        if lab.z("GS") != 2:
+            bad.append((k, "it asked too soon"))
+        lab.frames(3)
+        for wait in (0, 1, 2, 5, 9, 17, 40, 77, 111):        # no, at many moments of a month
+            lab.frames(wait)
+            took = ask(lab, k)
+            if took is None or took < 45:
+                bad.append((k, wait, "asked after", took))
+                continue
+            before, month, tick = lab.state(), lab.z("MONTH"), lab.z("TICK")
+            before["cursor"] = (lab.m.e3ram[gen.RAM_S][lab.sym["S_CUR"]], before["cursor"][1])      # (its place is the menu's line)
+            for _ in range(150):
+                lab.frame(**both(k))
+            other = both(1 - k)
+            lab.frames(2)
+            for _ in range(20):
+                lab.frame(**other)
+            lab.frames(30)
+            words = [lab.z("Q", n) // 5 for n in range(5)]
+            if lab.z("GS") != 8 or (lab.z("MONTH"), lab.z("TICK")) != (month, tick) \
+                    or words != [gen.LINE_ASK, gen.LINE_NONE, gen.LINE_ASK + 1, gen.LINE_ASK + 2, gen.LINE_NONE]:
+                bad.append((k, wait, "it did not wait for the answer", lab.z("GS"), words))
+            marks = lab.g(0)
+            lab.frame(**({"fire": True} if k == 0 else {"fire1": True}))
+            if lab.z("GS") != 2:
+                bad.append((k, wait, "fire was not no"))
+            now = lab.state()
+            now["month"], before["month"] = 0, 0
+            for part in ("lots", "cursor", "tool", "money"):
+                if now[part] != before[part]:
+                    bad.append((k, wait, "not as it was:", part, before[part], now[part]))
+            lab.frame()
+            lab.frame()
+            if lab.g(0) != marks and not lab.z("MS") and lab.z("MONTH") == month:       # (a month's sums change lots)
+                bad.append((k, wait, "saying no marked a lot"))
+    r = [(not bad, f"player {k + 1} asks to concede after a second and no sooner; it waits, and the other cannot answer; fire is no, and the game is as it was {bad[:3] or ''}")]
+    return finish(lab, r + [depth(lab, low)])
+
+
+def depth(lab, low):
+    end = lab.sym["PLAYZP_END"] & 0xFF
+    return low[0] + 1 >= end, f"  the stack goes down to ${low[0] + 1:02X}, and the variables end before ${end:02X}"
+
+
+def conceded(k, land, two):
+    """Yes, and what comes of it: the ending, the card, the turn, the replay, the report, and a new game."""
+    bad, lab = [], new_lab()
+    low = deepest(lab)
+    lab.opt = gen.OPT_TWO if two else 1
+    if lab.two:
+        g = twelve(lab, land)
+    else:
+        lab.model = None
+        g = lab.start(land)
+        T.play_rival(lab, g, "spread", 12, 999)
+    lab.bad = 0
+    if ask(lab, k) is None:
+        bad.append((k, land, "it did not ask"))
+    lab.frames(3)
+    month = g.month
+    for _ in range(25):                 # (and held on, which must not move the cursor)
+        lab.frame(**({"stick": "D"} if k == 0 else {"stick1": "D"}))
+    lab.settle()
+    a, b = gen.sides(g)
+    if g.month != month + 1 or g.how != "conceded" or g.winner != (b if k == 0 else a) or lab.z("GS") != (4 if k == 0 else 3) or lab.bad:
+        bad.append((k, land, "the game did not end so", g.month - month, g.how, lab.z("GS"), lab.first_bad))
+        return [(False, f"{bad}")]
+    lab.frames(3)
+    if lab.picture_bad(g):
+        bad.append((k, land, "the words are not the model's", lab.picture_bad(g)))
+    wrong, _ = T.card_check(lab, g)
+    if wrong:
+        bad.append((k, land, wrong))
+    T.settle(lab)
+    lab.over_menu()
+    took = to_code(lab)
+    code = letters(lab)
+    head = "".join(f"{report.LETTERS.index(c):05b}" for c in code[1:12])
+    if took is None or int(head[:3], 2) != 2 or int(head[21:23], 2) != k + 1 or int(head[8:16], 2) != land:
+        bad.append((k, land, "the report does not say so", code[:12], head))
+    elif shown(lab) != send.strips(send.squares(code)):
+        bad.append((k, land, "the squares are not send.py's"))
+    lab.press(fire=True)
+    lab.frames(3)
+    lab.choose(8)
+    lab.frames(3)
+    if lab.z("GS") != 6:
+        bad.append((k, land, "NEW GAME was not the title"))
+    r = [(not bad, f"player {k + 1} concedes on land {land}{'' if two else ', against the rival'}: the month ends, the other town has won, and the card, the turn, the replay and the report say so {bad[:3] or ''}")]
+    return finish(lab, r + [depth(lab, low)])
+
+
+def white():
+    """The words that say who won are white, on the two rows of lots they take and nowhere else."""
+    bad, lab = [], new_lab()
+    lab.opt = gen.OPT_TWO
+    lab.start(2)
+    ask(lab, 0)
+    lab.frames(3)
+    lab.frame(stick="D")
+    lab.settle()
+    for sets in (0, gen.SET_FILLED):
+        lab.poke("SHORT", sets)
+        lab.frames(3)
+        for _ in range(2):
+            hues = []
+            lab.m.on_tia = lambda line, landing, reg, v, pc: hues.append((line, v)) if reg == 8 else None
+            lab.frame()
+            lab.m.on_tia = None
+            top = hues[-2][0] - 126     # (the last is put back as the kit has it; before it the board's last line)
+            each = [{v for line, v in hues if top + 16 * n < line < top + 16 * n + 11} for n in range(8)]
+            want = [{0x0E} if n in (3, 4) else {0x1C, 0x98} for n in range(8)]
+            if each != want:
+                bad.append((sets, each))
+    r = [(not bad, f"the words that say who won are white, and the rest of the board in the towns' colours {bad[:2] or ''}")]
+    return finish(lab, r)
+
+
+PARTS = {"ask1": (asked, 0), "ask2": (asked, 1), "give1": (conceded, 0, 2, True), "give2": (conceded, 1, 9, True),
+         "give3": (conceded, 0, 40, False), "give4": (conceded, 1, 33, True), "white": (white,), "one": (whole, 1, "spread", "hold", gen.OPT_TWO), "two": (whole, 9, "bank", "spread", gen.OPT_TWO | gen.OPT_B),
          "three": (whole, 40, "hold", "bank", gen.OPT_TWO | 1), "rival": (whole, 9, "spread", "", 2, gen.SET_FOG),
          "easy": (whole, 5, "bank", "", 0), **{f"made{n}": (made, n) for n in range(1, 7)}, "ways": (ways,)}
 

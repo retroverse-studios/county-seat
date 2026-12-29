@@ -149,6 +149,7 @@ ZPEND   = PLAYZP_END
         rorg $F000
         include "opts.inc"
         include "sound.inc"
+        include "concede.inc"
         include "named.inc"
         ECHO "slice 8, the options:", [$F800 - *]d, "bytes free"
 

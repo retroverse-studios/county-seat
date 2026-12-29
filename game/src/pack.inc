@@ -94,6 +94,8 @@ PkInit  lda #<SP_HEAD
         bpl .clear
         lda #1
 .clear  jsr PkNum
+        ldx #S_GAVE
+        jsr PkKNum              ; who conceded
         lda MONTH
         jsr PkNum
         ldx #S_LEADS
@@ -439,7 +441,7 @@ PkHead  lda #<SP_HEAD
 .put    jsr PutB
         inc PI
         lda PI
-        cmp #20
+        cmp #21
         bcc .out
         lda #0
         sta PJ
@@ -456,7 +458,7 @@ PkHead  lda #<SP_HEAD
         lda #$80
         sta PF
 .out    rts
-PkBits  .byte 3, 5, 8, 1, 2, 1, 1, 8, 6, 8, 1, 1, 8, 8, 7, 7, 8, 8, 1, 1
+PkBits  .byte 3, 5, 8, 1, 2, 1, 1, 2, 8, 6, 8, 1, 1, 8, 8, 7, 7, 8, 8, 1, 1
 PS_LAST = 10
 
 ; PkTwo: the sample after PJ, two on or the last, to PI. PkOne: one on, if every one is sent.
