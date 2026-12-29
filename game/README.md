@@ -68,8 +68,6 @@ A month is two seconds. Each month the towns are paid, marked lots are built on 
 
 ![The end of a game](shots/end.png)
 
-The second picture is from a build that ends after four months, made to look at the words.
-
 ## How it is built
 
 | Part | Where |

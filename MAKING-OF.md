@@ -320,5 +320,7 @@ New entries go here, newest last. Each says what changed and why.
 | 14 Dec 2026 | A web page, with a painting. Three paintings were made and one kept. The page says there is no cartridge yet |
 | 29 Dec 2026 | A report of each game, to analyse afterwards, on the studio's reports page. Simulated games first. The cartridge does not make the code yet. That story is in the [`reports` journal](https://github.com/retroverse-studios/reports/blob/main/JOURNAL.md) |
 | 29 Dec 2026 | *Eight Counties*, a book of tactics and strategy from eight simulated games, published on the game's page |
+| 29 Dec 2026 | The cartridge makes the report's code. I found that in a game I could not win I was stuck until the clock ran out. So a player can now concede, and still gets the report. I wanted that never to happen by accident: a second's hold stops the game and asks, and another push answers |
+| 29 Dec 2026 | A menu after the game, for the card, the turn, the replay and the code, where there had been one screen after another. The words that say who won are white, because the towns' colours were hard to read. I scanned a code with my phone, and this build went on the page |
 
 The people who worked out how to make this console do these things are the experts here. I am a long-time watcher who makes things with AI. More of that work is at [2600.retroverse.studio](https://2600.retroverse.studio/), and the method is the subject of the book [*Design the Game, Direct the AI*](https://michael-borck.github.io/design-the-game-direct-ai/).

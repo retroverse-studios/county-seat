@@ -79,9 +79,12 @@ make shot     a screenshot from a second emulator</code></pre>
 <p><img src="assets/pages/game-shots-settings.png" alt="The settings" /></p>
 <p><strong>Fog.</strong> In a one-player game, each of the rival's lots is drawn as a plain square, all but its halls, and its cursor is not shown. When the game ends every lot is shown as it is. Its money and its pointer under the board still show.</p>
 <p>The ten lands were picked for what sets each apart: OLD COUNTY (the first land), OPEN PLAIN (the least wood and water), DEEP WOODS (the most wood), WETLANDS (the most water), GREAT LAKE (one lake between the towns), LONG WATER (a water seven lots wide), THE PONDS (many small waters), FAR TOWNS (the halls as far apart as they get), NEIGHBOURS (as near), and CROSSROADS (the three crossroads midway between the towns).</p>
-<p><strong>The report card.</strong> After a game, fire shows why it was won (the hall, the crossroads, the land, or houses) and four marks for a town: HOMES, TRADE, FIGHT and ROADS, each STRONG, GOOD, FAIR or WEAK. Fire again shows the board. <a href="manual.html">The manual</a> has what each counts.</p>
-<p><strong>Turning Point Replay.</strong> Fire on the card shows a second page: when the lead in people last changed hands and who took it or, if it never did, when the leading town pulled away most. Fire again shows up to five of the boards the cartridge kept during the game, five months apart, round that month. Then the board as it ended.</p>
+<p><strong>Giving up.</strong> Hold fire and pull the stick down for a second. The game stops and asks CONCEDE?, with the board hidden. Let go, and then down is yes and fire is no. With two players only the one who asked can answer, and the answers are in that town's colour. A game that was conceded goes to the other town, and has a report card, a replay and a QR code as any other has.</p>
+<p><strong>After a game.</strong> Fire brings a menu: REPORT CARD, THE TURN, REPLAY, QR CODE and NEW GAME. Up and down choose and fire takes it. Fire, or the stick to the left, comes back to the menu, and left from the menu is the board as it ended. NEW GAME is the title and options.</p>
+<p><strong>The report card.</strong> It says why the game was won (the hall, the crossroads, the land, houses, or the other town conceded) and four marks for a town: HOMES, TRADE, FIGHT and ROADS, each STRONG, GOOD, FAIR or WEAK. <a href="manual.html">The manual</a> has what each counts.</p>
+<p><strong>Turning Point Replay.</strong> THE TURN says when the lead in people last changed hands and who took it or, if it never did, when the leading town pulled away most. REPLAY shows up to five of the boards the cartridge kept during the game, five months apart, round that month, one for each press of fire. Then the board as it ended.</p>
 <p><img src="assets/pages/game-shots-card.png" alt="The report card" /> <img src="assets/pages/game-shots-turn.png" alt="The turn" /> <img src="assets/pages/game-shots-again.png" alt="A board shown again" /></p>
+<p><strong>The report's QR code.</strong> A phone pointed at it opens the game's <a href="https://reports.retroverse.studio/county-seat/">report page</a>: the game as the county paper, with who was ahead month by month, who held the crossroads, and the county at the turn and at the end. The code is 45 squares across and steady. The report is made on the console, from what the cartridge kept, and is all in the link: nothing is sent anywhere until the phone opens it, and then the part after the # stays in the browser. A long game does not all fit. The cartridge leaves out the sizes of the buildings first, then their kinds at the turn, then every other sample of the people, then the board at the turn, and the report says what is missing. The code takes about five seconds to settle.</p>
 <p><strong>Sound.</strong> The title has a tune. In a game: a tap when you mark a lot, a low note when you cannot, a rising note when you take a lot and a falling one when you lose one (with two players, one sound for either), a rumble when a hall falls, and a few notes at the end, which go down if the computer won. The clock ticks as each month starts. In the last 30 seconds it ticks twice a month and the time bar flashes red; in the last 10 it ticks four times. The computer's own marks make no sound.</p>
 <p><strong>In the game.</strong></p>
 <table>
@@ -105,6 +108,10 @@ make shot     a screenshot from a second emulator</code></pre>
 <td>Chooses the tool: house, shop, works, hall</td>
 </tr>
 <tr>
+<td>Fire held and the stick down, for a second</td>
+<td>Asks whether you concede</td>
+</tr>
+<tr>
 <td>RESET</td>
 <td>The same game again, on the same land</td>
 </tr>
@@ -123,10 +130,9 @@ make shot     a screenshot from a second emulator</code></pre>
 </tbody>
 </table>
 <p>The first player is yellow, with bars at the bottom left and a whole white cursor. The second is blue, with bars at the bottom right and a broken white cursor. Each player's pointer on the tools is drawn as their cursor is: a white line over the picture and one under it, whole or broken, flashing with the cursor. Yellow's hall is always the one further left.</p>
-<p>A month is two seconds. Each month the towns are paid, marked lots are built on and buildings grow, and lots change hands along the border. The game ends after 150 months, or when a town loses its last hall. Words then come up over the middle of the board, PLAYER 1 WINS, PLAYER 2 WINS or DRAW, in the winner's colour, and what was white turns that colour too.</p>
+<p>A month is two seconds. Each month the towns are paid, marked lots are built on and buildings grow, and lots change hands along the border. The game ends after 150 months, or when a town loses its last hall. Words then come up over the middle of the board, PLAYER 1 WINS, PLAYER 2 WINS or DRAW, in white, and the time bar and the lines round the words turn the winner's colour.</p>
 <p><img src="assets/pages/game-shots-game.png" alt="A frame of the game" /></p>
 <p><img src="assets/pages/game-shots-end.png" alt="The end of a game" /></p>
-<p>The second picture is from a build that ends after four months, made to look at the words.</p>
 <h2 id="how-it-is-built">How it is built</h2>
 <table>
 <thead>
@@ -158,7 +164,11 @@ make shot     a screenshot from a second emulator</code></pre>
 </tr>
 <tr>
 <td>What is kept for after the game</td>
-<td>12K more of the cartridge's RAM: the lead in people each month, and the board every fifth month, three boards to a 1K bank</td>
+<td>12K more of the cartridge's RAM: the lead in people each month, each town's people and the lots it had taken every fifth month, and the board then, three boards to a 1K bank</td>
+</tr>
+<tr>
+<td>The report</td>
+<td><code>src/pack.inc</code> packs it, five bits to a letter, and begins again with more left out if it is too long. <code>src/message.inc</code> makes it a QR code's message and works out the correction. <code>src/code.inc</code> lays the squares and shows them. <a href="https://github.com/retroverse-studios/county-seat/blob/main/game/tools/report.py"><code>tools/report.py</code></a> says what a report holds; it and <code>tools/send.py</code> make the same report and code in Python</td>
 </tr>
 <tr>
 <td>A month's sums</td>
@@ -180,6 +190,8 @@ make shot     a screenshot from a second emulator</code></pre>
 <p>The title and options are checked by what the cartridge holds (the line chosen, the words each line is to show, the land a game starts on) over 520 pushes of the stick, SELECT and fire, on both pages. Fog's picture is compared with the Python version's, byte for byte. Its picture is not compared by a program; one frame from a second emulator was looked at.</p>
 <p>The report card is checked after each of the six whole games: its five lines and the lots each town took are the Python version's. So are the lead kept for each month, the boards kept every fifth month, the second page's lines and the boards chosen to show again. Each board shown again is compared with the Python version's picture of that month, and the last with the game as it ended.</p>
 <p>The boards go in the 3E board's 1K RAM banks up to the sixteenth. In a game's first month the cartridge looks for them. If they are not there it keeps no boards, and the card and the turn still show. A test gives it a pretend cartridge with 8 banks to check that.</p>
+<p>The report is checked by <code>tests/test_report.py</code>. After five whole games what the cartridge kept is the model's, and its report and every square of its code are the ones the Python makes. So are those of 60 more games put into the cartridge's memory as they ended, 12 of them made up by chance to be as untidy as a game can be. The code's screen is left by fire, by the stick, by SELECT and by RESET at different moments. A code drawn by a second emulator was read by a QR reader, and its link opened the right game on the report page.</p>
+<p>Conceding is checked there too. Each player asks at nine moments of a month: it comes after a second and no sooner, waits, cannot be answered by the hold that asked or by the other player, and after "no" the game is as it was. Four conceded games, one of them against the rival, are followed through the card, the turn, the replay, the code and NEW GAME. The words over the last board are white on both kinds of picture, and the rest of the board keeps the towns' colours.</p>
 <p>Still to build: a choice of game length, and closer levels for the rival.</p>
 <p>The sounds are checked as numbers sent to the sound chip: each note of the title's tune, each sound's length and tone, the tick, and silence with SOUND OFF. A program cannot say how they sound.</p>
 

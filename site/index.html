@@ -26,7 +26,7 @@
   <a class="brand" href="./">County Seat</a>
   <nav>
     <a href="#play">Play</a>
-    <a href="#after">Turning Point Replay</a>
+    <a href="#after">After a game</a>
     <a href="#learn">Eight Counties</a>
     <a href="manual.html">Manual</a>
     <a href="#print">To print</a>
@@ -43,7 +43,7 @@
   <div class="wrap">
     <div class="stamp">Early build: one or two players</div>
     <h1>County Seat</h1>
-    <p class="lede">A real-time strategy game for the Atari 2600. Two rival towns grow towards each other on one screen. You command nobody: you choose what is built and where, and the border does the fighting. A game takes five minutes, and when it ends the Turning Point Replay shows you the month it turned.</p>
+    <p class="lede">A real-time strategy game for the Atari 2600. Two rival towns grow towards each other on one screen. You command nobody: you choose what is built and where, and the border does the fighting. A game takes five minutes, and when it ends the Turning Point Replay shows you the month it turned, and a code takes the whole game to your phone.</p>
     <div class="buttons">
       <a class="btn go" href="#play">Play in your browser</a>
       <a class="btn" href="county-seat.bin" download>Download the ROM</a>
@@ -73,6 +73,7 @@
         <tr><td>Arrows</td><td>On the title, up and down choose a line, left and right change it. In the game, move your cursor a lot at a time</td></tr>
         <tr><td><kbd>Space</kbd></td><td>Fire. On the title, start the game. In the game, mark the lot for the tool your pointer is on</td></tr>
         <tr><td><kbd>Space</kbd> held, left or right</td><td>Choose the tool: house, shop, works, hall</td></tr>
+        <tr><td><kbd>Space</kbd> held, down for a second</td><td>Asks whether you concede. Let go, then down is yes and <kbd>Space</kbd> is no</td></tr>
         <tr><td>Second player</td><td><kbd>I</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> to move and <kbd>B</kbd> to fire</td></tr>
         <tr><td>SELECT</td><td>Back to the title</td></tr>
         <tr><td>RESET</td><td>The same game again</td></tr>
@@ -98,13 +99,22 @@
 </section>
 
 <section id="after">
-  <h2>Turning Point Replay</h2>
-  <p>When a game ends the cartridge does not stop at who won. It says why, finds the month the game turned, and shows you the board as it was then. It kept notes while you played, and each press of fire shows the next thing it has to say.</p>
+  <h2>After a game</h2>
+  <p>When a game ends the cartridge says why it was won, finds the month it turned, and shows you the board as it was then. It kept notes while you played, and a menu lets you choose what to look at. If you can see you have lost, concede: you get all of this too.</p>
   <div class="shots">
     <figure><img src="assets/card.png" alt="The report card: REPORT CARD in big letters, then WON BY HALL, HOMES WEAK, TRADE WEAK, FIGHT FAIR and ROADS WEAK" loading="lazy"><figcaption><b>1. A report card.</b> Why the game was won, and four marks for a town: homes, trade, fight and roads.</figcaption></figure>
     <figure><img src="assets/turn.png" alt="The second page of the report card: THE TURN, EARLY ON, PLAYER 2, PULLED AWAY, PRESS FIRE" loading="lazy"><figcaption><b>2. The turn.</b> When the lead last changed hands and who took it, or when the leader pulled away.</figcaption></figure>
-    <figure><img src="assets/again.png" alt="An early board from a finished game: a few yellow and blue buildings, a nearly full time bar, and a blue bar under the board showing blue ahead" loading="lazy"><figcaption><b>3. The game again.</b> Up to five boards from round that month, as they were, with the time left and who led.</figcaption></figure>
+    <figure><img src="assets/again.png" alt="An early board from a finished game: a few yellow and blue buildings, a nearly full time bar, and a blue bar under the board showing blue ahead" loading="lazy"><figcaption><b>3. The Turning Point Replay.</b> Up to five boards from round that month, as they were, with the time left and who led.</figcaption></figure>
   </div>
+  <h3 style="margin-top:2rem">Your game, as the county paper</h3>
+  <p>The fourth choice is a square code, drawn by the Atari itself. Point your phone's camera at it and the game opens as a front page: who was ahead month by month, who held the crossroads, the county at the turn and at the end, and what is worth another look. Name it, print it, keep it. A game you save stays in your own browser and nowhere else.</p>
+  <div class="shots">
+    <figure><img src="assets/menu.png" alt="The menu after a game: REPORT CARD, THE TURN, REPLAY, QR CODE and NEW GAME" loading="lazy"><figcaption><b>The menu.</b> Press fire when the game is over.</figcaption></figure>
+    <figure><img src="assets/code.png" alt="A square QR code on a pale ground, with POINT YOUR PHONE AT THIS and FIRE: BACK under it" loading="lazy"><figcaption><b>4. The code.</b> This one works. It is from a game a program lost.</figcaption></figure>
+    <figure><img src="assets/report.png" alt="The report: The Old County Courier, a headline, the people in each town and the month the game turned" loading="lazy" style="image-rendering:auto"><figcaption><b>The report</b> it opens.</figcaption></figure>
+  </div>
+  <div class="buttons"><a class="btn go" href="https://reports.retroverse.studio/county-seat/samples.html">See some finished games</a></div>
+  <p class="small">A long game does not all fit in one code. Some detail is left out, and the report says what.</p>
   <p class="small">The cartridge keeps who is ahead every month and the whole board every fifth month, in RAM on the cartridge. <a href="manual.html">The manual</a> says how each line is worked out.</p>
 </section>
 
@@ -258,6 +268,7 @@ And we'll count it again in ten years, you and me</p></details>
     <li><b>Sound.</b> A tune on the title, sounds for the border, a clock that ticks faster as time runs out, and a red time bar in the last 30 seconds.</li>
     <li><b>A report card.</b> Michael asked whether the end could say why a game was won. It now does, with four marks from STRONG to WEAK.</li>
     <li><b>The Turning Point Replay.</b> The cartridge keeps who is ahead each month and the whole board every fifth month. After the card it says when the game turned, then shows up to five of those boards.</li>
+    <li><b>A way out, and a report.</b> Michael was stuck in a game he could not win, and asked to be able to concede and still get the report. The cartridge now asks twice, has a menu after the game, and draws a code that opens the game on a phone.</li>
     <li><b>Still to come.</b> A choice of game length, closer levels for the rival, and more play.</li>
   </ol>
   <p><a href="making-of.html">How it was made</a> tells it in order, with what was turned down and why, and says what that account was written from. It is added to as the game changes.</p>

@@ -10,6 +10,7 @@ In the American West, rival towns fought to be named the seat of their county. T
 
 - When the clock runs out, the town with more people wins.
 - Take the rival's last hall and you win at once.
+- If the other player concedes, you win.
 
 Only houses hold people: one for each size, up to three. A crossroads with anything built on it counts as four more.
 
@@ -48,12 +49,24 @@ The ten lands: OLD COUNTY, OPEN PLAIN, DEEP WOODS, WETLANDS, GREAT LAKE, LONG WA
 | Stick | Moves your cursor one lot at a time |
 | Fire, pressed and let go | Marks the lot for the tool your pointer is on |
 | Fire held, with left or right | Moves your pointer along the tools: house, shop, works, hall |
+| Fire held, with down, for a second | Asks whether you want to concede |
 | RESET | The same game again, on the same land |
 | SELECT | Back to the title |
 | TV type switch | Colour, or black and white |
 | Left difficulty switch | A: a filled picture, as the setting does |
 
 In a two-player game the second player uses the second joystick.
+
+### Conceding
+
+Some games are lost long before the clock runs out. Hold fire and pull the stick down for a second. The game stops, the board is hidden, and the screen asks CONCEDE?
+
+| Answer | What happens |
+| --- | --- |
+| DOWN: YES | The other town wins. You get the report card, the replay and the code as after any game |
+| FIRE: NO | The game goes on from where it stopped |
+
+Let go of the stick and the button before you answer: the hold that asked cannot also say yes. With two players, only the one who asked can answer.
 
 ## The screen
 
@@ -62,9 +75,28 @@ In a two-player game the second player uses the second joystick.
 - **The white bar at the top** is the time left.
 - **Under the board** are bars for who is ahead and for each town's money, and the four tools. The white lines above and below a tool are your pointer.
 
+## After a game
+
+White words over the board say who won. Press fire for the menu. Stick up and down chooses a line and fire takes it.
+
+| Line | What it shows |
+| --- | --- |
+| REPORT CARD | Why the game was won, and four marks |
+| THE TURN | When the game turned, and who turned it |
+| REPLAY | The boards from round that month |
+| QR CODE | A code that opens the whole report on your phone |
+| NEW GAME | The title and the settings |
+
+From the card, the turn or the code, fire or the stick to the left goes back to the menu. Left on the menu shows the board as the game ended. RESET plays the same land again, and SELECT goes to the title. Either one leaves the finished game behind, so look at your report first.
+
+<div class="pair">
+<img src="site/assets/end.png" alt="A finished game: PLAYER 2 WINS in white over the board">
+<img src="site/assets/menu.png" alt="The menu after a game: REPORT CARD, THE TURN, REPLAY, QR CODE and NEW GAME">
+</div>
+
 ## The report card
 
-When the game is over and the words that say who won are up, press fire. The report card shows why the game was won, and four marks. Fire again starts the Turning Point Replay, below.
+The report card shows why the game was won, and four marks.
 
 | Why | What it means |
 | --- | --- |
@@ -72,6 +104,7 @@ When the game is over and the words that say who won are up, press fire. The rep
 | WON BY ROADS | The winner held more crossroads, and their people were the whole margin |
 | WON BY LAND | The winner took at least 6 more lots than it lost |
 | WON BY HOMES | None of those: the winner simply housed more people |
+| CONCEDED | The other player gave up |
 
 | Mark | What is counted | STRONG | GOOD | FAIR | WEAK |
 | --- | --- | --- | --- | --- | --- |
@@ -86,11 +119,11 @@ The numbers for HOMES come from 40 games between computer players: a quarter of 
 
 ## The Turning Point Replay
 
-Fire on the report card starts the Turning Point Replay. It has two parts: a page that says when the game turned, and then the board as it was round that month.
+The Turning Point Replay is two lines of the menu: THE TURN says when the game turned, and REPLAY shows the board as it was round that month.
 
 ### The turn
 
-Every month the cartridge keeps which town has more people, and by how many. The second page of the card says when the game turned:
+Every month the cartridge keeps which town has more people, and by how many. THE TURN says when the game turned:
 
 | Line | What it says |
 | --- | --- |
@@ -103,11 +136,24 @@ The lines are in the colour of the town they name.
 
 ### The game again
 
-Every fifth month the cartridge also keeps the whole board. Fire on the second page shows the board as it was near the turn: up to five boards, five months apart, and each press of fire shows the next. The bar at the top shows how much time was left then, and the bar under the board shows who was ahead. The money bars are empty, because the money was not kept.
+Every fifth month the cartridge also keeps the whole board. REPLAY shows the board as it was near the turn: up to five boards, five months apart, and each press of fire shows the next. The bar at the top shows how much time was left then, and the bar under the board shows who was ahead. The money bars are empty, because the money was not kept.
 
-After the last of them the board comes back as the game ended, with the words that say who won. Fire there shows the card again.
+After the last of them the board comes back as the game ended, with the words that say who won. Fire there goes back to the menu.
 
-Keeping the boards takes more of a cartridge's memory than the game itself. A cartridge without that memory still shows the card and the turn, and then goes straight back to the last board.
+Keeping the boards takes more of a cartridge's memory than the game itself. A cartridge without that memory still shows the card, the turn and the code, and has no boards to replay.
+
+## The report on your phone
+
+QR CODE draws a square code. It takes about five seconds. Point your phone's camera at it, and your game opens as the front page of [the county paper](https://reports.retroverse.studio/county-seat/samples.html): who was ahead month by month, who held the crossroads, the county at the turn and at the end, and the two towns side by side. If a player conceded, it says so.
+
+You can name the game, print it and save it. The whole report is in the link the code holds. Saved games stay in that browser, on that device, and nowhere else.
+
+A long game does not all fit in one code, so some detail is left out. The sizes of the buildings go first, then what stood on each lot at the turn, then every other count of the people, and last the board at the turn. The report's front page says what was left out of yours.
+
+<div class="pair">
+<img src="site/assets/code.png" alt="A square QR code on a pale ground, with POINT YOUR PHONE AT THIS and FIRE: BACK under it">
+<img src="site/assets/report.png" alt="The report: The Old County Courier, a headline, the people in each town and the month the game turned">
+</div>
 
 ## The sounds
 

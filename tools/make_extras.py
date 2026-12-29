@@ -81,6 +81,7 @@ def card(size):
     row(["Stick", "Move your cursor a lot at a time"], ws)
     row(["Fire, pressed and let go", "Mark the lot for the tool your pointer is on"], ws)
     row(["Fire held, left or right", "Choose the tool: house, shop, works, hall"], ws)
+    row(["Fire held, down for a second", "Asks whether you concede"], ws)
     row(["RESET  /  SELECT", "The same game again  /  back to the title"], ws)
     head("What you can build")
     ws = [int(full * .16), int(full * .12), int(full * .52), int(full * .20)]
@@ -109,7 +110,7 @@ def card(size):
     head("Settings")
     para("FOG ON: in a one-player game the rival's lots are plain squares, all but its halls. "
          "FILLED lights every line of the picture; use STRIPED if your television flickers.")
-    d.text((m, h - 150), "county-seat.retroverse.studio  ·  For the build of 2026-12-15; prices may change.",
+    d.text((m, h - 150), "county-seat.retroverse.studio  ·  For the build of 2026-12-29; prices may change.",
            font=font(30, "Medium"), fill=grey)
     assert y[0] < h - 170, y[0]
     return img
