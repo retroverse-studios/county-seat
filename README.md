@@ -16,6 +16,7 @@ A real-time strategy game for the **Atari 2600**, in the making. Two rival towns
 | [`BRIEF.md`](BRIEF.md) | The idea, what is settled and why, and the open questions |
 | [`model/README.md`](model/README.md) | The rules in Python, every number, and what the trials between computer players found |
 | [`MANUAL.md`](MANUAL.md) | The manual. [`COMIC.md`](COMIC.md) has the words of the pack-in comic |
+| [*Eight Counties*](https://county-seat.retroverse.studio/eight-counties.html) | A book of tactics and strategy from eight simulated games. `site/eight-counties.*` are made by `tools/county_study.py` and `tools/eightcounties.py` in the [reports](https://github.com/retroverse-studios/reports) repo; do not edit them here |
 | [`tabletop/`](tabletop/) | The game as a board game for two, to print on card or on a 3D printer |
 | [`game/`](game/) | The cartridge, being built in stages. A title with options, then one player against a computer rival, or two players, for a whole game |
 | [`look-test/`](look-test/) | A ROM that only draws the board, made to see whether the picture can be read. `make run` plays it in Stella |

@@ -158,6 +158,9 @@ Two rules help the town that is behind: the price of size, and that buildings in
 2. After three houses, build a shop. Money comes from shops.
 3. Where your town meets the rival's houses, build works.
 4. Keep a chain of lots back to your hall, and look for a gap in the rival's chain.
+5. Rally the lots along your border, early and often.
+
+[*Eight Counties*](https://county-seat.retroverse.studio/eight-counties.html) is a book of tactics and strategy: eight games, the month each was really won, and what each habit is worth.
 
 ## About this cartridge
 
