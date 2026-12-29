@@ -256,7 +256,7 @@ LINE_TURN = len(CARD_LINES) - len(CARD_TURN)
 # The turning point. The cartridge keeps who is ahead, and by how many people, for every month, in a
 # byte, so a lead of more than 63 is kept as 63. Every fifth month it keeps the board as well.
 RAM_S, SNAP_BANK = 4, 5         # RAM banks: what is kept through a game, and the boards, three to a bank
-S_HIST = 20
+S_HIST = 28
 SNAP_LAST = 31                  # the board as the game ended
 LEAD_MOST = 63
 

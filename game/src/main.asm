@@ -19,6 +19,9 @@ SL_TITLE        = 7             ; the title and the options: their picture
 SL_OPTS         = 8             ;   and their choices, the sound, and the report card's sums
 SL_CARD         = 9             ; the report card's picture
 SL_AFTER        = 10            ;   and its sums, and the game shown again
+SL_PACK         = 11            ; the report of the game (pack.inc),
+SL_MESS         = 12            ;   as a QR code's message (message.inc),
+SL_CODE         = 13            ;   and the screen that shows it (code.inc)
 
 KIT_NO_MULTIPLY     = 1         ; parts of the kit this cartridge does not use
 KIT_NO_CELLS        = 1
@@ -29,6 +32,7 @@ KIT_KEEP_SELECT     = 1         ; SELECT is the next land
 
         include "kit_defs.inc"
         include "menunum.inc"
+        include "send.inc"
 
 ; FAR slice, routine: call a routine in another slice. It is given nothing
 ; in the registers and gives nothing back in them.
@@ -42,6 +46,7 @@ KIT_KEEP_SELECT     = 1         ; SELECT is the next land
         ENDM
 
 ROOM_PLAY       = 0
+ROOM_CODE       = 1             ; the report's QR code. The kit does not start this one: card.inc goes to it
 RAM_DL          = 1             ; the RAM bank the board's lines and the bars are read from
 RAM_DL2         = 2             ; the lines with the two towns' changed over, for a filled picture
 RAM_G           = 3             ; the game: a byte a lot, three times over
@@ -92,6 +97,7 @@ PLAYZP_END
             ERR
         ENDIF
 ZPEND   = PLAYZP_END
+        include "code_zp.inc"
         ECHO "variables:", [$F4 - PLAYZP_END]d, "bytes free"
 
         seg code
@@ -163,8 +169,20 @@ CardKernel
         include "card.inc"
         ECHO "slice 10, after the game:", [$F800 - *]d, "bytes free"
 
-        org [SL_AFTER + 1] * $800
+        org SL_PACK * $800
         rorg $F000
-        ds (SLICES - SL_AFTER - 2) * $800, $FF
+        include "pack.inc"
+
+        org SL_MESS * $800
+        rorg $F000
+        include "message.inc"
+
+        org SL_CODE * $800
+        rorg $F000
+        include "code.inc"
+
+        org [SL_CODE + 1] * $800
+        rorg $F000
+        ds (SLICES - SL_CODE - 2) * $800, $FF
 
         include "kit_fixed.inc"

@@ -10,7 +10,7 @@ GEN      := build/gen
 DASM_INC := $(shell dirname $$(dirname $$(readlink -f $$(which dasm))))/machines/atari2600
 PY       := python3
 SRC      := $(wildcard src/*.asm src/*.inc $(KIT)/src/*.inc)
-TABLES   := $(GEN)/font.inc $(GEN)/glyphs.inc
+TABLES   := $(GEN)/font.inc $(GEN)/glyphs.inc $(GEN)/send.inc
 SLICES   := 16
 CHECK    := $(HOME)/.claude/skills/atari-2600/scripts/check.mjs
 
@@ -23,6 +23,10 @@ $(GEN)/glyphs.inc: tools/gen.py ../colour-test/tools/colour.py ../model/game.py
 	@mkdir -p $(GEN)
 	$(PY) tools/gen.py $(GEN)
 
+$(GEN)/send.inc: tools/send.py tools/qr.py tools/report.py
+	@mkdir -p $(GEN)
+	$(PY) tools/send.py $@
+
 # The ROM must be exactly SLICES x 2K.
 $(ROM): $(SRC) $(TABLES)
 	dasm src/main.asm -Isrc -I$(KIT)/src -I$(GEN) -I$(DASM_INC) -f3 -v0 -o$@ -lbuild/$(NAME).lst -sbuild/$(NAME).sym
@@ -30,11 +34,14 @@ $(ROM): $(SRC) $(TABLES)
 
 test: $(ROM)
 	$(PY) tests/test_game.py
+	$(PY) tests/test_report.py
 
 run: $(ROM)
 	stella -bs 3E $(ROM)
 
 shot: $(ROM)
 	node $(CHECK) $(ROM) --cart 3E --frames 240
+
+.DELETE_ON_ERROR:
 
 .PHONY: all test run shot

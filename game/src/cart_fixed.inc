@@ -223,11 +223,23 @@ WrH     ldy #RAM_DL
         bne GBack
 
 ; RomRd: A = the byte at (rp),y in slice X. Keeps Y.
+; RamRd: A = the byte at (rp),y in RAM bank X. RamWr: A to it; rp is on the
+; half that is read, and comes back on the half that is written. Both keep Y.
 RomRd   stx $3F
-        lda (rp),y
-        ldx curslice
+RRead   lda (rp),y
+RBack   ldx curslice
         stx $3F
         rts
+RamRd   stx $3E
+        jmp RRead
+RamWr   stx $3E
+        tax
+        lda rp+1
+        ora #$04
+        sta rp+1
+        txa
+        sta (rp),y
+        jmp RBack
 
 ; Far: call the routine at (rp) in slice Y, and come back to the caller's.
 ; While it runs, the routines above put its slice back, not the caller's.

@@ -15,7 +15,8 @@
 ;
 ; Fire on the card shows a second page, the turn: when the lead in people
 ; last changed hands and who took it or, if it never did, when the town
-; that led pulled away most in five months. Fire again shows the game
+; that led pulled away most in five months. Fire again shows the report's QR
+; code, which is a screen of its own (code.inc). Fire again shows the game
 ; again: up to five of the boards kept every fifth month (sound.inc's
 ; Recorder), round the turn, one for each press of fire, with the time bar
 ; and the lead as they were. Then the last board, and the words.
@@ -29,7 +30,7 @@ CWHO    = PEND+1                ; whose card it is
 CGS     = TICK                  ; while the card shows: how the game ended (GS)
 CFROM   = RPT                   ; once the card is worked out: the first board to show again, 0 none,
 CTO     = RPT+1                 ;   and the last
-CPAGE   = PB                    ;   1: the card's second page
+CPAGE   = PB                    ;   1: the card's second page. 2: the QR code has been shown
 CALL    = PB+1                  ;   1: every lot of the board is to be drawn
 SHOW    = PJ1                   ; the board being shown again, 0 none
         SUBROUTINE
@@ -298,12 +299,25 @@ CardInput
         tax
         lda CardHue,x
         sta MDIM
+        ldx CPAGE
+        cpx #2
+        beq .again
         lda btnNew
         bpl .stay
         lda CPAGE               ; fire: the second page,
-        bne .again
+        bne .code
         jmp TurnLines
-.again  lda CGS                 ; or the board again
+.code   lda #2                  ; or the report's QR code (code.inc), which comes back here,
+        sta CPAGE
+        lda #0
+        sta QST
+        sta QI
+        lda #ROOM_CODE
+        sta room
+.stay   rts
+.again  lda #HUD_TOP            ; and then the board again
+        sta hudstop
+        lda CGS
         sta GS
         ldx #S_CUR
         jsr ARd
@@ -330,7 +344,6 @@ CardInput
         sta CALL
         lda CFROM
         jmp ShowLoad
-.stay   rts
 CardHue .byte COL_WEST, COL_EAST, $0E, BW_WEST, BW_EAST, $0E
 SaveAt  .byte PEOPLE, PEOPLE+1, MONEY, MONEY+1, TBAR
 Eighty2 .byte 0, 80, 160
@@ -362,6 +375,9 @@ TurnLines
 .when   sta TMP                 ; the month
         lda CTimes5,y
         sta MTEXT+3
+        ldx #S_TMON             ; (kept for the report)
+        lda TMP
+        jsr AWr
         ldy #LINE_TURN+1
         lda TMP
         cmp #CARD_T1+1

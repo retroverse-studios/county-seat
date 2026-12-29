@@ -140,7 +140,15 @@ S_DOWN  = 9                     ;   and the second town;
 S_KEPT  = 11                    ;   each town's people as the month's sums ended;
 S_SAVE  = 13                    ;   PEOPLE, MONEY and TBAR while the game is shown again,
 S_CUR   = 18                    ;   and the first town's cursor while the card is;
-S_ROOM  = 19                    ;   0 not yet looked, 1 the cartridge has the RAM to keep boards, 2 it has not
+S_ROOM  = 19                    ;   0 not yet looked, 1 the cartridge has the RAM to keep boards, 2 it has not;
+S_LEADS = 20                    ;   and for the report (pack.inc): how many times the lead changed hands,
+S_FULL  = 21                    ;   each town's months that ended with all the money it may have,
+S_CUT   = 23                    ;   its lots cut off each month, added up, 255 at most,
+S_MARKS = 25                    ;   and the lots it marked, 255 at most;
+S_TMON  = 27                    ;   and the month of the turn, once the card has worked it out
+; In the same bank, on pages of their own, for the report too:
+SP_PEO  = $F100                 ; each town's people every fifth month, by twos: 64 bytes,
+SP_TOOK = $F140                 ;   and the lots each had taken by then
         SUBROUTINE
 SRd     ldy #RAM_S
         jmp RdB
@@ -230,6 +238,11 @@ Recorder
         ldx #S_FLIP             ; the lead changed hands
         lda MONTH
         jsr SWr
+        ldx #S_LEADS
+        jsr SRd
+        clc
+        adc #1
+        jsr SWr
 .first  ldx #S_LAST
         lda TMP
         jsr SWr
@@ -305,6 +318,14 @@ Recorder
         tya
         beq .no                 ; (not the bare land the game starts with)
         sta TMP
+        asl                     ; the people and the lots taken, for the report
+        sta rp
+        lda #>SP_PEO
+        sta rp+1
+        ldx #S_KEPT
+        jsr .two
+        ldx #S_TAKEN
+        jsr .two
         ldx #S_ROOM
         jsr SRd
         cmp #1
@@ -316,6 +337,23 @@ Recorder
         ldx #S_SNAP
         jmp SWr
 .no     rts
+.two    ldy #0                  ; two bytes from X on to rp, and rp on to the next table
+.t      sty TMPX
+        jsr SRd
+        inx
+        stx SV
+        ldx #RAM_S
+        ldy TMPX
+        jsr RamWr
+        ldx SV
+        iny
+        cpy #2
+        bcc .t
+        lda rp
+        clc
+        adc #SP_TOOK-SP_PEO
+        sta rp
+        rts
 Eighty  .byte 0, 80, 160
 
         SUBROUTINE

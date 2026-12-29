@@ -23,6 +23,7 @@ A_INCOME        = 0             ; ACC, for the first town; the second's are 4 on
 A_SHOPS         = 1             ;   its built, joined shops
 A_HOUSES        = 2             ;   houses
 A_BUILT         = 3             ;   lots built on, joined or not
+A_CUT           = 8             ;   and lots cut off, for the report
 
         SUBROUTINE
 MonthStep
@@ -80,7 +81,7 @@ Flood   TIME_LEFT 7
         inc MS
         lda #0
         sta MI
-        ldx #7
+        ldx #A_CUT+4
 .z      sta ACC,x
         dex
         bpl .z
@@ -97,8 +98,9 @@ Money   TIME_LEFT 7
         jsr Rd0
         sta TMP                 ; as it was
         and #$30
-        beq .next
-        ldy #0
+        bne .owned
+        jmp .next
+.owned  ldy #0
         cmp #$20
         bne .first
         ldy #4
@@ -119,10 +121,15 @@ Money   TIME_LEFT 7
         beq .same
         ldx MI                  ; newly cut off, or joined again: it looks different
         jsr Smudge
-.same   lda SV
+.same   ldy TMPX
+        bit SV
+        bvc .supp
+        ldx ACC+A_CUT,y
+        inx
+        stx ACC+A_CUT,y
+.supp   lda SV
         and #$03
         beq .next               ; not built on
-        ldy TMPX
         ldx ACC+A_BUILT,y
         inx
         stx ACC+A_BUILT,y
@@ -221,15 +228,48 @@ Pay     lda SHORT               ; (the settings share the byte)
         bcc .keep
         lda #R_MAX_MONEY
 .keep   sta MONEY,x
+        sty TMPX                ; for the report: a month with all it may have,
+        cmp #R_MAX_MONEY
+        bne .nfull
+        txa
+        clc
+        adc #S_FULL
+        tax
+        lda #1
+        jsr .count
+        txa
+        sec
+        sbc #S_FULL
+        tax
+.nfull  ldy TMPX                ; and its lots cut off
+        lda ACC+A_CUT,y
+        beq .ncut
+        pha
+        txa
+        clc
+        adc #S_CUT
+        tax
+        pla
+        jsr .count
+.ncut   ldy TMPX
         tya
         beq .done
         ldy #0
-        beq .town
+        jmp .town
 .done   inc MS
         lda #0
         sta MI
         sec
         rts
+.count  sta TMP                 ; A more on byte X of what is kept, 255 at most
+        ldy #RAM_S
+        jsr RdB
+        clc
+        adc TMP
+        bcc .c
+        lda #255
+.c      ldy #RAM_S
+        jmp WrB
 Threes  .byte 0, 3, 6, 9, 12
 ShortBit .byte 1, 2
 

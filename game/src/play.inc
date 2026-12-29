@@ -24,7 +24,7 @@ START_TICKS     = 34
 DRAW_TICKS      = 46            ; drawing one lot
 HUD_TICKS       = 25            ; one band of the bars. The widest, who is ahead, has taken 20
 SCAN_TICKS      = 20            ; looking for a lot to draw again
-REC_TICKS       = 22            ; keeping a month's lead
+REC_TICKS       = 26            ; keeping a month's lead
 MONTH_TICKS     = 8             ; the least a piece of the month's sums is given
 START_MONEY     = 12
 WATER           = 2
@@ -769,6 +769,18 @@ Mark    stx PL
         bcc .no
         sbc COST
         sta MONEY,x
+        txa                     ; counted, for the report
+        clc
+        adc #S_MARKS
+        tax
+        ldy #RAM_S
+        jsr RdB
+        clc
+        adc #1
+        beq .most
+        ldy #RAM_S
+        jsr WrB
+.most   ldx PL
         lda MF
         beq .new
         lda ML                  ; a rally: stronger for three months

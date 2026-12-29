@@ -582,8 +582,8 @@ def settle(lab, most=900):
 
 def card_check(lab, g):
     """After a game: fire shows the report card, with the model's five lines and the lots each town took;
-    fire again its second page, the turn, from the lead the cartridge kept month by month; fire again
-    the boards it kept, one a press, then the board as it ended. A message, or nothing if it is right,
+    fire again its second page, the turn, from the lead the cartridge kept month by month; fire twice
+    more, past the report's QR code, the boards it kept, one a press, then the board as it ended. A message, or nothing if it is right,
     and the card's words."""
     taken = list(lab.taken)
     lines, won, who = gen.card(g, taken, lab.two)
@@ -628,8 +628,13 @@ def card_check(lab, g):
             % (got, lab.z("PEND", 1), shown, tlines, twho, boards, month), words
     if kept_board(lab, gen.SNAP_LAST) != gen.lot_bytes(g):
         return "the last board was not kept", words
-    # The game again.
+    # The report's QR code (test_report.py looks at that), and the game again.
     lab.press(fire=True)
+    lab.frames(20)
+    if lab.z("room") != 1:
+        return "the QR code's screen did not come", words
+    lab.press(fire=True)
+    lab.frames(2)
     pictures, where = 0, []
     for n in boards:
         if not settle(lab) or lab.z("PJ1") != n:
@@ -706,10 +711,13 @@ def room_checks():
         none = lab.z("GS") == 7 and lab.z("RPT") == 0
         lab.press(fire=True)
         lab.frames(3)
+        none = none and lab.z("room") == 1
+        lab.press(fire=True)
+        lab.frames(3)
         r.append((room == 2 and wrong == 0 and not first and months == 12 and over >= 3 and card and none
                   and lab.z("GS") == over and lab.z("PJ1") == 0 and lab.g(0) == lots,
                   "with 8 RAM banks it finds none (%d) and keeps no board: 12 months as the model's, then the card, "
-                  "the turn, and straight back to the board as it ended. %s" % (room, first)))
+                  "the turn, the QR code, and straight back to the board as it ended. %s" % (room, first)))
     return r
 
 

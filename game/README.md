@@ -35,9 +35,11 @@ The ten lands were picked for what sets each apart: OLD COUNTY (the first land),
 
 **The report card.** After a game, fire shows why it was won (the hall, the crossroads, the land, or houses) and four marks for a town: HOMES, TRADE, FIGHT and ROADS, each STRONG, GOOD, FAIR or WEAK. Fire again shows the board. [The manual](../MANUAL.md) has what each counts.
 
-**Turning Point Replay.** Fire on the card shows a second page: when the lead in people last changed hands and who took it or, if it never did, when the leading town pulled away most. Fire again shows up to five of the boards the cartridge kept during the game, five months apart, round that month. Then the board as it ended.
+**Turning Point Replay.** Fire on the card shows a second page: when the lead in people last changed hands and who took it or, if it never did, when the leading town pulled away most. Fire again shows the report's QR code, and then up to five of the boards the cartridge kept during the game, five months apart, round that month. Then the board as it ended.
 
 ![The report card](shots/card.png) ![The turn](shots/turn.png) ![A board shown again](shots/again.png)
+
+**The report's QR code.** A phone pointed at it opens the game's [report page](https://reports.retroverse.studio/county-seat/): the game as the county paper, with who was ahead month by month, who held the crossroads, and the county at the turn and at the end. The code is 45 squares across and steady. The report is made on the console, from what the cartridge kept, and is all in the link: nothing is sent anywhere until the phone opens it, and then the part after the # stays in the browser. A long game does not all fit. The cartridge leaves out the sizes of the buildings first, then their kinds at the turn, then every other sample of the people, then the board at the turn, and the report says what is missing. The code takes about five seconds to settle.
 
 **Sound.** The title has a tune. In a game: a tap when you mark a lot, a low note when you cannot, a rising note when you take a lot and a falling one when you lose one (with two players, one sound for either), a rumble when a hall falls, and a few notes at the end, which go down if the computer won. The clock ticks as each month starts. In the last 30 seconds it ticks twice a month and the time bar flashes red; in the last 10 it ticks four times. The computer's own marks make no sound.
 
@@ -72,7 +74,8 @@ The second picture is from a build that ends after four months, made to look at 
 | The title | Its own display routine: the name in playfield blocks with a colour to each TV line, and the options in small letters made of the two sprites, each shown three times, as Stake & Claim's title does it |
 | The lands | 255 of them ready drawn in ROM, 24 bytes each. Land n is the Python version's land n. The Python version draws about 27 lands for each one it keeps, which a 2600 has no time for |
 | The game's memory | 1K of the cartridge's RAM: a byte for each lot, three times over |
-| What is kept for after the game | 12K more of the cartridge's RAM: the lead in people each month, and the board every fifth month, three boards to a 1K bank |
+| What is kept for after the game | 12K more of the cartridge's RAM: the lead in people each month, each town's people and the lots it had taken every fifth month, and the board then, three boards to a 1K bank |
+| The report | `src/pack.inc` packs it, five bits to a letter, and begins again with more left out if it is too long. `src/message.inc` makes it a QR code's message and works out the correction. `src/code.inc` lays the squares and shows them. [`tools/report.py`](tools/report.py) says what a report holds; it and `tools/send.py` make the same report and code in Python |
 | A month's sums | `src/month.inc`, done a piece at a time over 7 to 33 frames. A lot marked while they run is marked when they end |
 
 ## What was checked, and what was not
@@ -93,6 +96,8 @@ The title and options are checked by what the cartridge holds (the line chosen, 
 The report card is checked after each of the six whole games: its five lines and the lots each town took are the Python version's. So are the lead kept for each month, the boards kept every fifth month, the second page's lines and the boards chosen to show again. Each board shown again is compared with the Python version's picture of that month, and the last with the game as it ended.
 
 The boards go in the 3E board's 1K RAM banks up to the sixteenth. In a game's first month the cartridge looks for them. If they are not there it keeps no boards, and the card and the turn still show. A test gives it a pretend cartridge with 8 banks to check that.
+
+The report is checked by `tests/test_report.py`. After five whole games what the cartridge kept is the model's, and its report and every square of its code are the ones the Python makes. So are those of 60 more games put into the cartridge's memory as they ended, 12 of them made up by chance to be as untidy as a game can be. The code's screen is left by fire, by the stick, by SELECT and by RESET at different moments. A code drawn by a second emulator was read by a QR reader, and its link opened the right game on the report page.
 
 Still to build: a choice of game length, and closer levels for the rival.
 
